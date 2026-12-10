@@ -28,40 +28,53 @@ export function Hueco({ etiqueta, className = "" }: { etiqueta: string; classNam
     <div
       role="img"
       aria-label={etiqueta}
-      className={`flex items-center justify-center border-2 border-dashed border-tinta/25 bg-tinta/5 p-4 text-center text-xs font-medium uppercase tracking-widest text-tinta/50 ${className}`}
+      className={`flex items-center justify-center bg-arena p-4 text-center text-sm text-gris ${className}`}
     >
       {etiqueta}
     </div>
   );
 }
 
-export function Antetitulo({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Antetitulo({
+  children,
+  claro = false,
+  className = "",
+}: {
+  children: ReactNode;
+  claro?: boolean;
+  className?: string;
+}) {
   return (
-    <p className={`text-xs font-semibold uppercase tracking-[0.3em] text-acento ${className}`}>
+    <p
+      className={`text-xs font-semibold uppercase tracking-[0.24em] sm:text-[13px] ${claro ? "text-linea" : "text-gris"} ${className}`}
+    >
       {children}
     </p>
   );
 }
 
+/** Texto escrito a mano (Mrs Saint Delafield: necesita tamaño grande para leerse). */
 export function Manuscrita({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <p className={`font-manuscrita text-2xl text-acento md:text-3xl ${className}`}>{children}</p>;
+  return <p className={`font-manuscrita text-[2.5rem] leading-[1.1] md:text-[2.75rem] ${className}`}>{children}</p>;
 }
 
 export function Sello({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${className}`}>
+    <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${className}`}>
       ✦ {children} ✦
     </p>
   );
 }
 
-/** Estrella dibujada a mano. */
-export function Estrella({ className = "" }: { className?: string }) {
+/** Estrella de cuatro puntas. */
+export function Estrella({ hueca = false, className = "" }: { hueca?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={`h-5 w-5 shrink-0 ${className}`}>
+    <svg viewBox="0 0 24 24" aria-hidden className={`h-4 w-4 shrink-0 ${className}`}>
       <path
-        d="M12 2.5c.6 3.6 1.7 7 5.2 8.2-3.4 1-4.7 4.4-5.2 8.8-.6-4.3-1.8-7.7-5.3-8.7 3.6-1.3 4.7-4.6 5.3-8.3z"
-        fill="currentColor"
+        d="M12 0 L13.4 10.6 L24 12 L13.4 13.4 L12 24 L10.6 13.4 L0 12 L10.6 10.6 Z"
+        fill={hueca ? "none" : "currentColor"}
+        stroke={hueca ? "currentColor" : "none"}
+        strokeWidth={hueca ? 1.2 : 0}
       />
     </svg>
   );
@@ -70,20 +83,14 @@ export function Estrella({ className = "" }: { className?: string }) {
 /** Flecha curva dibujada a mano. */
 export function Flecha({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 60" aria-hidden fill="none" className={className}>
+    <svg viewBox="0 0 120 70" aria-hidden fill="none" className={className}>
       <path
-        d="M4 10c22 30 58 40 100 30"
+        d="M100 5 C 60 10, 90 60, 40 55 C 25 53, 15 45, 10 35"
         stroke="currentColor"
         strokeWidth="2.5"
         strokeLinecap="round"
       />
-      <path
-        d="M92 30l13 10-15 7"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M10 35 L 8 50 M10 35 L 24 40" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -98,15 +105,22 @@ export function BotonReserva({
   chico?: boolean;
   className?: string;
 }) {
-  const tamano = chico ? "whitespace-nowrap px-3 py-2 text-[11px] sm:px-4 sm:text-xs" : "px-8 py-4 text-base md:text-lg";
+  const tamano = chico
+    ? "whitespace-nowrap rounded-lg px-3 py-2 text-[11px] tracking-[0.08em] sm:px-5 sm:py-3 sm:text-[13px]"
+    : "rounded-[10px] px-8 py-5 text-sm tracking-[0.1em] sm:px-11 sm:text-[15px]";
   return (
     <a
       href="#inscripcion"
-      className={`inline-flex items-center justify-center rounded-full bg-acento font-semibold uppercase tracking-wider text-papel shadow-[0_6px_0_0_rgba(27,23,20,0.85)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_0_0_rgba(27,23,20,0.85)] active:translate-y-1 active:shadow-none ${tamano} ${className}`}
+      className={`inline-flex items-center justify-center bg-tinta font-semibold uppercase text-white transition hover:-translate-y-0.5 hover:bg-black ${tamano} ${className}`}
     >
       {children}
     </a>
   );
+}
+
+/** Doble línea que separa bloques grandes. */
+export function Divisor() {
+  return <div aria-hidden className="h-1 border-y border-tinta" />;
 }
 
 export function Seccion({
@@ -119,8 +133,8 @@ export function Seccion({
   id?: string;
 }) {
   return (
-    <section id={id} className={`px-5 py-20 md:py-28 ${className}`}>
-      <div className="mx-auto max-w-5xl">{children}</div>
+    <section id={id} className={`px-6 py-20 md:py-24 ${className}`}>
+      <div className="mx-auto max-w-6xl">{children}</div>
     </section>
   );
 }

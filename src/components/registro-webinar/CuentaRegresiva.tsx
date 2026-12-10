@@ -22,23 +22,18 @@ export function CuentaRegresiva() {
   const unidades = [
     { etiqueta: "días", valor: resta === null ? null : Math.floor(resta / 86400) },
     { etiqueta: "horas", valor: resta === null ? null : Math.floor((resta % 86400) / 3600) },
-    { etiqueta: "minutos", valor: resta === null ? null : Math.floor((resta % 3600) / 60) },
-    { etiqueta: "segundos", valor: resta === null ? null : resta % 60 },
+    { etiqueta: "min", valor: resta === null ? null : Math.floor((resta % 3600) / 60) },
+    { etiqueta: "seg", valor: resta === null ? null : resta % 60 },
   ];
 
   return (
-    <div className="flex justify-center gap-2 sm:gap-4" aria-label="Cuenta regresiva para el directo">
+    <div className="flex justify-center gap-2.5 sm:gap-3" aria-label="Cuenta regresiva para el directo">
       {unidades.map((u) => (
-        <div
-          key={u.etiqueta}
-          className="flex w-[4.5rem] flex-col items-center rounded-2xl border border-tinta/15 bg-papel py-3 shadow-sm sm:w-24"
-        >
-          <span className="font-display text-3xl font-bold tabular-nums sm:text-4xl">
+        <div key={u.etiqueta} className="flex w-[4.5rem] flex-col items-center rounded-[10px] border border-tinta py-3 sm:w-20">
+          <span className="font-display text-[2rem] font-black leading-none tabular-nums">
             {u.valor === null ? "--" : dos(u.valor)}
           </span>
-          <span className="mt-1 text-[10px] uppercase tracking-[0.2em] text-tinta/60 sm:text-xs">
-            {u.etiqueta}
-          </span>
+          <span className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-[#5e5852]">{u.etiqueta}</span>
         </div>
       ))}
     </div>

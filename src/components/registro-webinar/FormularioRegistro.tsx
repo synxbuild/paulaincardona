@@ -14,7 +14,7 @@ const PREFIJOS = [
 ];
 
 const campoBase =
-  "rounded-xl border border-tinta/20 bg-papel px-4 py-3 text-base outline-none transition focus:border-acento focus:ring-2 focus:ring-acento/20";
+  "mt-1.5 rounded-lg border border-tinta bg-white p-3.5 text-base font-normal tracking-normal outline-none transition focus:ring-2 focus:ring-acento/30";
 const campo = `${campoBase} w-full`;
 
 const inicial: EstadoRegistro = { error: "" };
@@ -24,19 +24,19 @@ export function FormularioRegistro() {
   const v = estado.valores;
 
   return (
-    <form action={enviar} className="space-y-4" noValidate={false}>
+    <form action={enviar} className="flex flex-col gap-3.5">
       <label className="block">
-        <span className="mb-1 block text-sm font-semibold">Nombre</span>
+        <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Nombre</span>
         <input name="nombre" required autoComplete="given-name" defaultValue={v?.nombre} className={campo} placeholder="Tu nombre" />
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-sm font-semibold">Email</span>
+        <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Email</span>
         <input name="email" type="email" required autoComplete="email" defaultValue={v?.email} className={campo} placeholder="tu@email.com" />
       </label>
 
       <div>
-        <span className="mb-1 block text-sm font-semibold">WhatsApp</span>
+        <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">WhatsApp</span>
         <div className="flex gap-2">
           <select
             name="prefijo"
@@ -72,7 +72,7 @@ export function FormularioRegistro() {
       <button
         type="submit"
         disabled={enviando}
-        className="w-full rounded-full bg-acento px-8 py-4 text-base font-semibold uppercase tracking-wider text-papel shadow-[0_6px_0_0_rgba(27,23,20,0.85)] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-none disabled:opacity-60 md:text-lg"
+        className="mt-2 w-full rounded-[10px] bg-acento p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60"
       >
         {enviando ? "Reservando tu lugar…" : BOTON}
       </button>

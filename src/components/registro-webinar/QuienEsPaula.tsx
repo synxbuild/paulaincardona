@@ -4,36 +4,34 @@ import { Antetitulo, Hueco, Manuscrita, Seccion, Texto } from "./ui";
 // ⑩ Quién es Paula
 export function QuienEsPaula() {
   return (
-    <Seccion className="bg-papel">
-      <div className="grid items-center gap-14 md:grid-cols-[1fr_22rem]">
-        <div>
+    <Seccion className="pt-0 md:pt-0">
+      <div className="grid items-center gap-14 md:grid-cols-[1fr_minmax(0,27rem)]">
+        <div className="min-w-0">
           <Antetitulo>{PAULA.antetitulo}</Antetitulo>
-          <h2 className="mt-3 font-display text-5xl font-black md:text-6xl">{PAULA.titulo}</h2>
-          <Manuscrita className="mt-1 -rotate-2">{PAULA.subtitulo}</Manuscrita>
-          <div className="mt-6 space-y-4 text-lg leading-relaxed text-tinta/80">
+          <h2 className="mb-1 mt-2.5 font-display text-[2.75rem] font-black leading-none md:text-7xl">{PAULA.titulo}</h2>
+          <Manuscrita className="mb-5">{PAULA.subtitulo}</Manuscrita>
+          <div className="space-y-4 text-[17px] leading-[1.7] text-[#3a3530]">
             {PAULA.historia.map((parrafo, i) => (
               <p key={i}>
                 <Texto>{parrafo}</Texto>
               </p>
             ))}
           </div>
-          <dl className="mt-10 flex gap-10">
+          <dl className="mt-8 flex flex-wrap gap-10">
             {PAULA.numeros.map((n) => (
-              <div key={n.texto}>
-                <dt className="sr-only">{n.texto}</dt>
-                <dd className="font-display text-4xl font-black text-acento md:text-5xl">{n.valor}</dd>
-                <dd className="text-sm uppercase tracking-[0.2em] text-tinta/60">{n.texto}</dd>
+              <div key={n.texto} className="flex flex-col-reverse">
+                <dt className="text-sm uppercase tracking-[0.08em] text-gris">{n.texto}</dt>
+                <dd className="font-display text-5xl font-black">{n.valor}</dd>
               </div>
             ))}
           </dl>
+          <Hueco etiqueta={PAULA.recorteTV} className="mt-7 aspect-[4/3] w-[260px] -rotate-3 text-[13px] grayscale" />
         </div>
 
-        <div className="relative mx-auto w-full max-w-[22rem]">
-          <Hueco etiqueta={PAULA.foto} className="aspect-[3/4] w-full rounded-t-full" />
-          <div className="absolute -bottom-8 -left-4 w-44 rotate-[-4deg] bg-papel shadow-xl md:-left-12">
-            <Hueco etiqueta={PAULA.recorteTV} className="aspect-video w-full" />
-          </div>
-        </div>
+        <Hueco
+          etiqueta={PAULA.foto}
+          className="mx-auto aspect-[3/4] w-full max-w-[27rem] rounded-[220px_220px_16px_16px]"
+        />
       </div>
     </Seccion>
   );

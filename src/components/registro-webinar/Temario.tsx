@@ -1,5 +1,5 @@
 import { TEMARIO } from "./contenido";
-import { Antetitulo, Seccion, Texto } from "./ui";
+import { Antetitulo, Hueco, Seccion, Texto } from "./ui";
 
 // ⑤ Temario
 export function Temario() {
@@ -7,30 +7,34 @@ export function Temario() {
     <Seccion>
       <div className="text-center">
         <Antetitulo>{TEMARIO.antetitulo}</Antetitulo>
-        <h2 className="mt-3 font-display text-5xl font-black md:text-6xl">{TEMARIO.titulo}</h2>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-tinta/75">
+        <h2 className="mt-2.5 font-display text-[2.75rem] font-black leading-none md:text-7xl">{TEMARIO.titulo}</h2>
+        <p className="mx-auto mt-4 max-w-[640px] text-lg leading-relaxed text-[#3a3530]">
           <Texto>{TEMARIO.bajada}</Texto>
         </p>
       </div>
 
-      <div className="mt-14 grid gap-6 md:grid-cols-2">
-        {TEMARIO.dias.map((d) => (
-          <article key={d.numero} className="relative overflow-hidden rounded-3xl border border-tinta/15 bg-papel p-8 shadow-sm">
-            <span className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] font-black leading-none text-acento/10">
-              {d.numero}
-            </span>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-acento">{d.dia}</p>
-            <h3 className="mt-3 font-display text-4xl font-black">{d.titulo}</h3>
-            <p className="mt-3 text-tinta/80">
-              <Texto>{d.texto}</Texto>
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {d.bloques.map((b, i) => (
-                <li key={i} className="rounded-full bg-crema px-3 py-1 text-sm">
-                  <Texto>{b}</Texto>
-                </li>
-              ))}
-            </ul>
+      <div className="mt-12 grid gap-7 md:grid-cols-2">
+        {TEMARIO.dias.map((d, i) => (
+          <article key={d.numero} className="rounded-2xl border border-tinta bg-papel p-3.5">
+            <div className="flex items-center gap-4 px-2.5 pt-2.5">
+              <span className="font-display text-[4.5rem] font-black leading-none">{d.numero}</span>
+              <Hueco etiqueta={`Imagen del día ${i + 1}`} className="aspect-video flex-1 rounded-[10px] text-xs" />
+            </div>
+            <div className="px-2.5 pb-3 pt-5">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#5e5852]">{d.dia}</p>
+              <h3 className="mt-1.5 font-display text-[2.5rem] font-black leading-tight">{d.titulo}</h3>
+              <div className="my-4 h-px bg-tinta" />
+              <p className="mb-3.5 text-[17px] leading-relaxed text-[#3a3530]">
+                <Texto>{d.texto}</Texto>
+              </p>
+              <ul>
+                {d.bloques.map((b, j) => (
+                  <li key={j} className="border-t border-dashed border-[#a89e92] py-2.5 text-[15px] text-[#3a3530]">
+                    ◦ <Texto>{b}</Texto>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </article>
         ))}
       </div>

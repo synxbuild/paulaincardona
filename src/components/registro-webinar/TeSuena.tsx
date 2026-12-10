@@ -4,28 +4,28 @@ import { Estrella, Hueco, Manuscrita, Seccion, Texto } from "./ui";
 // ③ ¿Te suena? (identificación)
 export function TeSuena() {
   return (
-    <Seccion className="bg-papel">
-      <div className="grid items-center gap-12 md:grid-cols-[18rem_1fr]">
+    <Seccion>
+      <div className="grid items-center gap-14 md:grid-cols-[minmax(0,24rem)_1fr]">
         <Hueco
-          etiqueta="Foto de Paula en blanco y negro"
-          className="mx-auto h-80 w-60 rounded-[50%] grayscale"
+          etiqueta="Foto de Paula (blanco y negro)"
+          className="mx-auto aspect-[3/4] w-full max-w-[26rem] rounded-[50%] grayscale"
         />
-        <div>
-          <h2 className="font-display text-5xl font-black md:text-6xl">{TE_SUENA.titulo}</h2>
-          <Manuscrita className="mt-1 -rotate-2">
+        <div className="min-w-0">
+          <h2 className="font-display text-[2.75rem] font-black leading-none md:text-7xl">{TE_SUENA.titulo}</h2>
+          <Manuscrita className="mb-6 mt-3">
             <Texto>{TE_SUENA.subtitulo}</Texto>
           </Manuscrita>
-          <ul className="mt-8 space-y-4">
+          <ul>
             {TE_SUENA.dolores.map((dolor, i) => (
-              <li key={i} className="flex items-start gap-3 text-lg">
-                <Estrella className="mt-1 text-acento" />
+              <li key={i} className="flex items-start gap-3.5 border-b border-linea py-3.5 text-lg leading-normal text-[#3a3530]">
+                <Estrella className="mt-1" />
                 <span>
                   <Texto>{dolor}</Texto>
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-10 border-l-4 border-acento pl-5 font-display text-2xl italic md:text-3xl">
+          <p className="mt-7 font-display text-2xl font-semibold leading-snug">
             <Texto>{TE_SUENA.remate}</Texto>
           </p>
         </div>

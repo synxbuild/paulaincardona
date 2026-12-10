@@ -25,11 +25,18 @@ export const MENU = { marca: "PAULA INCARDONA", boton: "Reservar mi lugar" };
 // ② Encabezado
 export const ENCABEZADO = {
   etiquetas: ["En directo", "18 y 19 de diciembre", "Con Paula Incardona", "Lugares limitados"],
-  nombre: "[Nombre corto]",
-  sello: "Entrenamiento Práctico · Manifestación Avanzada",
-  frase: "[La idea fuerte, en una línea]",
+  // El nombre va en dos partes: la chica arriba y la gigante abajo.
+  nombreArriba: "Masterclass en",
+  nombre: "Manifestación Avanzada",
+  // El sello anterior («Entrenamiento Práctico · Manifestación Avanzada») repetía el nombre:
+  // se usa el de la referencia visual.
+  sello: "Entrenamiento oficial · MMXXVII",
+  frase: "Manifiesta tu 2027 sin técnicas ni vision boards",
   promesa:
-    "[Dos o tres líneas con lo que vas a lograr en los 2 días en relaciones, salud y dinero]",
+    "Diseña tu 2027 sin técnicas ni vision boards y conviértete en la mujer capaz de MANIFESTAR el mejor año de tu vida en relaciones, salud y dinero.",
+  // Otras dos versiones de la promesa, por si se cambia:
+  // «…y conviértete en la mujer capaz de MANIFESTAR todos tus deseos de una vez.»
+  // «…y conviértete en la mujer capaz de MANIFESTAR todos tus deseos.»
   anotacionIzquierda: "Mi regalo de Navidad para vos",
   anotacionDerecha: "¡Gratis y en vivo!",
   mockup: "Mockup: workbook «2027 · Año de la cosecha» o pantalla del directo",
@@ -89,6 +96,7 @@ export const TEMARIO = {
 
 // ⑥ Lo que te llevás
 export const LO_QUE_TE_LLEVAS = {
+  antetitulo: "Lo que te llevás",
   titulo: "Salís del entrenamiento con tres cosas que hoy no tenés",
   subtitulo: "no otra técnica, sino…",
   items: [

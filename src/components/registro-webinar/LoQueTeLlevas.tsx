@@ -1,25 +1,26 @@
 import { LO_QUE_TE_LLEVAS } from "./contenido";
-import { Manuscrita, Seccion, Texto } from "./ui";
+import { Antetitulo, Manuscrita, Seccion, Texto } from "./ui";
 
 // ⑥ Lo que te llevás
 export function LoQueTeLlevas() {
   return (
-    <Seccion className="bg-papel">
+    <Seccion className="pt-0 md:pt-0">
       <div className="text-center">
-        <h2 className="mx-auto max-w-3xl font-display text-4xl font-black leading-tight md:text-5xl">
+        <Antetitulo>{LO_QUE_TE_LLEVAS.antetitulo}</Antetitulo>
+        <h2 className="mx-auto mt-2.5 max-w-[900px] font-display text-[2.1rem] font-black leading-[1.05] md:text-[3.6rem]">
           {LO_QUE_TE_LLEVAS.titulo}
         </h2>
-        <Manuscrita className="mt-2 rotate-1">{LO_QUE_TE_LLEVAS.subtitulo}</Manuscrita>
+        <Manuscrita className="mt-1">{LO_QUE_TE_LLEVAS.subtitulo}</Manuscrita>
       </div>
 
-      <ol className="mt-14 grid gap-10 md:grid-cols-3">
+      <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
         {LO_QUE_TE_LLEVAS.items.map((item) => (
-          <li key={item.numero} className="border-t-2 border-tinta pt-5">
-            <span className="font-display text-5xl font-black text-acento">{item.numero}</span>
-            <h3 className="mt-3 font-display text-2xl font-bold">
+          <li key={item.numero} className="border-t-2 border-tinta px-1 pt-5">
+            <span className="font-display text-[3.5rem] font-black leading-none">{item.numero}</span>
+            <h3 className="mb-2.5 mt-3.5 font-display text-[1.375rem] font-semibold">
               <Texto>{item.titulo}</Texto>
             </h3>
-            <p className="mt-2 text-tinta/75">
+            <p className="leading-relaxed text-[#3a3530]">
               <Texto>{item.texto}</Texto>
             </p>
           </li>

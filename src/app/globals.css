@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
-/* Colores provisorios de la marca: se ajustan cuando lleguen las referencias. */
+/* Paleta de la referencia visual (estilo editorial artesanal). */
 @theme {
-  --color-crema: #f7f2ea;
-  --color-papel: #fffdf8;
-  --color-tinta: #1b1714;
-  --color-oscuro: #14110f;
-  --color-acento: #9e2b25;
-  --color-dorado: #c29a4b;
+  --color-crema: #efe9e1; /* fondo */
+  --color-papel: #f5f0ea; /* tarjetas */
+  --color-piedra: #e5ddd2; /* fondo de testimonios */
+  --color-arena: #ddd4c9; /* lugares para fotos */
+  --color-linea: #cfc5b9; /* líneas finas */
+  --color-sombra: #d8cfc4; /* sombra del título */
+  --color-tinta: #2a2622; /* texto y fondo oscuro */
+  --color-gris: #4a4540; /* texto secundario */
+  --color-oscuro: #2a2622;
+  --color-acento: #6b4f3a; /* franja y botón del formulario */
 }
 
 /* Las fuentes se cargan en el layout de cada landing (next/font). */
 @theme inline {
   --font-sans: var(--font-cuerpo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-titulos), ui-serif, Georgia, serif;
+  --font-display: var(--font-titulos), ui-sans-serif, system-ui, sans-serif;
   --font-manuscrita: var(--font-mano), cursive;
 }
 
