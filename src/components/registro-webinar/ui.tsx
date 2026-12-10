@@ -406,3 +406,58 @@ export function Bandera({ pais, className = "" }: { pais: CodigoPais; className?
     </svg>
   );
 }
+
+/* ---------- Logo ---------- */
+
+/**
+ * Monograma «PI» en cursiva dentro de un sello redondo, con una estrella de cuatro puntas.
+ * «linea»: anillo fino del color del texto. «disco»: círculo lleno de tinta con las letras en crema.
+ * La misma pieza, en PNG, es el favicon (src/app/icon.png) y está en docs/logo/.
+ */
+export function Monograma({ variante = "linea", className = "" }: { variante?: "linea" | "disco"; className?: string }) {
+  const disco = variante === "disco";
+  const letras = disco ? "var(--color-crema)" : "currentColor";
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden className={`shrink-0 overflow-visible ${className}`}>
+      {disco ? (
+        <circle cx="100" cy="100" r="96" fill="var(--color-tinta)" />
+      ) : (
+        <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      )}
+      <circle cx="100" cy="100" r="86" fill="none" stroke={letras} strokeWidth="1.2" />
+      <text
+        x="92"
+        y="136"
+        textAnchor="middle"
+        fontSize="110"
+        letterSpacing="-16"
+        fill={letras}
+        stroke={letras}
+        strokeWidth="1.2"
+        style={{ fontFamily: "var(--font-pinyon), cursive" }}
+      >
+        PI
+      </text>
+      <path d="M100 22 L101.6 28.4 L108 30 L101.6 31.6 L100 38 L98.4 31.6 L92 30 L98.4 28.4 Z" fill={letras} />
+    </svg>
+  );
+}
+
+/** Logo completo: monograma + nombre en mayúsculas espaciadas + bajada. */
+export function Logo({ bajada = true, className = "" }: { bajada?: boolean; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-3 text-left ${className}`}>
+      <Monograma className="h-10 w-10 sm:h-12 sm:w-12" />
+      <span className="leading-none">
+        <span className="block whitespace-nowrap font-display text-[11px] font-semibold tracking-[0.22em] sm:text-[15px] sm:tracking-[0.3em]">
+          PAULA INCARDONA
+        </span>
+        {bajada && (
+          <span className="mt-1.5 hidden whitespace-nowrap text-[8.5px] sm:block font-medium tracking-[0.36em] text-gris sm:text-[10px]">
+            MANIFESTACIÓN AVANZADA
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}

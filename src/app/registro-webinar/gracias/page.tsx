@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { GRACIAS, MENU } from "@/components/registro-webinar/contenido";
-import { Antetitulo, Estrella, Manuscrita } from "@/components/registro-webinar/ui";
+import { GRACIAS } from "@/components/registro-webinar/contenido";
+import { Antetitulo, Estrella, Logo, Manuscrita } from "@/components/registro-webinar/ui";
 
 export const metadata: Metadata = {
   title: "¡Tu lugar está reservado! · Paula Incardona",
@@ -16,7 +16,7 @@ export default function GraciasPage() {
         {GRACIAS.antetitulo}
       </div>
       <main className="mx-auto flex max-w-[720px] flex-col items-center px-6 pb-16 pt-10 text-center">
-        <p className="font-display text-lg font-semibold tracking-[0.02em]">{MENU.marca}</p>
+        <Logo />
 
         <div className="mt-10 flex items-center gap-3">
           <Estrella /> <Antetitulo>No cierres esta página</Antetitulo> <Estrella />
