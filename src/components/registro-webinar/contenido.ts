@@ -172,8 +172,22 @@ export const FICHA = {
 export const GRACIAS = {
   antetitulo: "¡Listo, tu lugar está reservado!",
   titulo: "El entrenamiento no empieza el 18: empieza hoy",
-  texto: "[Paso siguiente: sumate a la comunidad de WhatsApp para recibir el link del directo y los materiales]",
-  boton: "Unirme a la comunidad de WhatsApp",
+  texto: "Hacé esto ahora, así no te perdés nada:",
+  pasos: [
+    {
+      titulo: "Unite al grupo de WhatsApp",
+      texto: "Ahí te vamos a mandar el link del directo y todos los avisos del entrenamiento.",
+    },
+    {
+      titulo: "Revisá tu email",
+      texto: "Te mandamos la confirmación. Si no la ves, buscala en Promociones o en Spam.",
+    },
+    {
+      titulo: "Agendalo",
+      texto: "Viernes 18 y sábado 19 de diciembre · Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
+    },
+  ],
+  boton: "Unirme al grupo de WhatsApp",
   // Link de la comunidad de WhatsApp: pegarlo acá cuando lo tengamos.
   linkComunidad: "",
 };
