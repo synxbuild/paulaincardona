@@ -1,5 +1,6 @@
+import { Eye, Map, Sparkles } from "lucide-react";
 import { LO_QUE_TE_LLEVAS } from "./contenido";
-import { Antetitulo, Destello, Manuscrita, Seccion, Texto } from "./ui";
+import { Antetitulo, Manuscrita, Seccion, Texto } from "./ui";
 
 // ⑥ Lo que te llevas
 export function LoQueTeLlevas() {
@@ -14,11 +15,15 @@ export function LoQueTeLlevas() {
       </div>
 
       <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
-        {LO_QUE_TE_LLEVAS.items.map((item) => (
+        {LO_QUE_TE_LLEVAS.items.map((item, i) => {
+          const Icono = [Eye, Sparkles, Map][i] ?? Sparkles;
+          return (
           <li key={item.numero} className="aparece border-t-2 border-tinta px-1 pt-5">
-            <span className="flex items-start gap-1.5 font-display text-[3.5rem] font-black leading-none">
+            <span className="flex items-center justify-between font-display text-[3.5rem] font-black leading-none">
               {item.numero}
-              <Destello className="mt-1 h-5 w-5" />
+              <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-tinta text-crema">
+                <Icono className="h-5 w-5" strokeWidth={1.6} />
+              </span>
             </span>
             <h3 className="mb-2.5 mt-3.5 font-display text-[1.375rem] font-semibold">
               <Texto>{item.titulo}</Texto>
@@ -27,7 +32,8 @@ export function LoQueTeLlevas() {
               <Texto>{item.texto}</Texto>
             </p>
           </li>
-        ))}
+          );
+        })}
       </ol>
     </Seccion>
   );

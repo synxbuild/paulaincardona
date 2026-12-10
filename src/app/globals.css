@@ -62,8 +62,14 @@ html {
   50% { scale: 0.8; opacity: 0.6; }
 }
 
+@keyframes mece {
+  0%, 100% { translate: 0 0; rotate: -2deg; }
+  50% { translate: 0 -8px; rotate: 1deg; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .gira { animation: gira 26s linear infinite; }
+  .mece { animation: mece 6s ease-in-out infinite; }
   .titila { animation: titila 4.5s ease-in-out infinite; }
 
   /* Animaciones atadas al scroll: si el navegador no las tiene, todo se ve quieto y completo. */

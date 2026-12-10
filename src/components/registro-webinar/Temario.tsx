@@ -1,5 +1,12 @@
+import { Compass, Crown, Feather, FolderX, Footprints, Gem, type LucideIcon } from "lucide-react";
 import { TEMARIO } from "./contenido";
 import { Antetitulo, Constelacion, Destello, Luna, Seccion, Texto } from "./ui";
+
+// Día 1: archivos de pobreza, lo que se aleja, soltar. Día 2: archivos de riqueza, identidad, rumbo.
+const ICONOS_BLOQUES: LucideIcon[][] = [
+  [FolderX, Footprints, Feather],
+  [Gem, Crown, Compass],
+];
 
 // ⑤ Temario
 export function Temario() {
@@ -28,11 +35,19 @@ export function Temario() {
                 <Texto>{d.texto}</Texto>
               </p>
               <ul>
-                {d.bloques.map((b, j) => (
-                  <li key={j} className="border-t border-dashed border-[#a89e92] py-2.5 text-[15px] text-[#3a3530]">
-                    ◦ <Texto>{b}</Texto>
+                {d.bloques.map((b, j) => {
+                  const Icono = ICONOS_BLOQUES[i][j] ?? Feather;
+                  return (
+                  <li key={j} className="flex items-center gap-3 border-t border-dashed border-[#a89e92] py-2.5 text-[15px] text-[#3a3530]">
+                    <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-tinta/70">
+                      <Icono className="h-4 w-4" strokeWidth={1.6} />
+                    </span>
+                    <span>
+                      <Texto>{b}</Texto>
+                    </span>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           </article>

@@ -1,3 +1,4 @@
+import { Hand, HeartHandshake, Hourglass } from "lucide-react";
 import { NUEVA_FORMA } from "./contenido";
 import { Antetitulo, BordeRasgado, Cinta, Constelacion, Destello, Destellos, FasesLunares, Manuscrita, Texto, cantoRasgado } from "./ui";
 
@@ -21,9 +22,14 @@ export function NuevaForma() {
         </p>
 
         <ol className="mt-14 grid gap-5 text-left md:grid-cols-3">
-          {NUEVA_FORMA.conceptos.map((c) => (
+          {NUEVA_FORMA.conceptos.map((c, i) => {
+            const Icono = [Hand, Hourglass, HeartHandshake][i] ?? Hand;
+            return (
             <li key={c.numero} className="aparece rounded-2xl border border-[#6b6560] p-7 transition-colors duration-500 hover:border-crema/70">
-              <span className="text-xs font-semibold tracking-[0.2em] text-linea">{c.numero}</span>
+              <span className="flex items-center justify-between text-xs font-semibold tracking-[0.2em] text-linea">
+                {c.numero}
+                <Icono aria-hidden className="h-6 w-6 text-crema/80" strokeWidth={1.4} />
+              </span>
               <h3 className="mb-3 mt-2.5 font-display text-[1.875rem] font-black leading-tight">
                 <Texto>{c.titulo}</Texto>
               </h3>
@@ -31,7 +37,8 @@ export function NuevaForma() {
                 <Texto>{c.texto}</Texto>
               </p>
             </li>
-          ))}
+            );
+          })}
         </ol>
 
         <div className="aparece mt-16 md:mt-20">

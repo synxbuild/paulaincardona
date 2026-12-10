@@ -155,11 +155,22 @@ export const LO_QUE_TE_LLEVAS = {
 export const TESTIMONIOS = {
   titulo: "+16.000 alumnas",
   subtitulo: "ya lo vivieron",
+  // Capturas reales (originales en «Paula Incardona/testimonios-originales»; registro en docs/testimonios.md).
+  // Se publican tal cual, con fotos de perfil, usuarios y patentes desenfocados.
   items: [
-    { texto: "[Testimonio real de 2 o 3 líneas]", nombre: "[Nombre]", foto: "Foto alumna 1" },
-    { texto: "[Testimonio real de 2 o 3 líneas]", nombre: "[Nombre]", foto: "Foto alumna 2" },
-    { texto: "[Testimonio real de 2 o 3 líneas]", nombre: "[Nombre]", foto: "Foto alumna 3" },
+    { archivo: "t02-mar.webp", w: 760, h: 1105, alt: "Mensaje de una alumna con la foto de su balcón: hace 4 días vive frente al mar, su sueño se cumplió." },
+    { archivo: "t01-autito.webp", w: 760, h: 321, alt: "Mensaje de una alumna: tiene auto nuevo meditando en el merecimiento, sin un pedido concreto." },
+    { archivo: "t06-soltar.webp", w: 760, h: 1207, alt: "Mensaje de una alumna: lo que más aprendió fue a soltar el control de las situaciones." },
+    { archivo: "t04-viajes.webp", w: 760, h: 1360, alt: "Mensaje de una alumna: este año viajó por 4 países y va a Brasil a ver a sus padres y su hermana después de 3 años y medio." },
+    { archivo: "t03-deseo.webp", w: 760, h: 1379, alt: "Mensaje de una alumna con la foto de su auto: se cumplió su quinto deseo y aprendió a quererse y sentirse merecedora." },
+    { archivo: "t08-relaciones.webp", w: 760, h: 659, alt: "Mensaje de una alumna: en 2 meses cambió su manera de pensar y mejoraron muchísimo sus relaciones con su beba y su pareja." },
+    { archivo: "t05-ventas.webp", w: 760, h: 1378, alt: "Mensaje de una alumna terapeuta holística: en 2 días hizo $2 millones en sesiones, lo que antes hacía en un mes." },
+    { archivo: "t07-identidad.webp", w: 760, h: 440, alt: "Mensaje de una alumna: este año puede decir que sabe quién es y qué quiere." },
+    { archivo: "t09-espejo.webp", w: 760, h: 1192, alt: "Mensaje de una alumna: ahora se mira al espejo sin juzgarse, va al gimnasio y manifestó el dinero que necesitaba." },
+    { archivo: "t10-negocio.webp", w: 760, h: 302, alt: "Comentario de una alumna: dejó su trabajo de 14 años en una fábrica y hoy tiene su propio negocio." },
   ],
+  letraChica:
+    "Mensajes reales de alumnas de Paula, publicados con su permiso. Ocultamos sus datos personales. Lo que les funcionó a ellas no es una promesa de resultado para ti.",
 };
 
 // ⑧ Para quién es
@@ -184,10 +195,11 @@ export const PARA_QUIEN = {
 // ⑨ Bono de Navidad
 export const BONO = {
   antetitulo: "Bono de Navidad",
-  titulo: "[Nombre del regalo]",
+  titulo: "Un regalo sorpresa",
   subtitulo: "solo para las que vengan en vivo",
-  texto: "[Qué es el regalo y por qué suma]",
-  mockup: "Mockup del regalo",
+  texto: "Lo revelo en el directo, solo para las que estén conectadas. No te voy a adelantar nada… pero créeme: vas a querer estar.",
+  etiqueta: "No abrir hasta el 18",
+  revela: "Se revela en vivo · 18 de diciembre",
 };
 
 // ⑩ Quién es Paula
@@ -205,7 +217,7 @@ export const PAULA = {
     { valor: "+16.000", texto: "alumnas" },
   ],
   foto: "Foto grande de Paula",
-  recorteTV: "Recorte de la entrevista en TV",
+  recorteTV: "Entrevista en televisión",
 };
 
 // ⑪ Ficha de inscripción
@@ -219,7 +231,7 @@ export const FICHA = {
       valor: "Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
     { dato: "Formato", valor: "Entrenamiento en directo con Paula Incardona, online" },
-    { dato: "Incluye", valor: "2 encuentros en vivo · Grupo de WhatsApp con los avisos · Bono de Navidad" },
+    { dato: "Incluye", valor: "2 encuentros en vivo · Grupo de WhatsApp con los avisos · Regalo sorpresa de Navidad" },
     { dato: "Precio", valor: "Gratis" },
   ],
   pie: "Lugares limitados",

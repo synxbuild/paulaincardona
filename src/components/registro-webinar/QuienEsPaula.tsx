@@ -1,5 +1,6 @@
 import { PAULA } from "./contenido";
-import { Antetitulo, Cinta, Destello, Destellos, Foto, Hueco, Manuscrita, Polaroid, Seccion, Texto } from "./ui";
+import { Tv } from "lucide-react";
+import { Antetitulo, Cinta, Destello, Destellos, Foto, Manuscrita, Polaroid, Seccion, Texto } from "./ui";
 import { FOTOS } from "./fotos";
 
 // ⑩ Quién es Paula
@@ -26,10 +27,14 @@ export function QuienEsPaula() {
               </div>
             ))}
           </dl>
-          <div className="relative mt-9 w-[260px] -rotate-3">
+          <figure className="group relative mt-9 w-[280px] -rotate-3 bg-[#fbf8f3] p-2.5 pb-3 shadow-[0_10px_24px_rgba(42,38,34,0.16)] transition-[rotate] duration-500 hover:rotate-0">
             <Cinta className="-top-3 left-1/2 -translate-x-1/2 rotate-3" />
-            <Hueco etiqueta={PAULA.recorteTV} className="aspect-[4/3] w-full text-[13px] grayscale" />
-          </div>
+            <Foto foto={FOTOS.tv} sizes="280px" posicion="50% 30%" className="aspect-[4/3] w-full" />
+            <figcaption className="mt-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-gris">
+              <Tv aria-hidden className="h-3.5 w-3.5" strokeWidth={1.8} />
+              {PAULA.recorteTV}
+            </figcaption>
+          </figure>
         </div>
 
         <div className="relative mx-auto mb-10 aspect-[3/4] w-[86%] max-w-[27rem] md:mb-0 md:w-full">

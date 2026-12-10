@@ -6,6 +6,7 @@ import mar from "../../../public/registro-webinar/paula-mar.jpg";
 import libros from "../../../public/registro-webinar/paula-libros.jpg";
 import cafe from "../../../public/registro-webinar/paula-cafe.jpg";
 import camisa from "../../../public/registro-webinar/paula-camisa.jpg";
+import tv from "../../../public/registro-webinar/paula-tv.jpg";
 
 export const FOTOS = {
   /** Camisa blanca, mirada a cámara: la foto principal del encabezado. */
@@ -20,4 +21,6 @@ export const FOTOS = {
   cafe: { src: cafe, alt: "Paula Incardona con un café en la mano" },
   /** Camisa blanca, sentada al escritorio. */
   camisa: { src: camisa, alt: "Paula Incardona en su escritorio" },
+  /** Entrevista en un programa de televisión. */
+  tv: { src: tv, alt: "Paula Incardona durante una entrevista en un programa de televisión" },
 };
