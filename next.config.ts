@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +10,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Por ahora la única landing es la del webinar: la raíz lleva ahí.
+  async redirects() {
+    return [{ source: "/", destination: "/registro-webinar", permanent: false }];
   },
 };
 

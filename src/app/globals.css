@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Colores provisorios de la marca: se ajustan cuando lleguen las referencias. */
+@theme {
+  --color-crema: #f7f2ea;
+  --color-papel: #fffdf8;
+  --color-tinta: #1b1714;
+  --color-oscuro: #14110f;
+  --color-acento: #9e2b25;
+  --color-dorado: #c29a4b;
 }
 
+/* Las fuentes se cargan en el layout de cada landing (next/font). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-cuerpo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-titulos), ui-serif, Georgia, serif;
+  --font-manuscrita: var(--font-mano), cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-crema);
+  color: var(--color-tinta);
 }

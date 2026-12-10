@@ -1,26 +1,40 @@
 import type { Metadata } from "next";
+import { Cabecera } from "@/components/registro-webinar/Cabecera";
+import { Encabezado } from "@/components/registro-webinar/Encabezado";
+import { TeSuena } from "@/components/registro-webinar/TeSuena";
+import { NuevaForma } from "@/components/registro-webinar/NuevaForma";
+import { Temario } from "@/components/registro-webinar/Temario";
+import { LoQueTeLlevas } from "@/components/registro-webinar/LoQueTeLlevas";
+import { Testimonios } from "@/components/registro-webinar/Testimonios";
+import { ParaQuien } from "@/components/registro-webinar/ParaQuien";
+import { BonoNavidad } from "@/components/registro-webinar/BonoNavidad";
+import { QuienEsPaula } from "@/components/registro-webinar/QuienEsPaula";
+import { FichaInscripcion } from "@/components/registro-webinar/FichaInscripcion";
+import { Pie } from "@/components/registro-webinar/Pie";
 
 export const metadata: Metadata = {
-  title: "Webinar gratuito · Paula Incardona",
-  description: "Registrate gratis al webinar de Paula Incardona.",
+  title: "Entrenamiento gratuito en vivo · Paula Incardona",
+  description: "Entrenamiento gratuito en vivo con Paula Incardona, el 18 y 19 de diciembre. Lugares limitados.",
 };
 
-// Landing de registro al webinar.
-// Componentes de esta landing: src/components/registro-webinar/
-// Imágenes y videos de esta landing: public/registro-webinar/
+// Landing de registro al webinar. Textos: src/components/registro-webinar/contenido.ts
 export default function RegistroWebinarPage() {
   return (
-    <main className="min-h-screen">
-      {/* 1. Hero: promesa, fecha y hora, botón de registro */}
-      {/* 2. Qué vas a aprender */}
-      {/* 3. Para quién es */}
-      {/* 4. Quién es Paula */}
-      {/* 5. Formulario de registro */}
-      {/* 6. Preguntas frecuentes */}
-      {/* 7. Llamada final */}
-      <section className="flex min-h-screen items-center justify-center p-8 text-center">
-        <p className="text-lg">Registro al webinar · en construcción</p>
-      </section>
-    </main>
+    <>
+      <Cabecera />
+      <main>
+        <Encabezado />
+        <TeSuena />
+        <NuevaForma />
+        <Temario />
+        <LoQueTeLlevas />
+        <Testimonios />
+        <ParaQuien />
+        <BonoNavidad />
+        <QuienEsPaula />
+        <FichaInscripcion />
+      </main>
+      <Pie />
+    </>
   );
 }

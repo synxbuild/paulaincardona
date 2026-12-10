@@ -1,0 +1,171 @@
+// Todos los textos de la landing de registro al webinar.
+// Lo que está entre [corchetes] todavía falta: en la página se ve resaltado en amarillo.
+
+export const EVENTO = {
+  // Viernes 18 de diciembre, 18:00 de Argentina (UTC-3) = 21:00 UTC.
+  inicioISO: "2026-12-18T21:00:00Z",
+  fechas: "18 y 19 de diciembre",
+  fechasLargas: "Viernes 18 y sábado 19 de diciembre",
+};
+
+export const HORARIOS = [
+  { pais: "Argentina", hora: "18:00" },
+  { pais: "Chile", hora: "18:00" },
+  { pais: "Colombia", hora: "16:00" },
+  { pais: "México", hora: "15:00" },
+  { pais: "España", hora: "22:00" },
+];
+
+export const BOTON = "Quiero mi lugar gratis";
+
+// ① Franja superior y menú
+export const FRANJA = "Entrenamiento gratuito en vivo · 18 y 19 de diciembre · Lugares limitados";
+export const MENU = { marca: "PAULA INCARDONA", boton: "Reservar mi lugar" };
+
+// ② Encabezado
+export const ENCABEZADO = {
+  etiquetas: ["En directo", "18 y 19 de diciembre", "Con Paula Incardona", "Lugares limitados"],
+  nombre: "[Nombre corto]",
+  sello: "Entrenamiento Práctico · Manifestación Avanzada",
+  frase: "[La idea fuerte, en una línea]",
+  promesa:
+    "[Dos o tres líneas con lo que vas a lograr en los 2 días en relaciones, salud y dinero]",
+  anotacionIzquierda: "Mi regalo de Navidad para vos",
+  anotacionDerecha: "¡Gratis y en vivo!",
+  mockup: "Mockup: workbook «2027 · Año de la cosecha» o pantalla del directo",
+  tituloHorarios: "Hora del directo en tu país",
+};
+
+// ③ ¿Te suena?
+export const TE_SUENA = {
+  titulo: "¿Te suena?",
+  subtitulo: "[Subtítulo manuscrito]",
+  dolores: ["[Dolor 1]", "[Dolor 2]", "[Dolor 3]", "[Dolor 4]", "[Dolor 5]"],
+  remate: "No es falta de [X]. Es [Y].",
+};
+
+// ④ La nueva forma de manifestar
+export const NUEVA_FORMA = {
+  antetitulo: "La nueva forma de manifestar",
+  frase: "Lo que te frena no es [...], es [...]",
+  conceptos: [
+    { numero: "I", titulo: "[Concepto 1]", texto: "[Explicación breve]" },
+    { numero: "II", titulo: "[Concepto 2]", texto: "[Explicación breve]" },
+    { numero: "III", titulo: "[Concepto 3]", texto: "[Explicación breve]" },
+  ],
+  apunta: "Apuntá esto:",
+  fraseParaRecordar: "[Para que te pasen cosas maravillosas, primero tenés que ser...]",
+  diccionario: {
+    palabra: "re·nun·ciar",
+    tipo: "(v.)",
+    definicion:
+      "[Definición propia de qué significa renunciar en la forma de manifestar de Paula]",
+    firma: "— Paula Incardona",
+  },
+};
+
+// ⑤ Temario
+export const TEMARIO = {
+  antetitulo: "Programa del entrenamiento",
+  titulo: "Temario",
+  bajada: "[Primero lo que soltás, después lo que encarnás]",
+  dias: [
+    {
+      numero: "I",
+      dia: "Día 1 · 18 de diciembre",
+      titulo: "Renunciar",
+      texto: "[Qué se trabaja el día 1]",
+      bloques: ["[Bloque 1]", "[Bloque 2]", "[Bloque 3]"],
+    },
+    {
+      numero: "II",
+      dia: "Día 2 · 19 de diciembre",
+      titulo: "Encarnar",
+      texto: "[Qué se trabaja el día 2]",
+      bloques: ["[Bloque 1]", "[Bloque 2]", "[Bloque 3]"],
+    },
+  ],
+};
+
+// ⑥ Lo que te llevás
+export const LO_QUE_TE_LLEVAS = {
+  titulo: "Salís del entrenamiento con tres cosas que hoy no tenés",
+  subtitulo: "no otra técnica, sino…",
+  items: [
+    { numero: "01", titulo: "[Resultado concreto]", texto: "[Una línea que lo baje a tierra]" },
+    { numero: "02", titulo: "[Resultado concreto]", texto: "[Una línea que lo baje a tierra]" },
+    { numero: "03", titulo: "[Resultado concreto]", texto: "[Una línea que lo baje a tierra]" },
+  ],
+};
+
+// ⑦ Testimonios (solo testimonios reales, con permiso de la alumna)
+export const TESTIMONIOS = {
+  titulo: "+16.000 alumnas",
+  subtitulo: "ya lo vivieron",
+  items: [
+    { texto: "[Testimonio real de 2 o 3 líneas]", nombre: "[Nombre]", foto: "Foto alumna 1" },
+    { texto: "[Testimonio real de 2 o 3 líneas]", nombre: "[Nombre]", foto: "Foto alumna 2" },
+    { texto: "[Testimonio real de 2 o 3 líneas]", nombre: "[Nombre]", foto: "Foto alumna 3" },
+  ],
+};
+
+// ⑧ Para quién es
+export const PARA_QUIEN = {
+  si: { titulo: "Es para vos si…", items: ["[Sí 1]", "[Sí 2]", "[Sí 3]"] },
+  no: { titulo: "No es para vos si…", items: ["[No 1]", "[No 2]"] },
+};
+
+// ⑨ Bono de Navidad
+export const BONO = {
+  antetitulo: "Bono de Navidad",
+  titulo: "[Nombre del regalo]",
+  subtitulo: "solo para las que vengan en vivo",
+  texto: "[Qué es el regalo y por qué suma]",
+  mockup: "Mockup del regalo",
+};
+
+// ⑩ Quién es Paula
+export const PAULA = {
+  antetitulo: "Tu mentora",
+  titulo: "Paula Incardona",
+  subtitulo: "y si no me conocés…",
+  historia: [
+    "[Historia breve: la etapa oscura a los 30]",
+    "[10 años en la espiritualidad]",
+    "[El año en que todo cambió]",
+  ],
+  numeros: [
+    { valor: "388 mil", texto: "seguidoras" },
+    { valor: "+16.000", texto: "alumnas" },
+  ],
+  foto: "Foto grande de Paula",
+  recorteTV: "Recorte de la entrevista en TV",
+};
+
+// ⑪ Ficha de inscripción
+export const FICHA = {
+  subtitulo: "Tu lugar te espera",
+  titulo: "Ficha de inscripción",
+  filas: [
+    { dato: "Fecha", valor: "Viernes 18 y sábado 19 de diciembre" },
+    {
+      dato: "Horario",
+      valor: "Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
+    },
+    { dato: "Formato", valor: "Entrenamiento en directo con Paula Incardona, online" },
+    { dato: "Incluye", valor: "[Qué incluye 1] · [Qué incluye 2] · Bono de Navidad" },
+    { dato: "Precio", valor: "Gratis" },
+  ],
+  pie: "Lugares limitados",
+  sello: "Entrenamiento oficial · MMXXVII",
+};
+
+// ⑫ Página de gracias
+export const GRACIAS = {
+  antetitulo: "¡Listo, tu lugar está reservado!",
+  titulo: "El entrenamiento no empieza el 18: empieza hoy",
+  texto: "[Paso siguiente: sumate a la comunidad de WhatsApp para recibir el link del directo y los materiales]",
+  boton: "Unirme a la comunidad de WhatsApp",
+  // Link de la comunidad de WhatsApp: pegarlo acá cuando lo tengamos.
+  linkComunidad: "",
+};
