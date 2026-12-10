@@ -22,7 +22,7 @@ export function NuevaForma() {
 
         <ol className="mt-14 grid gap-5 text-left md:grid-cols-3">
           {NUEVA_FORMA.conceptos.map((c) => (
-            <li key={c.numero} className="rounded-2xl border border-[#6b6560] p-7">
+            <li key={c.numero} className="aparece rounded-2xl border border-[#6b6560] p-7 transition-colors duration-500 hover:border-crema/70">
               <span className="text-xs font-semibold tracking-[0.2em] text-linea">{c.numero}</span>
               <h3 className="mb-3 mt-2.5 font-display text-[1.875rem] font-black leading-tight">
                 <Texto>{c.titulo}</Texto>
@@ -34,7 +34,7 @@ export function NuevaForma() {
           ))}
         </ol>
 
-        <div className="mt-16 md:mt-20">
+        <div className="aparece mt-16 md:mt-20">
           <Manuscrita className="text-[3rem] md:text-[3.25rem]">{NUEVA_FORMA.apunta}</Manuscrita>
           <p className="mx-auto mt-2 max-w-[820px] font-display text-[1.6rem] font-semibold leading-tight md:text-[2.4rem]">
             «<Texto>{NUEVA_FORMA.fraseParaRecordar}</Texto>»
@@ -42,7 +42,7 @@ export function NuevaForma() {
         </div>
 
         {/* Tarjeta de diccionario */}
-        <figure className="relative mx-auto mt-16 max-w-[760px] -rotate-1 text-left text-tinta">
+        <figure className="aparece relative mx-auto mt-16 max-w-[760px] -rotate-1 text-left text-tinta">
           <Cinta className="-top-3 left-1/2 -translate-x-1/2 rotate-2" />
           <div className="bg-crema grano p-7 pb-10 md:p-9 md:pb-12" style={{ clipPath: cantoRasgado(7) }}>
           <p className="font-display text-[2.5rem] font-black leading-tight">

@@ -5,7 +5,7 @@ import { Antetitulo, Cinta, Destellos, Hueco, Manuscrita, Texto } from "./ui";
 export function BonoNavidad() {
   return (
     <section className="px-6 pb-20 md:pb-24">
-      <div className="mx-auto grid max-w-[1040px] items-center gap-10 rounded-[20px] border border-tinta p-7 md:grid-cols-[minmax(0,20rem)_1fr] md:px-8 md:py-14">
+      <div className="aparece mx-auto grid max-w-[1040px] items-center gap-10 rounded-[20px] border border-tinta p-7 md:grid-cols-[minmax(0,20rem)_1fr] md:px-8 md:py-14">
         <div className="relative -rotate-2">
           <Cinta className="-top-3 left-6 -rotate-6" />
           <Hueco etiqueta={BONO.mockup} className="aspect-square w-full rounded-[14px]" />

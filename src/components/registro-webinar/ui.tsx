@@ -74,9 +74,9 @@ export function Destello({ className = "" }: { className?: string }) {
 export function Destellos({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute h-24 w-24 ${className}`}>
-      <Destello className="absolute left-0 top-0 h-16 w-16" />
-      <Destello className="absolute bottom-1 right-0 h-8 w-8" />
-      <Destello className="absolute bottom-0 left-4 h-4 w-4" />
+      <Destello className="titila absolute left-0 top-0 h-16 w-16" />
+      <Destello className="titila absolute bottom-1 right-0 h-8 w-8 [animation-delay:-1.6s]" />
+      <Destello className="titila absolute bottom-0 left-4 h-4 w-4 [animation-delay:-3s]" />
     </div>
   );
 }
@@ -179,7 +179,7 @@ export function Foto({
   cargarYa?: boolean;
 }) {
   return (
-    <div className={`relative overflow-hidden bg-arena ${className}`}>
+    <div className={`group relative overflow-hidden bg-arena ${className}`}>
       <Image
         src={foto.src}
         alt={foto.alt}
@@ -188,7 +188,7 @@ export function Foto({
         placeholder="blur"
         preload={cargarYa}
         loading={cargarYa ? "eager" : "lazy"}
-        className="object-cover"
+        className="foto-viva object-cover"
         style={{ objectPosition: posicion }}
       />
     </div>
@@ -210,7 +210,9 @@ export function Polaroid({
   cargarYa?: boolean;
 }) {
   return (
-    <figure className={`bg-[#fbf8f3] p-1.5 pb-6 shadow-[0_10px_24px_rgba(42,38,34,0.18)] sm:p-2.5 sm:pb-9 ${className}`}>
+    <figure
+      className={`group bg-[#fbf8f3] p-1.5 pb-6 shadow-[0_10px_24px_rgba(42,38,34,0.18)] transition-[rotate,scale,box-shadow] duration-500 hover:z-20 hover:rotate-0 hover:scale-[1.04] hover:shadow-[0_16px_34px_rgba(42,38,34,0.24)] sm:p-2.5 sm:pb-9 ${className}`}
+    >
       <Cinta className="left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 -rotate-3" />
       <Foto foto={foto} sizes={sizes} posicion={posicion} cargarYa={cargarYa} className="aspect-[4/5] w-full" />
     </figure>
@@ -352,5 +354,55 @@ export function Seccion({
     <section id={id} className={`px-6 py-20 md:py-24 ${className}`}>
       <div className="mx-auto max-w-6xl">{children}</div>
     </section>
+  );
+}
+
+/* ---------- Banderas (dibujadas simples, para que se vean igual en Windows, Mac y celular) ---------- */
+
+export type CodigoPais = "ar" | "cl" | "co" | "mx" | "es";
+
+export function Bandera({ pais, className = "" }: { pais: CodigoPais; className?: string }) {
+  const franjas: Record<CodigoPais, ReactNode> = {
+    ar: (
+      <>
+        <rect width="30" height="20" fill="#74acdf" />
+        <rect y="6.67" width="30" height="6.66" fill="#fff" />
+        <circle cx="15" cy="10" r="2.3" fill="#f6b40e" />
+      </>
+    ),
+    cl: (
+      <>
+        <rect width="30" height="20" fill="#d52b1e" />
+        <rect width="30" height="10" fill="#fff" />
+        <rect width="10" height="10" fill="#0039a6" />
+        <path d="M5 2.6l1 2.9h3l-2.4 1.8.9 2.9L5 8.4 2.5 10.2l.9-2.9L1 5.5h3z" fill="#fff" />
+      </>
+    ),
+    co: (
+      <>
+        <rect width="30" height="20" fill="#ce1126" />
+        <rect width="30" height="15" fill="#003893" />
+        <rect width="30" height="10" fill="#fcd116" />
+      </>
+    ),
+    mx: (
+      <>
+        <rect width="30" height="20" fill="#fff" />
+        <rect width="10" height="20" fill="#006847" />
+        <rect x="20" width="10" height="20" fill="#ce1126" />
+        <circle cx="15" cy="10" r="2.2" fill="#8c5a2b" />
+      </>
+    ),
+    es: (
+      <>
+        <rect width="30" height="20" fill="#aa151b" />
+        <rect y="5" width="30" height="10" fill="#f1bf00" />
+      </>
+    ),
+  };
+  return (
+    <svg viewBox="0 0 30 20" aria-hidden className={`h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_0.5px_rgba(42,38,34,0.35)] saturate-[0.85] ${className}`}>
+      {franjas[pais]}
+    </svg>
   );
 }

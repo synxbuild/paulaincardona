@@ -1,4 +1,4 @@
-// Fotos de Paula ya editadas (blanco y negro cálido con grano).
+// Fotos de Paula a color con grano; el blanco y negro cálido lo pone la clase .foto-viva (globals.css).
 // Los originales están fuera del sitio, en «Paula Incardona/fotos-originales-paula».
 import retrato from "../../../public/registro-webinar/paula-retrato.jpg";
 import pausa from "../../../public/registro-webinar/paula-pausa.jpg";

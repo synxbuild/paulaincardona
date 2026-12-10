@@ -20,7 +20,7 @@ export function Testimonios() {
         {TESTIMONIOS.items.map((t, i) => (
           <li
             key={i}
-            className={`relative bg-papel p-3.5 pb-5 shadow-[0_6px_18px_rgba(42,38,34,0.12)] ${GIROS[i % GIROS.length]}`}
+            className={`aparece relative bg-papel p-3.5 pb-5 shadow-[0_6px_18px_rgba(42,38,34,0.12)] ${GIROS[i % GIROS.length]}`}
           >
             <Cinta className="left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rotate-2" />
             <Hueco etiqueta={t.foto} className="aspect-square w-full bg-linea" />

@@ -7,7 +7,7 @@ export function QuienEsPaula() {
   return (
     <Seccion className="pt-0 md:pt-0">
       <div className="grid items-center gap-14 md:grid-cols-[1fr_minmax(0,27rem)]">
-        <div className="min-w-0">
+        <div className="aparece min-w-0">
           <Antetitulo>{PAULA.antetitulo}</Antetitulo>
           <h2 className="mb-1 mt-2.5 font-display text-[2.75rem] font-black leading-none md:text-7xl">{PAULA.titulo}</h2>
           <Manuscrita className="mb-5">{PAULA.subtitulo}</Manuscrita>
@@ -39,7 +39,7 @@ export function QuienEsPaula() {
             foto={FOTOS.camisa}
             sizes="(min-width: 768px) 176px, 36vw"
             posicion="50% 20%"
-            className="absolute -bottom-10 -left-6 w-[40%] -rotate-[8deg] md:-left-12"
+            className="flota absolute -bottom-10 -left-6 w-[40%] -rotate-[8deg] md:-left-12"
           />
           <Destellos className="-right-4 -top-6 md:-right-10" />
           <Destello className="absolute -right-3 bottom-[22%] h-6 w-6" />

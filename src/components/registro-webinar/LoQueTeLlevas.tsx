@@ -15,7 +15,7 @@ export function LoQueTeLlevas() {
 
       <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
         {LO_QUE_TE_LLEVAS.items.map((item) => (
-          <li key={item.numero} className="border-t-2 border-tinta px-1 pt-5">
+          <li key={item.numero} className="aparece border-t-2 border-tinta px-1 pt-5">
             <span className="flex items-start gap-1.5 font-display text-[3.5rem] font-black leading-none">
               {item.numero}
               <Destello className="mt-1 h-5 w-5" />

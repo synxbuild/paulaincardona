@@ -1,5 +1,6 @@
+import { CalendarDays, Hourglass, Sparkles } from "lucide-react";
 import { ENCABEZADO, HORARIOS } from "./contenido";
-import { BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, Polaroid, SelloCircular, Texto } from "./ui";
+import { Bandera, BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, Polaroid, SelloCircular, Texto } from "./ui";
 import { FOTOS } from "./fotos";
 import { CuentaRegresiva } from "./CuentaRegresiva";
 
@@ -17,12 +18,13 @@ export function Encabezado() {
         <ul className="flex flex-wrap justify-center gap-2.5">
           {ENCABEZADO.etiquetas.map((etiqueta, i) => (
             <li
-              key={etiqueta}
-              className={`rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] sm:text-xs ${
+              key={etiqueta.texto}
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] sm:text-xs ${
                 i === ultima ? "bg-tinta text-white" : "border border-tinta"
               }`}
             >
-              {etiqueta}
+              <IconoEtiqueta icono={etiqueta.icono} />
+              {etiqueta.texto}
             </li>
           ))}
         </ul>
@@ -68,7 +70,10 @@ export function Encabezado() {
         <ul className="mx-auto mt-3 grid max-w-[760px] grid-cols-3 border-y border-tinta sm:grid-cols-5">
           {HORARIOS.map((h) => (
             <li key={h.pais} className="px-2 py-3.5">
-              <span className="block text-[13px] text-gris">{h.pais}</span>
+              <span className="flex items-center justify-center gap-1.5 text-[13px] text-gris">
+                <Bandera pais={h.codigo} />
+                {h.pais}
+              </span>
               <span className="font-display text-[22px] font-black">{h.hora}</span>
             </li>
           ))}
@@ -108,22 +113,34 @@ function Collage() {
         foto={FOTOS.cafe}
         sizes="(min-width: 768px) 220px, 34vw"
         posicion="50% 15%"
-        className="absolute bottom-[3%] left-0 w-[34%] -rotate-[7deg] sm:bottom-[4%] sm:left-[2%] sm:w-[28%]"
+        className="flota absolute bottom-[3%] left-0 w-[34%] -rotate-[7deg] sm:bottom-[4%] sm:left-[2%] sm:w-[28%]"
       />
       <Polaroid
         foto={FOTOS.libros}
         sizes="(min-width: 768px) 210px, 32vw"
         posicion="50% 30%"
-        className="absolute right-0 top-[6%] w-[32%] rotate-[6deg] sm:right-[2%] sm:w-[26%]"
+        className="flota absolute right-0 top-[6%] w-[32%] rotate-[6deg] [animation-direction:reverse] sm:right-[2%] sm:w-[26%]"
       />
 
       <SelloCircular
         texto="EN VIVO · 18 Y 19 DE DICIEMBRE · EN VIVO ·"
-        className="absolute bottom-[2%] right-[6%] w-[24%] rotate-[-12deg] sm:right-[10%] sm:w-[17%]"
+        className="gira absolute bottom-[2%] right-[6%] w-[24%] sm:right-[10%] sm:w-[17%]"
       />
       <Destellos className="left-[18%] top-0 scale-75 sm:left-[22%] sm:scale-100" />
-      <Destello className="absolute bottom-[34%] right-[2%] h-6 w-6 sm:h-8 sm:w-8" />
+      <Destello className="titila absolute bottom-[34%] right-[2%] h-6 w-6 sm:h-8 sm:w-8" />
       <Constelacion className="absolute bottom-[30%] left-[1%] hidden w-[22%] text-gris sm:block" />
     </div>
   );
+}
+
+function IconoEtiqueta({ icono }: { icono: (typeof ENCABEZADO.etiquetas)[number]["icono"] }) {
+  if (icono === "vivo")
+    return (
+      <span aria-hidden className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full rounded-full bg-red-600 opacity-60 motion-safe:animate-ping" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-red-600" />
+      </span>
+    );
+  const Icono = { calendario: CalendarDays, destello: Sparkles, reloj: Hourglass }[icono];
+  return <Icono aria-hidden className="h-3.5 w-3.5" strokeWidth={1.8} />;
 }

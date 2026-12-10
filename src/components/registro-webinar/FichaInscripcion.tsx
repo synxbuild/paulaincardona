@@ -10,7 +10,7 @@ export function FichaInscripcion() {
         <Manuscrita className="text-5xl">{FICHA.subtitulo}</Manuscrita>
         <h2 className="mb-8 mt-1 font-display text-[2.5rem] font-black leading-none md:text-[4.25rem]">{FICHA.titulo}</h2>
 
-        <div className="rounded-[18px] border border-tinta bg-papel p-6 text-left md:p-8">
+        <div className="aparece rounded-[18px] border border-tinta bg-papel p-6 text-left md:p-8">
           <dl>
             {FICHA.filas.map((f) => (
               <div key={f.dato} className="flex flex-wrap gap-x-6 gap-y-1.5 border-b border-linea py-3.5">

@@ -15,7 +15,7 @@ export function ParaQuien() {
 
 function Columna({ titulo, items, marca, className = "" }: { titulo: string; items: string[]; marca: string; className?: string }) {
   return (
-    <div className={`py-8 md:px-8 ${className}`}>
+    <div className={`aparece py-8 md:px-8 ${className}`}>
       <h2 className="mb-5 font-display text-[2.25rem] font-black leading-tight md:text-[2.5rem]">{titulo}</h2>
       <ul className="space-y-3.5">
         {items.map((item, i) => (

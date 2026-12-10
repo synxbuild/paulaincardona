@@ -30,6 +30,64 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ---------- Movimiento: suave y poco. Nada se mueve si la persona pidió menos movimiento. ---------- */
+
+/* Fotos: blanco y negro cálido; a color al pasar el mouse (o al cruzar la pantalla en el celular). */
+.foto-viva {
+  filter: grayscale(1) sepia(0.28) contrast(1.06) brightness(0.97);
+  transition: filter 0.9s ease;
+}
+@media (hover: hover) {
+  .group:hover .foto-viva {
+    filter: grayscale(0) sepia(0) contrast(1) brightness(1);
+  }
+}
+
+@keyframes aparece {
+  from { opacity: 0; translate: 0 28px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes flota {
+  from { translate: 0 16px; }
+  to { translate: 0 -16px; }
+}
+@keyframes a-color {
+  to { filter: grayscale(0) sepia(0) contrast(1) brightness(1); }
+}
+@keyframes gira {
+  to { rotate: 360deg; }
+}
+@keyframes titila {
+  0%, 100% { scale: 1; opacity: 1; }
+  50% { scale: 0.8; opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gira { animation: gira 26s linear infinite; }
+  .titila { animation: titila 4.5s ease-in-out infinite; }
+
+  /* Animaciones atadas al scroll: si el navegador no las tiene, todo se ve quieto y completo. */
+  @supports (animation-timeline: view()) {
+    .aparece {
+      animation: aparece linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .flota {
+      animation: flota linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @media (hover: none) {
+      .foto-viva {
+        animation: a-color linear both;
+        animation-timeline: view();
+        animation-range: cover 20% cover 55%;
+      }
+    }
+  }
+}
+
 body {
   background-color: var(--color-crema);
   color: var(--color-tinta);

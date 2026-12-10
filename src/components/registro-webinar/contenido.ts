@@ -10,12 +10,12 @@ export const EVENTO = {
 };
 
 export const HORARIOS = [
-  { pais: "Argentina", hora: "18:00" },
-  { pais: "Chile", hora: "18:00" },
-  { pais: "Colombia", hora: "16:00" },
-  { pais: "México", hora: "15:00" },
-  { pais: "España", hora: "22:00" },
-];
+  { pais: "Argentina", codigo: "ar", hora: "18:00" },
+  { pais: "Chile", codigo: "cl", hora: "18:00" },
+  { pais: "Colombia", codigo: "co", hora: "16:00" },
+  { pais: "México", codigo: "mx", hora: "15:00" },
+  { pais: "España", codigo: "es", hora: "22:00" },
+] as const;
 
 export const BOTON = "Quiero mi lugar gratis";
 
@@ -25,7 +25,13 @@ export const MENU = { marca: "PAULA INCARDONA", boton: "Reservar mi lugar" };
 
 // ② Encabezado
 export const ENCABEZADO = {
-  etiquetas: ["En directo", "18 y 19 de diciembre", "Con Paula Incardona", "Lugares limitados"],
+  // Cada etiqueta lleva su ícono: vivo (punto que late), calendario, destello o reloj de arena.
+  etiquetas: [
+    { texto: "En directo", icono: "vivo" },
+    { texto: "18 y 19 de diciembre", icono: "calendario" },
+    { texto: "Con Paula Incardona", icono: "destello" },
+    { texto: "Lugares limitados", icono: "reloj" },
+  ] as const,
   // El nombre va en dos partes: la chica arriba y la gigante abajo.
   nombreArriba: "Masterclass en",
   nombre: "Manifestación Avanzada",
@@ -47,27 +53,45 @@ export const ENCABEZADO = {
 // ③ ¿Te suena?
 export const TE_SUENA = {
   titulo: "¿Te suena?",
-  subtitulo: "[Subtítulo manuscrito]",
-  dolores: ["[Dolor 1]", "[Dolor 2]", "[Dolor 3]", "[Dolor 4]", "[Dolor 5]"],
-  remate: "No es falta de [X]. Es [Y].",
+  subtitulo: "si llevas años intentando manifestar…",
+  dolores: [
+    "Hice vision boards, afirmaciones, rituales y listas de deseos… y mi vida sigue igual.",
+    "Mientras más persigo lo que deseo, más se aleja.",
+    "Quiero que llegue ya, y vivo con la urgencia en el cuerpo.",
+    "Siento que siempre tengo que hacer algo más para merecerlo.",
+    "Sé que tengo más potencial del que hoy refleja mi vida.",
+  ],
+  remate: "No es falta de técnicas. Es que todavía no renunciaste.",
 };
 
 // ④ La nueva forma de manifestar
 export const NUEVA_FORMA = {
   antetitulo: "La nueva forma de manifestar",
-  frase: "Lo que te frena no es [...], es [...]",
+  frase: "Lo que te frena no es la técnica que usas, es quién eres cuando la usas",
   conceptos: [
-    { numero: "I", titulo: "[Concepto 1]", texto: "[Explicación breve]" },
-    { numero: "II", titulo: "[Concepto 2]", texto: "[Explicación breve]" },
-    { numero: "III", titulo: "[Concepto 3]", texto: "[Explicación breve]" },
+    {
+      numero: "I",
+      titulo: "Renunciar al control",
+      texto: "Soltar el cómo y el cuándo. Cuando dejas de aferrarte a tu plan, la vida puede darte algo mejor.",
+    },
+    {
+      numero: "II",
+      titulo: "Renunciar a la urgencia",
+      texto: "Quererlo ya es vivir desde la carencia. La calma es la señal de que confías en que llega.",
+    },
+    {
+      numero: "III",
+      titulo: "Renunciar a ganártelo",
+      texto: "Dejar de ser la mujer que siempre tiene que hacer algo más para merecer. Recibes por ser quien eres.",
+    },
   ],
   apunta: "Apunta esto:",
-  fraseParaRecordar: "[Para que te pasen cosas maravillosas, primero tienes que ser...]",
+  fraseParaRecordar: "Para que te pasen cosas extraordinarias, primero tienes que ser la persona que las atrae.",
   diccionario: {
     palabra: "re·nun·ciar",
     tipo: "(v.)",
     definicion:
-      "[Definición propia de qué significa renunciar en la forma de manifestar de Paula]",
+      "Soltar el control de cómo y cuándo tiene que llegar lo que deseas, para abrirte a recibir lo que la vida tiene preparado para ti, que siempre es más de lo que te animas a pedir.",
     firma: "— Paula Incardona",
   },
 };
@@ -76,21 +100,29 @@ export const NUEVA_FORMA = {
 export const TEMARIO = {
   antetitulo: "Programa del entrenamiento",
   titulo: "Temario",
-  bajada: "[Primero lo que sueltas, después lo que encarnas]",
+  bajada: "Primero lo que sueltas, después lo que encarnas.",
   dias: [
     {
       numero: "I",
       dia: "Día 1 · 18 de diciembre",
       titulo: "Renunciar",
-      texto: "[Qué se trabaja el día 1]",
-      bloques: ["[Bloque 1]", "[Bloque 2]", "[Bloque 3]"],
+      texto: "Descubres los archivos mentales que te alejan de lo que deseas y por qué todo lo que persigues se aleja.",
+      bloques: [
+        "Los 13 archivos de pobreza a los que tienes que renunciar",
+        "Por qué todo lo que persigues se aleja",
+        "Cómo soltar el control, la urgencia y las técnicas",
+      ],
     },
     {
       numero: "II",
       dia: "Día 2 · 19 de diciembre",
       titulo: "Encarnar",
-      texto: "[Qué se trabaja el día 2]",
-      bloques: ["[Bloque 1]", "[Bloque 2]", "[Bloque 3]"],
+      texto: "Aprendes a encarnar la identidad que hace que el dinero, la salud y el amor lleguen a ti de forma natural.",
+      bloques: [
+        "Los 13 archivos de riqueza que vas a encarnar",
+        "La identidad que manifiesta y sostiene lo que desea",
+        "Cómo diseñar tu 2027 en relaciones, salud y dinero",
+      ],
     },
   ],
 };
@@ -101,9 +133,21 @@ export const LO_QUE_TE_LLEVAS = {
   titulo: "Sales del entrenamiento con tres cosas que hoy no tienes",
   subtitulo: "no otra técnica, sino…",
   items: [
-    { numero: "01", titulo: "[Resultado concreto]", texto: "[Una línea que lo baje a tierra]" },
-    { numero: "02", titulo: "[Resultado concreto]", texto: "[Una línea que lo baje a tierra]" },
-    { numero: "03", titulo: "[Resultado concreto]", texto: "[Una línea que lo baje a tierra]" },
+    {
+      numero: "01",
+      titulo: "Claridad sobre lo que te frena",
+      texto: "Vas a saber qué archivos mentales soltar y por qué tu vida todavía no refleja todo tu potencial.",
+    },
+    {
+      numero: "02",
+      titulo: "Una nueva forma de manifestar",
+      texto: "Sin vision boards, afirmaciones ni rituales: desde quién eres, no desde lo que haces.",
+    },
+    {
+      numero: "03",
+      titulo: "Tu 2027 con dirección",
+      texto: "Las bases para diseñar tu año en relaciones, salud y dinero, y recibir incluso lo que nunca te animaste a pedir.",
+    },
   ],
 };
 
@@ -120,8 +164,21 @@ export const TESTIMONIOS = {
 
 // ⑧ Para quién es
 export const PARA_QUIEN = {
-  si: { titulo: "Es para ti si…", items: ["[Sí 1]", "[Sí 2]", "[Sí 3]"] },
-  no: { titulo: "No es para ti si…", items: ["[No 1]", "[No 2]"] },
+  si: {
+    titulo: "Es para ti si…",
+    items: [
+      "Llevas años probando técnicas de manifestación y no ves los resultados que deseas.",
+      "Sientes que tu vida todavía no refleja todo tu potencial.",
+      "Quieres empezar el 2027 con resultados reales en relaciones, salud y dinero.",
+    ],
+  },
+  no: {
+    titulo: "No es para ti si…",
+    items: [
+      "Buscas una fórmula mágica o una técnica más para repetir.",
+      "No estás dispuesta a soltar el control ni a mirar tus propios patrones.",
+    ],
+  },
 };
 
 // ⑨ Bono de Navidad
@@ -139,9 +196,9 @@ export const PAULA = {
   titulo: "Paula Incardona",
   subtitulo: "y si no me conoces…",
   historia: [
-    "[Historia breve: la etapa oscura a los 30]",
-    "[10 años en la espiritualidad]",
-    "[El año en que todo cambió]",
+    "A los 30 atravesé la etapa más oscura de mi vida. Ahí empezó mi camino en la espiritualidad.",
+    "Durante 10 años practiqué y compartí todas las técnicas de manifestación que existen: vision boards, afirmaciones, rituales, listas de deseos.",
+    "Hasta que entendí algo que me cambió la vida: la única manera de manifestar la vida de tus sueños es renunciar. Más de la mitad de lo que manifesté nunca estuvo en mi vision board. Hoy soy mentora de Manifestación Avanzada y fundadora de MAG, la academia donde ya se formaron más de 16.000 alumnas.",
   ],
   numeros: [
     { valor: "388 mil", texto: "seguidoras" },
@@ -162,7 +219,7 @@ export const FICHA = {
       valor: "Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
     { dato: "Formato", valor: "Entrenamiento en directo con Paula Incardona, online" },
-    { dato: "Incluye", valor: "[Qué incluye 1] · [Qué incluye 2] · Bono de Navidad" },
+    { dato: "Incluye", valor: "2 encuentros en vivo · Grupo de WhatsApp con los avisos · Bono de Navidad" },
     { dato: "Precio", valor: "Gratis" },
   ],
   pie: "Lugares limitados",

@@ -15,7 +15,7 @@ export function Temario() {
 
       <div className="mt-12 grid gap-7 md:grid-cols-2">
         {TEMARIO.dias.map((d, i) => (
-          <article key={d.numero} className="rounded-2xl border border-tinta bg-papel p-3.5">
+          <article key={d.numero} className="aparece rounded-2xl border border-tinta bg-papel p-3.5 transition-shadow duration-500 hover:shadow-[0_14px_30px_rgba(42,38,34,0.12)]">
             <div className="flex items-center gap-4 px-2.5 pt-2.5">
               <span className="w-12 shrink-0 text-center font-display text-[3.5rem] font-black leading-none sm:w-16 sm:text-[4.5rem]">{d.numero}</span>
               <Lamina dia={i} />
