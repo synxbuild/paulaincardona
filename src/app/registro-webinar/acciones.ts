@@ -31,9 +31,9 @@ export async function registrarAlWebinar(
   };
   const soloNumeros = valores.whatsapp.replace(/\D/g, "");
 
-  if (valores.nombre.length < 2) return { error: "Escribí tu nombre.", valores };
-  if (!EMAIL_VALIDO.test(valores.email)) return { error: "Revisá tu email.", valores };
-  if (soloNumeros.length < 6) return { error: "Revisá tu número de WhatsApp.", valores };
+  if (valores.nombre.length < 2) return { error: "Escribe tu nombre.", valores };
+  if (!EMAIL_VALIDO.test(valores.email)) return { error: "Revisa tu email.", valores };
+  if (soloNumeros.length < 6) return { error: "Revisa tu número de WhatsApp.", valores };
 
   const prefijo = PAIS_POR_PREFIJO[valores.prefijo] ? valores.prefijo : "";
   const contacto = {

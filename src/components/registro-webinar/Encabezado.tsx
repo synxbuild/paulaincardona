@@ -1,5 +1,6 @@
 import { ENCABEZADO, HORARIOS } from "./contenido";
-import { BotonReserva, Estrella, Flecha, Hueco, Texto } from "./ui";
+import { BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, Polaroid, SelloCircular, Texto } from "./ui";
+import { FOTOS } from "./fotos";
 import { CuentaRegresiva } from "./CuentaRegresiva";
 
 // ② Encabezado: lo primero que se ve
@@ -7,9 +8,10 @@ export function Encabezado() {
   const ultima = ENCABEZADO.etiquetas.length - 1;
   return (
     <section className="relative overflow-hidden px-6 pb-20 pt-10 md:pt-12">
-      {/* Estrellas dibujadas arriba a la izquierda */}
-      <Estrella className="absolute left-[8%] top-6 hidden h-14 w-14 lg:block" />
-      <Estrella hueca className="absolute left-[14%] top-14 hidden h-7 w-7 lg:block" />
+      {/* Destellos dibujados a los costados del título */}
+      <Destellos className="left-[6%] top-10 hidden lg:block" />
+      <Destello className="absolute right-[9%] top-28 hidden h-10 w-10 lg:block" />
+      <Estrella hueca className="absolute right-[13%] top-44 hidden h-5 w-5 lg:block" />
 
       <div className="relative mx-auto max-w-6xl text-center">
         <ul className="flex flex-wrap justify-center gap-2.5">
@@ -50,10 +52,7 @@ export function Encabezado() {
         {/* Mockup con las anotaciones a mano a los costados */}
         <div className="mt-10 grid grid-cols-2 items-center gap-x-4 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,46rem)_minmax(0,1fr)]">
           <Anotacion lado="izquierda" texto={ENCABEZADO.anotacionIzquierda} />
-          <Hueco
-            etiqueta={ENCABEZADO.mockup}
-            className="order-first col-span-2 aspect-[2/1] w-full rounded-[18px] border-[10px] border-tinta lg:order-none lg:col-span-1"
-          />
+          <Collage />
           <Anotacion lado="derecha" texto={ENCABEZADO.anotacionDerecha} />
         </div>
 
@@ -85,6 +84,46 @@ function Anotacion({ lado, texto }: { lado: "izquierda" | "derecha"; texto: stri
     <div className={`relative ${izquierda ? "-rotate-[8deg] lg:text-left" : "rotate-[10deg] lg:text-left"}`}>
       <p className="font-manuscrita text-[2rem] leading-[1.1] sm:text-[2.5rem] lg:max-w-[12rem]">{texto}</p>
       {!izquierda && <Flecha className="mx-auto mt-1 hidden h-16 w-28 -rotate-[10deg] lg:block" />}
+    </div>
+  );
+}
+
+/** Collage del encabezado: Paula en un arco, dos fotos reveladas pegadas con cinta y destellos. */
+function Collage() {
+  return (
+    <div className="relative order-first col-span-2 mx-auto aspect-[1/1] w-full max-w-[46rem] sm:aspect-[16/11] lg:order-none lg:col-span-1">
+      {/* Arco con la foto principal y su contorno corrido */}
+      <div className="absolute left-1/2 top-[2%] aspect-[3/4] w-[54%] -translate-x-1/2 sm:w-[42%]">
+        <div aria-hidden className="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-t-full border border-tinta sm:translate-x-4 sm:translate-y-4" />
+        <Foto
+          foto={FOTOS.retrato}
+          sizes="(min-width: 768px) 320px, 54vw"
+          posicion="50% 20%"
+          cargarYa
+          className="h-full w-full rounded-t-full"
+        />
+      </div>
+
+      <Polaroid
+        foto={FOTOS.cafe}
+        sizes="(min-width: 768px) 220px, 34vw"
+        posicion="50% 15%"
+        className="absolute bottom-[3%] left-0 w-[34%] -rotate-[7deg] sm:bottom-[4%] sm:left-[2%] sm:w-[28%]"
+      />
+      <Polaroid
+        foto={FOTOS.libros}
+        sizes="(min-width: 768px) 210px, 32vw"
+        posicion="50% 30%"
+        className="absolute right-0 top-[6%] w-[32%] rotate-[6deg] sm:right-[2%] sm:w-[26%]"
+      />
+
+      <SelloCircular
+        texto="EN VIVO · 18 Y 19 DE DICIEMBRE · EN VIVO ·"
+        className="absolute bottom-[2%] right-[6%] w-[24%] rotate-[-12deg] sm:right-[10%] sm:w-[17%]"
+      />
+      <Destellos className="left-[18%] top-0 scale-75 sm:left-[22%] sm:scale-100" />
+      <Destello className="absolute bottom-[34%] right-[2%] h-6 w-6 sm:h-8 sm:w-8" />
+      <Constelacion className="absolute bottom-[30%] left-[1%] hidden w-[22%] text-gris sm:block" />
     </div>
   );
 }

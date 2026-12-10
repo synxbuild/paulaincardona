@@ -1,5 +1,221 @@
 import type { ReactNode } from "react";
+import Image, { type StaticImageData } from "next/image";
 import { BOTON } from "./contenido";
+
+/* ---------- Elementos gráficos (todos dibujados acá: sin imágenes de terceros) ---------- */
+
+/** Números siempre iguales a partir de una semilla, para que el papel rasgado no cambie entre cargas. */
+function azar(semilla: number) {
+  let s = semilla;
+  return () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+}
+
+/** Borde de papel rasgado para el canto de arriba o de abajo de una franja. */
+export function BordeRasgado({
+  lado,
+  color,
+  semilla = 3,
+}: {
+  lado: "arriba" | "abajo";
+  color: string;
+  semilla?: number;
+}) {
+  const r = azar(semilla);
+  const puntos: string[] = [];
+  for (let x = 0; x <= 1200; x += 10 + r() * 14) puntos.push(`${x.toFixed(0)},${(3 + r() * 16).toFixed(1)}`);
+  puntos.push("1200,10");
+  const d = `M0,24 L0,10 L${puntos.join(" L")} L1200,24 Z`;
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 1200 24"
+      preserveAspectRatio="none"
+      className={`pointer-events-none absolute inset-x-0 h-3 w-full md:h-5 ${
+        lado === "arriba" ? "bottom-full" : "top-full rotate-180"
+      }`}
+      style={{ color }}
+    >
+      <path d={d} fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Recorte con el canto de abajo rasgado (para tarjetas de papel). */
+export function cantoRasgado(semilla = 5) {
+  const r = azar(semilla);
+  const abajo: string[] = [];
+  for (let x = 100; x > 0; x -= 2 + r() * 3) abajo.push(`${x.toFixed(1)}% calc(100% - ${(r() * 9).toFixed(1)}px)`);
+  return `polygon(0 0, 100% 0, ${abajo.join(", ")}, 0 calc(100% - 4px))`;
+}
+
+/** Tira de cinta de papel que «pega» fotos y recortes. */
+export function Cinta({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`absolute z-10 block h-6 w-20 bg-[#e9dfcf]/85 shadow-[0_1px_2px_rgba(42,38,34,0.12)] [clip-path:polygon(3%_0,97%_4%,100%_50%,96%_100%,4%_96%,0_50%)] sm:h-7 sm:w-24 ${className}`}
+    />
+  );
+}
+
+/** Destello de cuatro puntas con los lados curvos. */
+export function Destello({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`}>
+      <path d="M12 0C12.7 8.2 15.8 11.3 24 12C15.8 12.7 12.7 15.8 12 24C11.3 15.8 8.2 12.7 0 12C8.2 11.3 11.3 8.2 12 0Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Grupo de tres destellos de distintos tamaños. */
+export function Destellos({ className = "" }: { className?: string }) {
+  return (
+    <div aria-hidden className={`pointer-events-none absolute h-24 w-24 ${className}`}>
+      <Destello className="absolute left-0 top-0 h-16 w-16" />
+      <Destello className="absolute bottom-1 right-0 h-8 w-8" />
+      <Destello className="absolute bottom-0 left-4 h-4 w-4" />
+    </div>
+  );
+}
+
+type Fase = "nueva" | "creciente" | "cuarto" | "gibosa" | "llena" | "menguante";
+/** Cuánto se corre la sombra hacia la izquierda (negativo: hacia la derecha). */
+const SOMBRA_LUNA: Record<Fase, number | null> = {
+  nueva: null,
+  creciente: 9,
+  cuarto: 20,
+  gibosa: 30,
+  llena: null,
+  menguante: -9,
+};
+
+/** Luna dibujada en una fase. */
+export function Luna({ fase, className = "" }: { fase: Fase; className?: string }) {
+  const desplazar = SOMBRA_LUNA[fase];
+  const id = `luna-${fase}`;
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden className={`shrink-0 ${className}`}>
+      <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" strokeWidth="1" />
+      {fase === "llena" && <circle cx="20" cy="20" r="18" fill="currentColor" />}
+      {desplazar !== null && (
+        <>
+          <mask id={id}>
+            <circle cx="20" cy="20" r="18" fill="white" />
+            <circle cx={20 - desplazar} cy="20" r="18" fill="black" />
+          </mask>
+          <circle cx="20" cy="20" r="18" fill="currentColor" mask={`url(#${id})`} />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Fila de fases de la luna, de nueva a llena y de vuelta. */
+export function FasesLunares({ className = "" }: { className?: string }) {
+  const fases: Fase[] = ["nueva", "creciente", "cuarto", "gibosa", "llena", "gibosa", "cuarto", "creciente", "nueva"];
+  return (
+    <div aria-hidden className={`flex items-center justify-center gap-2.5 sm:gap-4 ${className}`}>
+      {fases.map((f, i) => (
+        <Luna key={i} fase={f} className={`h-5 w-5 sm:h-7 sm:w-7 ${i > 4 ? "-scale-x-100" : ""}`} />
+      ))}
+    </div>
+  );
+}
+
+/** Constelación: puntos unidos por líneas finas. */
+export function Constelacion({ className = "" }: { className?: string }) {
+  const puntos: [number, number, number][] = [
+    [10, 70, 2.2], [38, 52, 1.4], [62, 60, 2.8], [90, 30, 1.6], [120, 42, 2], [150, 12, 2.6], [138, 78, 1.3],
+  ];
+  return (
+    <svg viewBox="0 0 160 90" aria-hidden fill="none" className={`pointer-events-none ${className}`}>
+      <path d="M10 70 L38 52 L62 60 L90 30 L120 42 L150 12 M120 42 L138 78" stroke="currentColor" strokeWidth="0.6" />
+      {puntos.map(([x, y, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill="currentColor" />
+      ))}
+    </svg>
+  );
+}
+
+/** Sello circular con el texto girando alrededor. */
+export function SelloCircular({ texto, className = "" }: { texto: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden className={`shrink-0 ${className}`}>
+      <defs>
+        <path id="circulo-sello" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" />
+      </defs>
+      <circle cx="60" cy="60" r="58" fill="var(--color-tinta)" />
+      <circle cx="60" cy="60" r="33" fill="none" stroke="var(--color-crema)" strokeWidth="0.8" />
+      <text fill="var(--color-crema)" fontSize="11" fontWeight="600" letterSpacing="3.1">
+        <textPath href="#circulo-sello">{texto}</textPath>
+      </text>
+      <path
+        d="M60 44C60.5 54 64 59.5 76 60C64 60.5 60.5 66 60 76C59.5 66 56 60.5 44 60C56 59.5 59.5 54 60 44Z"
+        fill="var(--color-crema)"
+      />
+    </svg>
+  );
+}
+
+/* ---------- Fotos ---------- */
+
+type DatosFoto = { src: StaticImageData; alt: string };
+
+/** Foto que llena su marco (el marco define la forma: arco, óvalo, rectángulo). */
+export function Foto({
+  foto,
+  sizes,
+  className = "",
+  posicion = "50% 25%",
+  cargarYa = false,
+}: {
+  foto: DatosFoto;
+  sizes: string;
+  className?: string;
+  posicion?: string;
+  cargarYa?: boolean;
+}) {
+  return (
+    <div className={`relative overflow-hidden bg-arena ${className}`}>
+      <Image
+        src={foto.src}
+        alt={foto.alt}
+        fill
+        sizes={sizes}
+        placeholder="blur"
+        preload={cargarYa}
+        loading={cargarYa ? "eager" : "lazy"}
+        className="object-cover"
+        style={{ objectPosition: posicion }}
+      />
+    </div>
+  );
+}
+
+/** Foto revelada con borde blanco, pegada con cinta. */
+export function Polaroid({
+  foto,
+  sizes,
+  className = "",
+  posicion,
+  cargarYa,
+}: {
+  foto: DatosFoto;
+  sizes: string;
+  className?: string;
+  posicion?: string;
+  cargarYa?: boolean;
+}) {
+  return (
+    <figure className={`bg-[#fbf8f3] p-1.5 pb-6 shadow-[0_10px_24px_rgba(42,38,34,0.18)] sm:p-2.5 sm:pb-9 ${className}`}>
+      <Cinta className="left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 -rotate-3" />
+      <Foto foto={foto} sizes={sizes} posicion={posicion} cargarYa={cargarYa} className="aspect-[4/5] w-full" />
+    </figure>
+  );
+}
 
 /** Muestra un texto y resalta en amarillo lo que todavía está entre [corchetes]. */
 export function Texto({ children }: { children: string }) {

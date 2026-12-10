@@ -1,15 +1,18 @@
 import { TE_SUENA } from "./contenido";
-import { Estrella, Hueco, Manuscrita, Seccion, Texto } from "./ui";
+import { Constelacion, Destellos, Estrella, Foto, Manuscrita, Seccion, Texto } from "./ui";
+import { FOTOS } from "./fotos";
 
 // ③ ¿Te suena? (identificación)
 export function TeSuena() {
   return (
     <Seccion>
       <div className="grid items-center gap-14 md:grid-cols-[minmax(0,24rem)_1fr]">
-        <Hueco
-          etiqueta="Foto de Paula (blanco y negro)"
-          className="mx-auto aspect-[3/4] w-full max-w-[26rem] rounded-[50%] grayscale"
-        />
+        <div className="relative mx-auto aspect-[3/4] w-[78%] max-w-[26rem] md:w-full">
+          <div aria-hidden className="absolute -inset-3 rounded-[50%] border border-tinta md:-inset-4" />
+          <Foto foto={FOTOS.pausa} sizes="(min-width: 768px) 384px, 78vw" posicion="60% 30%" className="h-full w-full rounded-[50%]" />
+          <Destellos className="-right-6 -top-4 md:-right-10" />
+          <Constelacion className="absolute -bottom-6 -left-8 w-32 text-gris md:-left-14 md:w-40" />
+        </div>
         <div className="min-w-0">
           <h2 className="font-display text-[2.75rem] font-black leading-none md:text-7xl">{TE_SUENA.titulo}</h2>
           <Manuscrita className="mb-6 mt-3">

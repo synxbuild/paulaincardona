@@ -1,5 +1,6 @@
 // Todos los textos de la landing de registro al webinar.
 // Lo que está entre [corchetes] todavía falta: en la página se ve resaltado en amarillo.
+// Trato de «tú» en todo (público de toda Latinoamérica), no «vos».
 
 export const EVENTO = {
   // Viernes 18 de diciembre, 18:00 de Argentina (UTC-3) = 21:00 UTC.
@@ -37,7 +38,7 @@ export const ENCABEZADO = {
   // Otras dos versiones de la promesa, por si se cambia:
   // «…y conviértete en la mujer capaz de MANIFESTAR todos tus deseos de una vez.»
   // «…y conviértete en la mujer capaz de MANIFESTAR todos tus deseos.»
-  anotacionIzquierda: "Mi regalo de Navidad para vos",
+  anotacionIzquierda: "Mi regalo de Navidad para ti",
   anotacionDerecha: "¡Gratis y en vivo!",
   mockup: "Mockup: workbook «2027 · Año de la cosecha» o pantalla del directo",
   tituloHorarios: "Hora del directo en tu país",
@@ -60,8 +61,8 @@ export const NUEVA_FORMA = {
     { numero: "II", titulo: "[Concepto 2]", texto: "[Explicación breve]" },
     { numero: "III", titulo: "[Concepto 3]", texto: "[Explicación breve]" },
   ],
-  apunta: "Apuntá esto:",
-  fraseParaRecordar: "[Para que te pasen cosas maravillosas, primero tenés que ser...]",
+  apunta: "Apunta esto:",
+  fraseParaRecordar: "[Para que te pasen cosas maravillosas, primero tienes que ser...]",
   diccionario: {
     palabra: "re·nun·ciar",
     tipo: "(v.)",
@@ -75,7 +76,7 @@ export const NUEVA_FORMA = {
 export const TEMARIO = {
   antetitulo: "Programa del entrenamiento",
   titulo: "Temario",
-  bajada: "[Primero lo que soltás, después lo que encarnás]",
+  bajada: "[Primero lo que sueltas, después lo que encarnas]",
   dias: [
     {
       numero: "I",
@@ -94,10 +95,10 @@ export const TEMARIO = {
   ],
 };
 
-// ⑥ Lo que te llevás
+// ⑥ Lo que te llevas
 export const LO_QUE_TE_LLEVAS = {
-  antetitulo: "Lo que te llevás",
-  titulo: "Salís del entrenamiento con tres cosas que hoy no tenés",
+  antetitulo: "Lo que te llevas",
+  titulo: "Sales del entrenamiento con tres cosas que hoy no tienes",
   subtitulo: "no otra técnica, sino…",
   items: [
     { numero: "01", titulo: "[Resultado concreto]", texto: "[Una línea que lo baje a tierra]" },
@@ -119,8 +120,8 @@ export const TESTIMONIOS = {
 
 // ⑧ Para quién es
 export const PARA_QUIEN = {
-  si: { titulo: "Es para vos si…", items: ["[Sí 1]", "[Sí 2]", "[Sí 3]"] },
-  no: { titulo: "No es para vos si…", items: ["[No 1]", "[No 2]"] },
+  si: { titulo: "Es para ti si…", items: ["[Sí 1]", "[Sí 2]", "[Sí 3]"] },
+  no: { titulo: "No es para ti si…", items: ["[No 1]", "[No 2]"] },
 };
 
 // ⑨ Bono de Navidad
@@ -136,7 +137,7 @@ export const BONO = {
 export const PAULA = {
   antetitulo: "Tu mentora",
   titulo: "Paula Incardona",
-  subtitulo: "y si no me conocés…",
+  subtitulo: "y si no me conoces…",
   historia: [
     "[Historia breve: la etapa oscura a los 30]",
     "[10 años en la espiritualidad]",
@@ -172,22 +173,22 @@ export const FICHA = {
 export const GRACIAS = {
   antetitulo: "¡Listo, tu lugar está reservado!",
   titulo: "El entrenamiento no empieza el 18: empieza hoy",
-  texto: "Hacé esto ahora, así no te perdés nada:",
+  texto: "Haz esto ahora, así no te pierdes nada:",
   pasos: [
     {
-      titulo: "Unite al grupo de WhatsApp",
+      titulo: "Únete al grupo de WhatsApp",
       texto: "Ahí te vamos a mandar el link del directo y todos los avisos del entrenamiento.",
     },
     {
-      titulo: "Revisá tu email",
-      texto: "Te mandamos la confirmación. Si no la ves, buscala en Promociones o en Spam.",
+      titulo: "Revisa tu email",
+      texto: "Te mandamos la confirmación. Si no la ves, búscala en Promociones o en Spam.",
     },
     {
-      titulo: "Agendalo",
+      titulo: "Agéndalo",
       texto: "Viernes 18 y sábado 19 de diciembre · Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
   ],
   boton: "Unirme al grupo de WhatsApp",
-  // Link de la comunidad de WhatsApp: pegarlo acá cuando lo tengamos.
-  linkComunidad: "",
+  // Link del grupo de WhatsApp del webinar.
+  linkComunidad: "https://chat.whatsapp.com/LN2JFGtAJRiAQE2Ay4FxQN",
 };

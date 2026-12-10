@@ -1,7 +1,7 @@
 import { LO_QUE_TE_LLEVAS } from "./contenido";
-import { Antetitulo, Manuscrita, Seccion, Texto } from "./ui";
+import { Antetitulo, Destello, Manuscrita, Seccion, Texto } from "./ui";
 
-// ⑥ Lo que te llevás
+// ⑥ Lo que te llevas
 export function LoQueTeLlevas() {
   return (
     <Seccion className="pt-0 md:pt-0">
@@ -16,7 +16,10 @@ export function LoQueTeLlevas() {
       <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
         {LO_QUE_TE_LLEVAS.items.map((item) => (
           <li key={item.numero} className="border-t-2 border-tinta px-1 pt-5">
-            <span className="font-display text-[3.5rem] font-black leading-none">{item.numero}</span>
+            <span className="flex items-start gap-1.5 font-display text-[3.5rem] font-black leading-none">
+              {item.numero}
+              <Destello className="mt-1 h-5 w-5" />
+            </span>
             <h3 className="mb-2.5 mt-3.5 font-display text-[1.375rem] font-semibold">
               <Texto>{item.titulo}</Texto>
             </h3>

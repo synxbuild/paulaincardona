@@ -58,10 +58,10 @@ que confirmen. Para este embudo conviene tenerlo apagado.
 > **Hora:** Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00
 > **Dónde:** online, en vivo con Paula Incardona
 >
-> Lo más importante ahora: **unite al grupo de WhatsApp**. Ahí te vamos a mandar
+> Lo más importante ahora: **únete al grupo de WhatsApp**. Ahí te vamos a mandar
 > el link del directo y todos los avisos.
 >
-> [Botón: Unirme al grupo de WhatsApp → mismo link que la página de gracias]
+> [Botón: Unirme al grupo de WhatsApp → https://chat.whatsapp.com/LN2JFGtAJRiAQE2Ay4FxQN]
 >
 > El entrenamiento no empieza el 18: empieza hoy.
 >

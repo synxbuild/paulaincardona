@@ -7,7 +7,7 @@ const mano = Mrs_Saint_Delafield({ subsets: ["latin"], variable: "--font-mano", 
 
 export default function LayoutRegistroWebinar({ children }: LayoutProps<"/registro-webinar">) {
   return (
-    <div className={`${titulos.variable} ${cuerpo.variable} ${mano.variable} min-h-screen bg-crema font-sans text-tinta`}>
+    <div className={`${titulos.variable} ${cuerpo.variable} ${mano.variable} min-h-screen overflow-x-clip bg-crema grano font-sans text-tinta`}>
       {children}
     </div>
   );

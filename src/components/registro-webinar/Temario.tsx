@@ -1,5 +1,5 @@
 import { TEMARIO } from "./contenido";
-import { Antetitulo, Hueco, Seccion, Texto } from "./ui";
+import { Antetitulo, Constelacion, Destello, Luna, Seccion, Texto } from "./ui";
 
 // ⑤ Temario
 export function Temario() {
@@ -17,8 +17,8 @@ export function Temario() {
         {TEMARIO.dias.map((d, i) => (
           <article key={d.numero} className="rounded-2xl border border-tinta bg-papel p-3.5">
             <div className="flex items-center gap-4 px-2.5 pt-2.5">
-              <span className="font-display text-[4.5rem] font-black leading-none">{d.numero}</span>
-              <Hueco etiqueta={`Imagen del día ${i + 1}`} className="aspect-video flex-1 rounded-[10px] text-xs" />
+              <span className="w-12 shrink-0 text-center font-display text-[3.5rem] font-black leading-none sm:w-16 sm:text-[4.5rem]">{d.numero}</span>
+              <Lamina dia={i} />
             </div>
             <div className="px-2.5 pb-3 pt-5">
               <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#5e5852]">{d.dia}</p>
@@ -39,5 +39,20 @@ export function Temario() {
         ))}
       </div>
     </Seccion>
+  );
+}
+
+/** Lámina de cada día: luna menguante para «Renunciar» (soltar) y luna llena para «Encarnar» (habitar). */
+function Lamina({ dia }: { dia: number }) {
+  const primero = dia === 0;
+  return (
+    <div aria-hidden className="relative flex aspect-video flex-1 items-center justify-center overflow-hidden rounded-[10px] bg-oscuro grano text-crema">
+      <Constelacion className={`absolute w-[45%] text-[#8a8178] ${primero ? "bottom-2 left-2" : "right-2 top-2 -scale-x-100"}`} />
+      <Luna fase={primero ? "menguante" : "llena"} className="h-[58%] w-auto" />
+      <Destello className={`absolute h-4 w-4 ${primero ? "right-[18%] top-[18%]" : "bottom-[18%] left-[18%]"}`} />
+      <span className="absolute bottom-1.5 right-3 font-manuscrita text-2xl leading-none text-crema/90 sm:text-3xl">
+        {primero ? "soltar" : "habitar"}
+      </span>
+    </div>
   );
 }

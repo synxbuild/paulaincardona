@@ -61,7 +61,7 @@ export function FormularioRegistro() {
             placeholder="Tu número"
           />
         </div>
-        <span className="mt-1.5 block text-xs text-gris">Si elegís «Otro», escribilo con el código de tu país.</span>
+        <span className="mt-1.5 block text-xs text-gris">Si eliges «Otro», escríbelo con el código de tu país.</span>
       </div>
 
       {estado.error && (

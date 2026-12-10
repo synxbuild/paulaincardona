@@ -1,13 +1,18 @@
 import { NUEVA_FORMA } from "./contenido";
-import { Antetitulo, Estrella, Manuscrita, Texto } from "./ui";
+import { Antetitulo, BordeRasgado, Cinta, Constelacion, Destello, Destellos, FasesLunares, Manuscrita, Texto, cantoRasgado } from "./ui";
 
 // ④ La nueva forma de manifestar (fondo oscuro)
 export function NuevaForma() {
   const { diccionario } = NUEVA_FORMA;
   return (
-    <section className="relative bg-oscuro px-6 py-24 text-crema md:py-28">
-      <Estrella className="absolute left-[8%] top-14 hidden h-20 w-20 md:block" />
-      <div className="mx-auto max-w-[1100px] text-center">
+    <section className="relative my-5 bg-oscuro px-6 py-24 text-crema md:my-8 md:py-28">
+      <BordeRasgado lado="arriba" color="var(--color-oscuro)" semilla={11} />
+      <BordeRasgado lado="abajo" color="var(--color-oscuro)" semilla={29} />
+      <Destellos className="left-[6%] top-16 hidden md:block" />
+      <Destello className="absolute right-[8%] top-[38%] hidden h-10 w-10 md:block" />
+      <Constelacion className="absolute right-[5%] top-12 hidden w-56 text-[#8a8178] md:block" />
+      <div className="relative mx-auto max-w-[1100px] text-center">
+        <FasesLunares className="mb-8 text-crema/80" />
         <Antetitulo claro className="font-normal">
           {NUEVA_FORMA.antetitulo}
         </Antetitulo>
@@ -37,7 +42,9 @@ export function NuevaForma() {
         </div>
 
         {/* Tarjeta de diccionario */}
-        <figure className="mx-auto mt-16 max-w-[760px] rounded-2xl bg-crema p-7 text-left text-tinta md:p-9">
+        <figure className="relative mx-auto mt-16 max-w-[760px] -rotate-1 text-left text-tinta">
+          <Cinta className="-top-3 left-1/2 -translate-x-1/2 rotate-2" />
+          <div className="bg-crema grano p-7 pb-10 md:p-9 md:pb-12" style={{ clipPath: cantoRasgado(7) }}>
           <p className="font-display text-[2.5rem] font-black leading-tight">
             {diccionario.palabra}{" "}
             <span className="font-sans text-lg font-normal text-gris">{diccionario.tipo}</span>
@@ -48,6 +55,7 @@ export function NuevaForma() {
           <figcaption className="mt-2.5 text-right font-manuscrita text-[2.5rem] leading-none">
             {diccionario.firma}
           </figcaption>
+          </div>
         </figure>
       </div>
     </section>
