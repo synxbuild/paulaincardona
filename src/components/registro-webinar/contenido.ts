@@ -290,6 +290,9 @@ export const GRACIAS = {
     },
   ],
   boton: "Unirme al grupo de WhatsApp",
+  botonBajada: "Ahí llega el link del directo",
+  // Barra de avance: el registro queda «a medias» hasta que se une al grupo.
+  progreso: { texto: "Tu registro: 50 %", falta: "Falta 1 paso" },
   // Link del grupo de WhatsApp del webinar.
   linkComunidad: "https://chat.whatsapp.com/LN2JFGtAJRiAQE2Ay4FxQN",
 };

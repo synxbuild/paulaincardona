@@ -72,7 +72,24 @@ html {
   50% { translate: 0 -8px; rotate: 1deg; }
 }
 
+/* Botón de WhatsApp de la página de gracias: un halo que late y un brillo que lo cruza. */
+@keyframes halo {
+  0% { box-shadow: 0 0 0 0 rgb(37 165 95 / 0.45); }
+  70%, 100% { box-shadow: 0 0 0 18px rgb(37 165 95 / 0); }
+}
+@keyframes brillo {
+  0%, 55% { translate: -140% 0; }
+  100% { translate: 360% 0; }
+}
+@keyframes empuja {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 4px 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .halo { animation: halo 2.4s ease-out infinite; }
+  .brillo { animation: brillo 3.6s ease-in-out infinite; }
+  .empuja { animation: empuja 1.6s ease-in-out infinite; }
   .gira { animation: gira 26s linear infinite; }
   .mece { animation: mece 6s ease-in-out infinite; }
   .titila { animation: titila 4.5s ease-in-out infinite; }
