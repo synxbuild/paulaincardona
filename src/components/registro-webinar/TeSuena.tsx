@@ -14,7 +14,7 @@ export function TeSuena() {
           <Constelacion className="absolute -bottom-6 -left-8 w-32 text-gris md:-left-14 md:w-40" />
         </div>
         <div className="aparece min-w-0">
-          <h2 className="font-display text-[2.75rem] font-black leading-none md:text-7xl">{TE_SUENA.titulo}</h2>
+          <h2 className="titulo">{TE_SUENA.titulo}</h2>
           <Manuscrita className="mb-6 mt-3">
             <Texto>{TE_SUENA.subtitulo}</Texto>
           </Manuscrita>

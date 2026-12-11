@@ -17,7 +17,7 @@ export function NuevaForma() {
         <Antetitulo claro className="font-normal">
           {NUEVA_FORMA.antetitulo}
         </Antetitulo>
-        <p className="mx-auto mt-6 max-w-[960px] font-display text-4xl font-black leading-[1.05] md:text-[4rem]">
+        <p className="titulo mx-auto mt-6 max-w-[960px]">
           <Texto>{NUEVA_FORMA.frase}</Texto>
         </p>
 
@@ -25,7 +25,12 @@ export function NuevaForma() {
           {NUEVA_FORMA.conceptos.map((c, i) => {
             const Icono = [Hand, Hourglass, HeartHandshake][i] ?? Hand;
             return (
-            <li key={c.numero} className="aparece rounded-2xl border border-[#6b6560] p-7 transition-colors duration-500 hover:border-crema/70">
+            // En el celu las tarjetas quedan pegadas arriba y se apilan una sobre otra al bajar.
+            <li
+              key={c.numero}
+              style={{ top: `${92 + i * 18}px` }}
+              className="rounded-2xl border border-[#6b6560] bg-oscuro p-7 shadow-[0_-10px_30px_rgba(0,0,0,0.35)] transition-colors duration-500 hover:border-crema/70 max-md:sticky md:shadow-none"
+            >
               <span className="flex items-center justify-between text-xs font-semibold tracking-[0.2em] text-linea">
                 {c.numero}
                 <Icono aria-hidden className="h-6 w-6 text-crema/80" strokeWidth={1.4} />

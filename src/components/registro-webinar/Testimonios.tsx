@@ -11,7 +11,7 @@ export function Testimonios() {
       <Destellos className="right-[6%] top-10 hidden md:block" />
 
       <div className="aparece px-6 text-center">
-        <h2 className="font-display text-[2.5rem] font-black leading-none md:text-[4rem]">{TESTIMONIOS.titulo}</h2>
+        <h2 className="titulo">{TESTIMONIOS.titulo}</h2>
         <Manuscrita className="mt-1">{TESTIMONIOS.subtitulo}</Manuscrita>
       </div>
 

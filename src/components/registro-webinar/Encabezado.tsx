@@ -1,36 +1,20 @@
-import { CalendarDays, Hourglass } from "lucide-react";
 import { ENCABEZADO, HORARIOS } from "./contenido";
 import { Bandera, BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, Polaroid, SelloCircular, Texto } from "./ui";
 import { FOTOS } from "./fotos";
 import { CuentaRegresiva } from "./CuentaRegresiva";
 
-// ② Encabezado: lo primero que se ve
+// ② Encabezado: lo primero que se ve. Compacto a propósito: título, promesa y enseguida el botón.
 export function Encabezado() {
-  const ultima = ENCABEZADO.etiquetas.length - 1;
   return (
-    <section className="relative overflow-hidden px-6 pb-20 pt-10 md:pt-12">
+    <section className="relative overflow-hidden px-5 pb-14 pt-7 sm:px-6 md:pb-20 md:pt-12">
       {/* Destellos dibujados a los costados del título */}
       <Destellos className="left-[6%] top-10 hidden lg:block" />
       <Destello className="absolute right-[9%] top-28 hidden h-10 w-10 lg:block" />
       <Estrella hueca className="absolute right-[13%] top-44 hidden h-5 w-5 lg:block" />
 
       <div className="relative mx-auto max-w-6xl text-center">
-        <ul className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
-          {ENCABEZADO.etiquetas.map((etiqueta, i) => (
-            <li
-              key={etiqueta.texto}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] sm:gap-2 sm:px-3.5 sm:text-xs sm:tracking-[0.18em] ${
-                i === ultima ? "bg-tinta text-white" : "border border-tinta"
-              }`}
-            >
-              <IconoEtiqueta icono={etiqueta.icono} />
-              {etiqueta.texto}
-            </li>
-          ))}
-        </ul>
-
-        <h1 className="mt-6 font-display text-tinta">
-          <span className="block text-xl font-semibold tracking-[-0.01em] sm:text-3xl md:text-4xl">
+        <h1 className="font-display text-tinta">
+          <span className="block text-lg font-semibold tracking-[-0.01em] sm:text-3xl md:text-4xl">
             {ENCABEZADO.nombreArriba}
           </span>
           <span className="mt-1 block text-[2.4rem] font-black leading-[0.95] tracking-[-0.03em] [text-shadow:3px_3px_0_var(--color-sombra)] sm:text-6xl md:text-7xl md:[text-shadow:5px_5px_0_var(--color-sombra)] lg:text-8xl xl:text-[8rem]">
@@ -38,18 +22,26 @@ export function Encabezado() {
           </span>
         </h1>
 
-        <div className="mt-5 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-gris sm:gap-4 sm:text-[13px] sm:tracking-[0.28em]">
+        <div className="mt-4 flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-gris sm:gap-4 sm:text-[13px] sm:tracking-[0.28em]">
           <span className="hidden h-px w-20 shrink-0 bg-tinta sm:block" />
           <span>✦ {ENCABEZADO.sello} ✦</span>
           <span className="hidden h-px w-20 shrink-0 bg-tinta sm:block" />
         </div>
 
-        <p className="mx-auto mt-6 max-w-4xl font-display text-[1.75rem] font-semibold leading-tight sm:text-4xl md:text-[2.5rem]">
+        <p className="mx-auto mt-4 max-w-4xl text-balance font-display text-[1.5rem] font-semibold leading-tight sm:text-4xl md:mt-6 md:text-[2.5rem]">
           <Texto>{ENCABEZADO.frase}</Texto>
         </p>
-        <p className="mx-auto mt-4 max-w-3xl text-lg leading-relaxed text-gris md:text-xl">
+        <p className="mx-auto mt-3 max-w-[40rem] text-balance text-[13.5px] leading-[1.55] tracking-[-0.01em] text-gris min-[385px]:text-[14.5px] sm:text-[17px] md:mt-4 md:text-lg">
           <Texto>{ENCABEZADO.promesa}</Texto>
         </p>
+
+        {/* El botón va enseguida de la promesa: quien ya está convencida se registra sin bajar. */}
+        <div className="mt-6 md:mt-8">
+          <BotonReserva className="w-full max-w-[22rem] sm:w-auto sm:max-w-none" />
+        </div>
+        <div className="mt-6">
+          <CuentaRegresiva />
+        </div>
 
         {/* Mockup con las anotaciones a mano a los costados */}
         <div className="mt-10 grid grid-cols-2 items-center gap-x-4 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,46rem)_minmax(0,1fr)]">
@@ -58,15 +50,7 @@ export function Encabezado() {
           <Anotacion lado="derecha" texto={ENCABEZADO.anotacionDerecha} />
         </div>
 
-        <div className="mt-10">
-          <BotonReserva />
-        </div>
-
-        <div className="mt-8">
-          <CuentaRegresiva />
-        </div>
-
-        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-gris">{ENCABEZADO.tituloHorarios}</p>
+        <p className="mt-10 text-xs font-semibold uppercase tracking-[0.2em] text-gris">{ENCABEZADO.tituloHorarios}</p>
         <ul className="mx-auto mt-3 grid max-w-[760px] grid-cols-3 border-y border-tinta sm:grid-cols-5">
           {HORARIOS.map((h) => (
             <li key={h.pais} className="px-2 py-3.5">
@@ -123,7 +107,7 @@ function Collage() {
       />
 
       <SelloCircular
-        texto="EN VIVO · 18 Y 19 DE DICIEMBRE · EN VIVO ·"
+        texto="EN VIVO · 19 DE DICIEMBRE · EN VIVO ·"
         className="gira absolute bottom-[2%] right-[6%] w-[24%] sm:right-[10%] sm:w-[17%]"
       />
       <Destellos className="left-[18%] top-0 scale-75 sm:left-[22%] sm:scale-100" />
@@ -131,16 +115,4 @@ function Collage() {
       <Constelacion className="absolute bottom-[30%] left-[1%] hidden w-[22%] text-gris sm:block" />
     </div>
   );
-}
-
-function IconoEtiqueta({ icono }: { icono: (typeof ENCABEZADO.etiquetas)[number]["icono"] }) {
-  if (icono === "vivo")
-    return (
-      <span aria-hidden className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full rounded-full bg-red-600 opacity-60 motion-safe:animate-ping" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-red-600" />
-      </span>
-    );
-  const Icono = { calendario: CalendarDays, reloj: Hourglass }[icono];
-  return <Icono aria-hidden className="h-3.5 w-3.5" strokeWidth={1.8} />;
 }

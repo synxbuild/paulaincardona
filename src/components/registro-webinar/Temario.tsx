@@ -2,7 +2,7 @@ import { Compass, Crown, Feather, FolderX, Footprints, Gem, type LucideIcon } fr
 import { TEMARIO } from "./contenido";
 import { Antetitulo, Constelacion, Destello, Luna, Seccion, Texto } from "./ui";
 
-// Día 1: archivos de pobreza, lo que se aleja, soltar. Día 2: archivos de riqueza, identidad, rumbo.
+// Lo que sueltas: archivos de pobreza, lo que se aleja, soltar. Lo que encarnas: archivos de riqueza, identidad, rumbo.
 const ICONOS_BLOQUES: LucideIcon[][] = [
   [FolderX, Footprints, Feather],
   [Gem, Crown, Compass],
@@ -14,7 +14,7 @@ export function Temario() {
     <Seccion>
       <div className="text-center">
         <Antetitulo>{TEMARIO.antetitulo}</Antetitulo>
-        <h2 className="mt-2.5 font-display text-[2.75rem] font-black leading-none md:text-7xl">{TEMARIO.titulo}</h2>
+        <h2 className="titulo mt-2.5">{TEMARIO.titulo}</h2>
         <p className="mx-auto mt-4 max-w-[640px] text-lg leading-relaxed text-[#3a3530]">
           <Texto>{TEMARIO.bajada}</Texto>
         </p>
@@ -28,7 +28,7 @@ export function Temario() {
               <Lamina dia={i} />
             </div>
             <div className="px-2.5 pb-3 pt-5">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#5e5852]">{d.dia}</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#5e5852]">{d.etiqueta}</p>
               <h3 className="mt-1.5 font-display text-[2.5rem] font-black leading-tight">{d.titulo}</h3>
               <div className="my-4 h-px bg-tinta" />
               <p className="mb-3.5 text-[17px] leading-relaxed text-[#3a3530]">

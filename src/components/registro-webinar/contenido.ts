@@ -3,10 +3,10 @@
 // Trato de «tú» en todo (público de toda Latinoamérica), no «vos».
 
 export const EVENTO = {
-  // Viernes 18 de diciembre, 18:00 de Argentina (UTC-3) = 21:00 UTC.
-  inicioISO: "2026-12-18T21:00:00Z",
-  fechas: "18 y 19 de diciembre",
-  fechasLargas: "Viernes 18 y sábado 19 de diciembre",
+  // Un solo encuentro: sábado 19 de diciembre, 18:00 de Argentina (UTC-3) = 21:00 UTC.
+  inicioISO: "2026-12-19T21:00:00Z",
+  fechas: "19 de diciembre",
+  fechasLargas: "Sábado 19 de diciembre",
 };
 
 export const HORARIOS = [
@@ -20,17 +20,11 @@ export const HORARIOS = [
 export const BOTON = "Quiero mi lugar gratis";
 
 // ① Franja superior y menú
-export const FRANJA = "Entrenamiento gratuito en vivo · 18 y 19 de diciembre · Lugares limitados";
+export const FRANJA = "Entrenamiento gratuito en vivo · Sábado 19 de diciembre · Lugares limitados";
 export const MENU = { marca: "PAULA INCARDONA", boton: "Reservar mi lugar" };
 
 // ② Encabezado
 export const ENCABEZADO = {
-  // Cada etiqueta lleva su ícono: vivo (punto que late), calendario o reloj de arena.
-  etiquetas: [
-    { texto: "En directo", icono: "vivo" },
-    { texto: "18 y 19 de diciembre", icono: "calendario" },
-    { texto: "Lugares limitados", icono: "reloj" },
-  ] as const,
   // El nombre va en dos partes: la chica arriba y la gigante abajo.
   nombreArriba: "Masterclass en",
   nombre: "Manifestación Avanzada",
@@ -103,7 +97,7 @@ export const TEMARIO = {
   dias: [
     {
       numero: "I",
-      dia: "Día 1 · 18 de diciembre",
+      etiqueta: "Lo que sueltas",
       titulo: "Renunciar",
       texto: "Descubres los archivos mentales que te alejan de lo que deseas y por qué todo lo que persigues se aleja.",
       bloques: [
@@ -114,7 +108,7 @@ export const TEMARIO = {
     },
     {
       numero: "II",
-      dia: "Día 2 · 19 de diciembre",
+      etiqueta: "Lo que encarnas",
       titulo: "Encarnar",
       texto: "Aprendes a encarnar la identidad que hace que el dinero, la salud y el amor lleguen a ti de forma natural.",
       bloques: [
@@ -230,8 +224,8 @@ export const BONO = {
   titulo: "Un regalo sorpresa",
   subtitulo: "solo para las que vengan en vivo",
   texto: "Lo revelo en el directo, solo para las que estén conectadas. No te voy a adelantar nada… pero créeme: vas a querer estar.",
-  etiqueta: "No abrir hasta el 18",
-  revela: "Se revela en vivo · 18 de diciembre",
+  etiqueta: "No abrir hasta el 19",
+  revela: "Se revela en vivo · 19 de diciembre",
 };
 
 // ⑩ Quién es Paula
@@ -257,13 +251,13 @@ export const FICHA = {
   subtitulo: "Tu lugar te espera",
   titulo: "Ficha de inscripción",
   filas: [
-    { dato: "Fecha", valor: "Viernes 18 y sábado 19 de diciembre" },
+    { dato: "Fecha", valor: "Sábado 19 de diciembre" },
     {
       dato: "Horario",
       valor: "Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
     { dato: "Formato", valor: "Entrenamiento en directo con Paula Incardona, online" },
-    { dato: "Incluye", valor: "2 encuentros en vivo · Grupo de WhatsApp con los avisos · Regalo sorpresa de Navidad" },
+    { dato: "Incluye", valor: "Encuentro en vivo · Grupo de WhatsApp con los avisos · Regalo sorpresa de Navidad" },
     { dato: "Precio", valor: "Gratis" },
   ],
   pie: "Lugares limitados",
@@ -273,7 +267,7 @@ export const FICHA = {
 // ⑫ Página de gracias
 export const GRACIAS = {
   antetitulo: "¡Listo, tu lugar está reservado!",
-  titulo: "El entrenamiento no empieza el 18: empieza hoy",
+  titulo: "El entrenamiento no empieza el 19: empieza hoy",
   texto: "Haz esto ahora, así no te pierdes nada:",
   pasos: [
     {
@@ -286,7 +280,7 @@ export const GRACIAS = {
     },
     {
       titulo: "Agéndalo",
-      texto: "Viernes 18 y sábado 19 de diciembre · Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
+      texto: "Sábado 19 de diciembre · Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
   ],
   boton: "Unirme al grupo de WhatsApp",

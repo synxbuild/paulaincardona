@@ -9,7 +9,7 @@ export function FichaInscripcion() {
     <section id="inscripcion" className="scroll-mt-16 px-6 py-20 md:py-24">
       <div className="mx-auto max-w-[720px] text-center">
         <Manuscrita className="text-5xl">{FICHA.subtitulo}</Manuscrita>
-        <h2 className="mb-8 mt-1 font-display text-[2.5rem] font-black leading-none md:text-[4.25rem]">{FICHA.titulo}</h2>
+        <h2 className="titulo mb-8 mt-1">{FICHA.titulo}</h2>
 
         <div className="aparece rounded-[18px] border border-tinta bg-papel p-6 text-left md:p-8">
           <dl>

@@ -18,7 +18,7 @@ function Columna({ titulo, items, si, className = "" }: { titulo: string; items:
   const Icono = si ? Check : X;
   return (
     <div className={`aparece py-8 md:px-8 ${className}`}>
-      <h2 className="mb-5 font-display text-[2.25rem] font-black leading-tight md:text-[2.5rem]">{titulo}</h2>
+      <h2 className="titulo mb-5">{titulo}</h2>
       <ul className="space-y-3.5">
         {items.map((item, i) => (
           <li key={i} className="flex items-start gap-3 text-[17px] leading-relaxed text-[#3a3530]">

@@ -8,7 +8,7 @@ export function LoQueTeLlevas() {
     <Seccion className="pt-0 md:pt-0">
       <div className="text-center">
         <Antetitulo>{LO_QUE_TE_LLEVAS.antetitulo}</Antetitulo>
-        <h2 className="mx-auto mt-2.5 max-w-[900px] font-display text-[2.1rem] font-black leading-[1.05] md:text-[3.6rem]">
+        <h2 className="titulo mx-auto mt-2.5 max-w-[900px]">
           {LO_QUE_TE_LLEVAS.titulo}
         </h2>
         <Manuscrita className="mt-1">{LO_QUE_TE_LLEVAS.subtitulo}</Manuscrita>

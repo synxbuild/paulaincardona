@@ -48,13 +48,13 @@ que confirmen. Para este embudo conviene tenerlo apagado.
 ## Email de bienvenida (borrador para corregir)
 
 **Asunto:** Tu lugar está reservado ✦ Masterclass en Manifestación Avanzada
-**Vista previa:** Viernes 18 y sábado 19 de diciembre, en vivo con Paula.
+**Vista previa:** Sábado 19 de diciembre, en vivo con Paula.
 
 > Hola {$name}:
 >
 > ¡Tu lugar en la **Masterclass en Manifestación Avanzada** está reservado!
 >
-> **Cuándo:** viernes 18 y sábado 19 de diciembre
+> **Cuándo:** sábado 19 de diciembre
 > **Hora:** Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00
 > **Dónde:** online, en vivo con Paula Incardona
 >
@@ -63,7 +63,7 @@ que confirmen. Para este embudo conviene tenerlo apagado.
 >
 > [Botón: Unirme al grupo de WhatsApp → https://chat.whatsapp.com/LN2JFGtAJRiAQE2Ay4FxQN]
 >
-> El entrenamiento no empieza el 18: empieza hoy.
+> El entrenamiento no empieza el 19: empieza hoy.
 >
 > Nos vemos en vivo,
 > Paula

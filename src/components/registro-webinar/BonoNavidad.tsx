@@ -14,7 +14,7 @@ export function BonoNavidad() {
 
         <div className="relative">
           <Antetitulo claro>{BONO.antetitulo}</Antetitulo>
-          <h2 className="mb-1 mt-2.5 font-display text-[2.5rem] font-black leading-none md:text-[3.25rem]">
+          <h2 className="titulo mb-1 mt-2.5">
             <Texto>{BONO.titulo}</Texto>
           </h2>
           <Manuscrita className="mb-4 text-crema/90">{BONO.subtitulo}</Manuscrita>
@@ -59,7 +59,7 @@ function Sobre() {
             <path d="M166 66 L290 66 L304 84 L290 102 L166 102 Z" fill="#f5f0ea" stroke="#cfc5b9" strokeWidth="1.2" />
             <circle cx="294" cy="84" r="2.6" fill="#b9ab99" />
             <text x="174" y="88" fontSize="9" fontWeight="600" letterSpacing="0.5" fill="#2a2622" style={{ fontFamily: "var(--font-cuerpo)" }}>
-              NO ABRIR HASTA EL 18
+              NO ABRIR HASTA EL 19
             </text>
           </g>
         </g>

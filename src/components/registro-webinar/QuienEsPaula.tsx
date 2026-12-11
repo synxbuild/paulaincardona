@@ -23,7 +23,7 @@ export function QuienEsPaula() {
         <div className="contents min-w-0 md:block">
           <div className="aparece order-1 min-w-0">
             <Antetitulo>{PAULA.antetitulo}</Antetitulo>
-            <h2 className="mb-1 mt-2.5 font-display text-[2.75rem] font-black leading-none md:text-7xl">
+            <h2 className="titulo mb-1 mt-2.5">
               {PAULA.titulo}
             </h2>
             <Manuscrita className="mb-5">{PAULA.subtitulo}</Manuscrita>

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Image, { type StaticImageData } from "next/image";
-import { BOTON } from "./contenido";
 
 /* ---------- Elementos gráficos (todos dibujados acá: sin imágenes de terceros) ---------- */
 
@@ -313,28 +312,8 @@ export function Flecha({ className = "" }: { className?: string }) {
   );
 }
 
-/** Botón que lleva a la ficha de inscripción. */
-export function BotonReserva({
-  children = BOTON,
-  chico = false,
-  className = "",
-}: {
-  children?: ReactNode;
-  chico?: boolean;
-  className?: string;
-}) {
-  const tamano = chico
-    ? "whitespace-nowrap rounded-lg px-3 py-2 text-[11px] tracking-[0.08em] sm:px-5 sm:py-3 sm:text-[13px]"
-    : "rounded-[10px] px-8 py-5 text-sm tracking-[0.1em] sm:px-11 sm:text-[15px]";
-  return (
-    <a
-      href="#inscripcion"
-      className={`inline-flex items-center justify-center bg-tinta font-semibold uppercase text-white transition hover:-translate-y-0.5 hover:bg-black ${tamano} ${className}`}
-    >
-      {children}
-    </a>
-  );
-}
+// El botón de reserva abre el pop-up del formulario (componente de cliente).
+export { BotonReserva } from "./BotonReserva";
 
 /** Doble línea que separa bloques grandes. */
 export function Divisor() {

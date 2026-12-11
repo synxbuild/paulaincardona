@@ -17,7 +17,7 @@ export function Pie() {
         </p>
 
         <p className="mt-8 font-manuscrita text-[2.4rem] leading-none text-crema/90 md:text-5xl">Nos vemos en el directo</p>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-crema/60">✦ 18 y 19 de diciembre · En vivo ✦</p>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-crema/60">✦ Sábado 19 de diciembre · En vivo ✦</p>
 
         <div className="mt-12 h-px w-full bg-crema/15" />
         <p className="mt-6 text-[12px] text-crema/50">© 2026 Paula Incardona · Todos los derechos reservados</p>
