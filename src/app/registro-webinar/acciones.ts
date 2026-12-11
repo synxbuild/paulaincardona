@@ -2,22 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { sumarAlGrupo } from "@/lib/mailerlite";
+import { buscarPais } from "@/components/registro-webinar/paises";
 
 export type EstadoRegistro = {
   error: string;
-  valores?: { nombre: string; email: string; prefijo: string; whatsapp: string };
+  valores?: { nombre: string; email: string; pais: string; whatsapp: string };
 };
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// El prefijo del WhatsApp también dice el país (campo «country» de MailerLite).
-const PAIS_POR_PREFIJO: Record<string, string> = {
-  "+54": "Argentina",
-  "+56": "Chile",
-  "+57": "Colombia",
-  "+52": "México",
-  "+34": "España",
-};
 
 export async function registrarAlWebinar(
   _anterior: EstadoRegistro,
@@ -26,7 +19,7 @@ export async function registrarAlWebinar(
   const valores = {
     nombre: String(datos.get("nombre") ?? "").trim().slice(0, 100),
     email: String(datos.get("email") ?? "").trim().toLowerCase().slice(0, 200),
-    prefijo: String(datos.get("prefijo") ?? ""),
+    pais: String(datos.get("pais") ?? "").slice(0, 10),
     whatsapp: String(datos.get("whatsapp") ?? "").trim().slice(0, 40),
   };
   const soloNumeros = valores.whatsapp.replace(/\D/g, "");
@@ -35,13 +28,14 @@ export async function registrarAlWebinar(
   if (!EMAIL_VALIDO.test(valores.email)) return { error: "Revisa tu email.", valores };
   if (soloNumeros.length < 6) return { error: "Revisa tu número de WhatsApp.", valores };
 
-  const prefijo = PAIS_POR_PREFIJO[valores.prefijo] ? valores.prefijo : "";
+  // El país elegido da el prefijo del WhatsApp y el campo «country» de MailerLite.
+  const pais = buscarPais(valores.pais);
   const contacto = {
     nombre: valores.nombre,
     email: valores.email,
     // Con «Otro» la persona escribe el número con su código de país.
-    telefono: prefijo ? `${prefijo}${soloNumeros}` : `+${soloNumeros}`,
-    pais: PAIS_POR_PREFIJO[prefijo],
+    telefono: pais ? `${pais.prefijo}${soloNumeros}` : `+${soloNumeros}`,
+    pais: pais?.nombre,
   };
 
   const resultado = await sumarAlGrupo(contacto, process.env.MAILERLITE_GROUP_ID_WEBINAR);
