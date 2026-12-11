@@ -48,5 +48,5 @@ export async function registrarAlWebinar(
     console.error(`REGISTRO_FALLBACK ${JSON.stringify(contacto)}`);
   }
 
-  redirect("/registro-webinar/gracias");
+  redirect("/gracias");
 }

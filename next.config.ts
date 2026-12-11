@@ -11,9 +11,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Por ahora la única landing es la del webinar: la raíz lleva ahí.
+  // La landing del webinar vive en src/app/registro-webinar, pero se sirve en la raíz del dominio:
+  // masterclass.paulaincardona.com/ y /gracias. Las URLs viejas con /registro-webinar redirigen a las nuevas.
   async redirects() {
-    return [{ source: "/", destination: "/registro-webinar", permanent: false }];
+    return [
+      { source: "/registro-webinar", destination: "/", permanent: false },
+      { source: "/registro-webinar/gracias", destination: "/gracias", permanent: false },
+    ];
+  },
+  async rewrites() {
+    return [
+      { source: "/", destination: "/registro-webinar" },
+      { source: "/gracias", destination: "/registro-webinar/gracias" },
+    ];
   },
 };
 
