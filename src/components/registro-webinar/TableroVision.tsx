@@ -43,7 +43,7 @@ const PIEZAS: Pieza[] = [
     id: "pasaje",
     nombre: "foto de los pasajes",
     x: 71, y: 2, w: 21, r: 6,
-    revela: { foto: FOTOS.playa, w: 20, aspecto: "4/5", r: -3, posicion: "50% 60%" },
+    revela: { foto: FOTOS.playa, w: 22, aspecto: "4/5", r: -3, posicion: "50% 60%" },
     contenido: (
       <div className="bg-papel p-[1.1cqw] pb-0 shadow-[0_6px_14px_rgba(28,36,48,0.2)]">
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-arena">
@@ -74,8 +74,8 @@ const PIEZAS: Pieza[] = [
   {
     id: "amor",
     nombre: "recorte «amor»",
-    x: 78, y: 38, w: 20, r: 6,
-    revela: { foto: FOTOS.pareja, w: 20, aspecto: "1/1", r: -5, posicion: "50% 40%" },
+    x: 78, y: 42, w: 20, r: 6,
+    revela: { foto: FOTOS.pareja, w: 22, aspecto: "1/1", r: -5, posicion: "50% 40%" },
     contenido: (
       <div className="flex flex-col items-center bg-acento px-[2cqw] py-[2.4cqw] text-papel shadow-[0_6px_14px_rgba(28,36,48,0.22)] [clip-path:polygon(2%_4%,30%_0,64%_3%,100%_0,97%_38%,100%_72%,96%_100%,58%_97%,24%_100%,0_96%,3%_58%,0_22%)]">
         <Heart className="h-[7cqw] w-[7cqw]" fill="currentColor" strokeWidth={0} />
@@ -86,7 +86,7 @@ const PIEZAS: Pieza[] = [
   {
     id: "anio",
     nombre: "letras recortadas «2027»",
-    x: 30, y: 87, w: 34, r: -2,
+    x: 30, y: 88.5, w: 34, r: -2,
     contenido: (
       <div className="flex justify-center gap-[0.8cqw]">
         {[
@@ -106,6 +106,14 @@ const PIEZAS: Pieza[] = [
     ),
   },
 ];
+
+/**
+ * Left edge in the board for something centered at `centro` (% of the board) that is `ancho` wide.
+ * On phones the board sets --abre > 1, so whatever sits on the sides opens outward from the center
+ * into the free side margins, and --agranda makes the revealed photos bigger. From sm up both are 1.
+ */
+const izquierda = (centro: number, ancho: number, agranda = false) =>
+  `calc(50% + ${centro - 50}% * var(--abre) - ${ancho / 2}%${agranda ? " * var(--agranda)" : ""})`;
 
 const prefiereQuieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -140,7 +148,7 @@ export function TableroVision() {
   return (
     <div className="w-full">
       {/* En el celu el tablero se achica según el alto de la pantalla, para que el botón entre en la primera vista. */}
-      <div ref={tablero} className="@container relative mx-auto aspect-square w-full max-w-[clamp(13rem,calc(100svh-25rem),17.5rem)] min-[400px]:max-w-[clamp(13rem,calc(100svh-25rem),19.5rem)] sm:max-w-[34rem] lg:max-w-none">
+      <div ref={tablero} className="@container relative mx-auto aspect-square [--abre:1.3] [--agranda:1.4] sm:[--abre:1] sm:[--agranda:1] w-full max-w-[clamp(13rem,calc(100svh-25rem),17.5rem)] min-[400px]:max-w-[clamp(13rem,calc(100svh-25rem),19.5rem)] sm:max-w-[34rem] lg:max-w-none">
         {/* Paula en el arco, con su contorno corrido: lo que queda cuando se suelta todo */}
         <div className="absolute left-1/2 top-[2%] z-10 aspect-[3/4] w-[52%] -translate-x-1/2">
           <div aria-hidden className="absolute inset-0 translate-x-[2cqw] translate-y-[2cqw] rounded-t-full border border-tinta" />
@@ -153,12 +161,9 @@ export function TableroVision() {
           />
         </div>
 
-        <Polaroid
-          foto={FOTOS.cafe}
-          sizes="(min-width: 1024px) 170px, 30vw"
-          posicion="50% 15%"
-          className="flota absolute left-[68%] top-[56%] z-20 w-[30%] rotate-[6deg]"
-        />
+        <div className="absolute top-[56%] z-20 w-[30%]" style={{ left: izquierda(83, 30) }}>
+          <Polaroid foto={FOTOS.cafe} sizes="(min-width: 1024px) 170px, 30vw" posicion="50% 15%" className="flota rotate-[6deg]" />
+        </div>
 
         <Calendario />
 
@@ -172,7 +177,7 @@ export function TableroVision() {
         {/* La pista va dentro del tablero, justo debajo de Paula: no suma alto a la página. */}
         <p
           aria-live="polite"
-          className="pointer-events-none absolute left-1/2 top-[72%] z-[35] w-[34%] -translate-x-1/2 text-balance text-center font-bajada text-[clamp(0.8rem,4.2cqw,1.35rem)] font-medium italic leading-tight text-acento"
+          className="pointer-events-none absolute left-1/2 top-[74.5%] z-[35] w-[34%] -translate-x-1/2 text-balance text-center font-bajada text-[clamp(0.8rem,4.2cqw,1.35rem)] font-medium italic leading-tight text-acento"
         >
           {todos ? ENCABEZADO.tableroFinal : ENCABEZADO.tableroPista}
         </p>
@@ -184,7 +189,7 @@ export function TableroVision() {
 /** Tear-off desk calendar on the live day, with the 19 circled by hand. It does not fall. */
 function Calendario() {
   return (
-    <div className="absolute left-[3%] top-[62%] z-20 w-[29%] -rotate-[4deg]">
+    <div className="absolute top-[65%] z-20 w-[29%] -rotate-[4deg]" style={{ left: izquierda(17.5, 29) }}>
       {/* hojas de abajo, un poco corridas */}
       <div aria-hidden className="absolute inset-0 translate-x-[1.2cqw] translate-y-[1.2cqw] rotate-[3deg] rounded-[1.2cqw] bg-papel/80 shadow-[0_4px_10px_rgba(28,36,48,0.12)]" />
       <div className="relative overflow-hidden rounded-[1.2cqw] bg-papel text-center shadow-[0_10px_22px_rgba(28,36,48,0.22)]">
@@ -280,12 +285,12 @@ function Recorte({ pieza, suelto, onSoltar }: { pieza: Pieza; suelto: boolean; o
           arrastre.current = null;
         }}
         className="absolute z-30 cursor-grab select-none transition-[scale,filter] duration-300 hover:scale-[1.04] hover:drop-shadow-[0_10px_14px_rgba(28,36,48,0.2)] active:cursor-grabbing disabled:pointer-events-none"
-        style={{ left: `${pieza.x}%`, top: `${pieza.y}%`, width: `${pieza.w}%`, rotate: `${pieza.r}deg` }}
+        style={{ left: izquierda(pieza.x + pieza.w / 2, pieza.w), top: `${pieza.y}%`, width: `${pieza.w}%`, rotate: `${pieza.r}deg` }}
       >
         {pieza.contenido}
       </button>
-      {/* La chinche queda clavada aunque el recorte se vaya */}
-      <Chinche x={pieza.x + pieza.w / 2} y={pieza.y + 1.8} />
+      {/* La chinche queda clavada sosteniendo la foto; si abajo no hay foto, se va con el recorte. */}
+      <Chinche x={pieza.x + pieza.w / 2} y={pieza.y + 1.8} cae={suelto && !pieza.revela} />
     </>
   );
 }
@@ -294,12 +299,12 @@ function Recorte({ pieza, suelto, onSoltar }: { pieza: Pieza; suelto: boolean; o
 function Revelada({ pieza, visible }: { pieza: Pieza; visible: boolean }) {
   const { foto, w, aspecto, r, posicion = "50% 50%" } = pieza.revela!;
   const clavo = pieza.x + pieza.w / 2;
-  const left = Math.min(Math.max(clavo - w / 2, 0.5), 99.5 - w);
+  const centro = Math.min(Math.max(clavo - w / 2, 0.5), 99.5 - w) + w / 2;
   return (
     <figure
       aria-hidden={!visible}
       className={`pointer-events-none absolute z-[25] bg-papel p-[1.1cqw] pb-0 shadow-[0_10px_22px_rgba(28,36,48,0.22)] ${visible ? "revela opacity-100" : "opacity-0"}`}
-      style={{ left: `${left}%`, top: `${pieza.y - 1.6}%`, width: `${w}%`, rotate: `${r}deg` }}
+      style={{ left: izquierda(centro, w, true), top: `${pieza.y - 1.6}%`, width: `calc(${w}% * var(--agranda))`, rotate: `${r}deg` }}
     >
       <div className="relative w-full overflow-hidden bg-arena" style={{ aspectRatio: aspecto }}>
         <Image src={foto.src} alt={foto.alt} fill sizes="(min-width: 1024px) 180px, 28vw" className="object-cover" style={{ objectPosition: posicion }} />
@@ -312,14 +317,14 @@ function Revelada({ pieza, visible }: { pieza: Pieza; visible: boolean }) {
 }
 
 /** Push pin seen from the side, slightly tilted: the needle tip sits on (x, y), in % of the board. */
-function Chinche({ x, y }: { x: number; y: number }) {
+function Chinche({ x, y, cae = false }: { x: number; y: number; cae?: boolean }) {
   const id = useId();
   return (
     <svg
       aria-hidden
       viewBox="0 0 24 36"
-      className="pointer-events-none absolute z-40 h-[5.4cqw] w-[3.6cqw] origin-bottom -translate-x-1/2 -translate-y-full rotate-[18deg] drop-shadow-[1.5px_2px_1.5px_rgba(0,0,0,0.35)]"
-      style={{ left: `${x}%`, top: `${y}%` }}
+      className="pointer-events-none absolute z-40 h-[5.4cqw] w-[3.6cqw] origin-bottom transition-[opacity,top] duration-700 ease-in -translate-x-1/2 -translate-y-full rotate-[18deg] drop-shadow-[1.5px_2px_1.5px_rgba(0,0,0,0.35)]"
+      style={{ left: `calc(50% + ${x - 50}% * var(--abre))`, top: `${cae ? y + 10 : y}%`, opacity: cae ? 0 : 1 }}
     >
       <defs>
         <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">
