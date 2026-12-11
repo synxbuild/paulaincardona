@@ -5,8 +5,9 @@ import { BOTON } from "./contenido";
 import { abrirRegistro } from "./ModalRegistro";
 
 /**
- * Botón de reserva: abre el pop-up con el formulario.
- * Sin JavaScript sigue funcionando como enlace a la ficha de inscripción.
+ * Botón de reserva: abre el pop-up con el formulario, sin mover la página.
+ * Es un <button> y no un enlace «#inscripcion»: el scroll suave (Lenis) toma los
+ * enlaces a anclas y bajaba hasta la ficha aunque el pop-up ya se hubiera abierto.
  */
 export function BotonReserva({
   children = BOTON,
@@ -21,15 +22,12 @@ export function BotonReserva({
     ? "whitespace-nowrap rounded-lg px-3 py-2 text-[11px] tracking-[0.08em] sm:px-5 sm:py-3 sm:text-[13px]"
     : "rounded-[10px] px-8 py-5 text-sm tracking-[0.1em] sm:px-11 sm:text-[15px]";
   return (
-    <a
-      href="#inscripcion"
-      onClick={(e) => {
-        e.preventDefault();
-        abrirRegistro();
-      }}
+    <button
+      type="button"
+      onClick={abrirRegistro}
       className={`inline-flex cursor-pointer items-center justify-center bg-tinta font-semibold uppercase text-white transition hover:-translate-y-0.5 hover:bg-black ${tamano} ${className}`}
     >
       {children}
-    </a>
+    </button>
   );
 }
