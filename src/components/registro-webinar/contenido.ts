@@ -156,17 +156,52 @@ export const TESTIMONIOS = {
   subtitulo: "ya lo vivieron",
   // Capturas reales (originales en «Paula Incardona/testimonios-originales»; registro en docs/testimonios.md).
   // Se publican tal cual, con fotos de perfil, usuarios y patentes desenfocados.
-  items: [
-    { archivo: "t02-mar.webp", w: 760, h: 1105, alt: "Mensaje de una alumna con la foto de su balcón: hace 4 días vive frente al mar, su sueño se cumplió." },
-    { archivo: "t01-autito.webp", w: 760, h: 321, alt: "Mensaje de una alumna: tiene auto nuevo meditando en el merecimiento, sin un pedido concreto." },
-    { archivo: "t06-soltar.webp", w: 760, h: 1207, alt: "Mensaje de una alumna: lo que más aprendió fue a soltar el control de las situaciones." },
-    { archivo: "t04-viajes.webp", w: 760, h: 1360, alt: "Mensaje de una alumna: este año viajó por 4 países y va a Brasil a ver a sus padres y su hermana después de 3 años y medio." },
-    { archivo: "t03-deseo.webp", w: 760, h: 1379, alt: "Mensaje de una alumna con la foto de su auto: se cumplió su quinto deseo y aprendió a quererse y sentirse merecedora." },
-    { archivo: "t08-relaciones.webp", w: 760, h: 659, alt: "Mensaje de una alumna: en 2 meses cambió su manera de pensar y mejoraron muchísimo sus relaciones con su beba y su pareja." },
-    { archivo: "t05-ventas.webp", w: 760, h: 1378, alt: "Mensaje de una alumna terapeuta holística: en 2 días hizo $2 millones en sesiones, lo que antes hacía en un mes." },
-    { archivo: "t07-identidad.webp", w: 760, h: 440, alt: "Mensaje de una alumna: este año puede decir que sabe quién es y qué quiere." },
-    { archivo: "t09-espejo.webp", w: 760, h: 1192, alt: "Mensaje de una alumna: ahora se mira al espejo sin juzgarse, va al gimnasio y manifestó el dinero que necesitaba." },
-    { archivo: "t10-negocio.webp", w: 760, h: 302, alt: "Comentario de una alumna: dejó su trabajo de 14 años en una fábrica y hoy tiene su propio negocio." },
+  // Cada columna del carrusel: una captura larga sola, o varias cortas apiladas para llenar el alto.
+  columnas: [
+    [
+      { archivo: "t02-mar.webp", w: 760, h: 1105, alt: "Mensaje de una alumna con la foto de su balcón: hace 4 días vive frente al mar, su sueño se cumplió." },
+    ],
+    [
+      { archivo: "t14-aumento.webp", w: 760, h: 228, alt: "Mensaje de una alumna: el viernes compró Magnética y hoy su jefa le comunicó un aumento." },
+      { archivo: "t08-relaciones.webp", w: 760, h: 659, alt: "Mensaje de una alumna: en 2 meses cambió su manera de pensar y mejoraron muchísimo sus relaciones con su beba y su pareja." },
+      { archivo: "t21-abundancia.webp", w: 760, h: 319, alt: "Mensaje de una alumna: terminó el ebook de 90 días de abundancia con 5 manifestaciones cumplidas." },
+    ],
+    [
+      { archivo: "t06-soltar.webp", w: 760, h: 1207, alt: "Mensaje de una alumna: lo que más aprendió fue a soltar el control de las situaciones." },
+    ],
+    [
+      { archivo: "t12-clientes.webp", w: 760, h: 479, alt: "Mensaje de una alumna: desde el primer día notó cambios, aumentaron sus clientes y sus ventas y su negocio explotó." },
+      { archivo: "t13-pago.webp", w: 760, h: 245, alt: "Mensaje de una alumna: compró Magnética y le llegó un pago que no esperaba." },
+      { archivo: "t20-jefa.webp", w: 760, h: 424, alt: "Mensaje de una alumna: su jefa le preguntó si estaba haciendo coaching porque se notaba el cambio en ella." },
+    ],
+    [
+      { archivo: "t04-viajes.webp", w: 760, h: 1360, alt: "Mensaje de una alumna: este año viajó por 4 países y va a Brasil a ver a sus padres y su hermana después de 3 años y medio." },
+    ],
+    [
+      { archivo: "t11-ebook.webp", w: 760, h: 277, alt: "Mensaje de una alumna: en el día 7 del ebook de Magnetismo se manifestó lo que pidió, 30 ventas diarias en su negocio digital." },
+      { archivo: "t15-kiosco.webp", w: 760, h: 477, alt: "Mensaje de una alumna: vendió productos de su kiosco que tenía anclados hace un mes y casi hizo $100.000 en un día." },
+      { archivo: "t22-misma.webp", w: 760, h: 419, alt: "Mensaje de una alumna: ya no es la misma que entró a MAG; hoy se mira, se acepta, se perdona y se ama." },
+    ],
+    [
+      { archivo: "t03-deseo.webp", w: 760, h: 1379, alt: "Mensaje de una alumna con la foto de su auto: se cumplió su quinto deseo y aprendió a quererse y sentirse merecedora." },
+    ],
+    [
+      { archivo: "t18-turnos.webp", w: 760, h: 390, alt: "Mensaje de una alumna maquilladora: entró en Magnética el lunes y hoy cerró 3 turnos." },
+      { archivo: "t07-identidad.webp", w: 760, h: 440, alt: "Mensaje de una alumna: este año puede decir que sabe quién es y qué quiere." },
+      { archivo: "t10-negocio.webp", w: 760, h: 302, alt: "Comentario de una alumna: dejó su trabajo de 14 años en una fábrica y hoy tiene su propio negocio." },
+    ],
+    [
+      { archivo: "t05-ventas.webp", w: 760, h: 1378, alt: "Mensaje de una alumna terapeuta holística: en 2 días hizo $2 millones en sesiones, lo que antes hacía en un mes." },
+    ],
+    [
+      { archivo: "t01-autito.webp", w: 760, h: 321, alt: "Mensaje de una alumna: tiene auto nuevo meditando en el merecimiento, sin un pedido concreto." },
+      { archivo: "t16-sorteo.webp", w: 760, h: 236, alt: "Mensaje de una alumna: el día que compró Magnética vio la primera clase y ganó un sorteo por el día de la madre." },
+      { archivo: "t17-ventas-caer.webp", w: 760, h: 303, alt: "Mensaje de una alumna: al terminar la última clase de Magnética empezaron a caer ventas una tras otra." },
+      { archivo: "t19-deudas.webp", w: 760, h: 304, alt: "Testimonio de una alumna: empezó en MAG con $70.000 y manifestó vacaciones, arreglos y reparaciones, y quedó sin deudas." },
+    ],
+    [
+      { archivo: "t09-espejo.webp", w: 760, h: 1192, alt: "Mensaje de una alumna: ahora se mira al espejo sin juzgarse, va al gimnasio y manifestó el dinero que necesitaba." },
+    ],
   ],
 };
 
