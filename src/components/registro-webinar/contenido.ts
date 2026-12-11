@@ -11,7 +11,6 @@ export const EVENTO = {
 
 export const HORARIOS = [
   { pais: "Argentina", codigo: "ar", hora: "18:00" },
-  { pais: "Chile", codigo: "cl", hora: "18:00" },
   { pais: "Colombia", codigo: "co", hora: "16:00" },
   { pais: "México", codigo: "mx", hora: "15:00" },
   { pais: "España", codigo: "es", hora: "22:00" },
@@ -270,7 +269,7 @@ export const FICHA = {
     { dato: "Fecha", valor: "Sábado 19 de diciembre" },
     {
       dato: "Horario",
-      valor: "Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
+      valor: "Argentina 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
     { dato: "Formato", valor: "Entrenamiento en directo con Paula Incardona, online" },
     { dato: "Incluye", valor: "Encuentro en vivo · Grupo de WhatsApp con los avisos · Regalo sorpresa de Navidad" },
@@ -296,7 +295,7 @@ export const GRACIAS = {
     },
     {
       titulo: "Agendalo",
-      texto: "Sábado 19 de diciembre · Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
+      texto: "Sábado 19 de diciembre · Argentina 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
   ],
   boton: "Unirme al grupo de WhatsApp",

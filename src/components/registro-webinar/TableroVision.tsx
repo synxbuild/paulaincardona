@@ -86,7 +86,7 @@ const PIEZAS: Pieza[] = [
   {
     id: "anio",
     nombre: "letras recortadas «2027»",
-    x: 30, y: 85, w: 34, r: -2,
+    x: 30, y: 87, w: 34, r: -2,
     contenido: (
       <div className="flex justify-center gap-[0.8cqw]">
         {[
@@ -167,11 +167,15 @@ export function TableroVision() {
         {PIEZAS.map((p) => (
           <Recorte key={p.id} pieza={p} suelto={sueltos.includes(p.id)} onSoltar={() => soltar(p.id)} />
         ))}
-      </div>
 
-      <p aria-live="polite" className="mt-3 text-center font-bajada text-[1.15rem] font-medium italic text-acento sm:text-xl">
-        {todos ? ENCABEZADO.tableroFinal : ENCABEZADO.tableroPista}
-      </p>
+        {/* La pista va dentro del tablero, justo debajo de Paula: no suma alto a la página. */}
+        <p
+          aria-live="polite"
+          className="pointer-events-none absolute left-1/2 top-[72%] z-[35] w-[34%] -translate-x-1/2 text-balance text-center font-bajada text-[clamp(0.95rem,4.2cqw,1.35rem)] font-medium italic leading-tight text-acento"
+        >
+          {todos ? ENCABEZADO.tableroFinal : ENCABEZADO.tableroPista}
+        </p>
+      </div>
     </div>
   );
 }
