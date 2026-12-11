@@ -1,7 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { EVENTO } from "./contenido";
+import { Fragment, useSyncExternalStore } from "react";
+import { EVENTO, MENU } from "./contenido";
 
 const INICIO = Math.floor(Date.parse(EVENTO.inicioISO) / 1000);
 
@@ -15,8 +15,8 @@ const enServidor = () => null;
 
 const dos = (n: number) => String(n).padStart(2, "0");
 
-/** `compacta`: small version that fits in the sticky menu next to the logo. */
-export function CuentaRegresiva({ compacta = false }: { compacta?: boolean }) {
+/** Contador del menú: cajitas oscuras tipo reloj, separadores en bordó y cada número entra suave al cambiar. */
+export function CuentaRegresiva() {
   const segundosAhora = useSyncExternalStore(suscribir, ahora, enServidor);
   const resta = segundosAhora === null ? null : Math.max(0, INICIO - segundosAhora);
 
@@ -27,28 +27,36 @@ export function CuentaRegresiva({ compacta = false }: { compacta?: boolean }) {
     { etiqueta: "seg", valor: resta === null ? null : resta % 60 },
   ];
 
-  const estilos = compacta
-    ? {
-        fila: "flex gap-1 sm:gap-1.5",
-        caja: "flex w-9 flex-col items-center rounded-md border border-tinta py-1 sm:w-11 sm:rounded-lg sm:py-1.5",
-        numero: "font-display text-base font-black leading-none tabular-nums sm:text-xl",
-        etiqueta: "mt-0.5 text-[8px] uppercase tracking-[0.08em] text-gris sm:text-[9px] sm:tracking-[0.12em]",
-      }
-    : {
-        fila: "flex justify-center gap-2.5 sm:gap-3",
-        caja: "flex w-[4.5rem] flex-col items-center rounded-[10px] border border-tinta py-3 sm:w-20",
-        numero: "font-display text-[2rem] font-black leading-none tabular-nums",
-        etiqueta: "mt-1.5 text-[11px] uppercase tracking-[0.16em] text-gris",
-      };
-
   return (
-    <div className={estilos.fila} aria-label="Cuenta regresiva para el directo">
-      {unidades.map((u) => (
-        <div key={u.etiqueta} className={estilos.caja}>
-          <span className={estilos.numero}>{u.valor === null ? "--" : dos(u.valor)}</span>
-          <span className={estilos.etiqueta}>{u.etiqueta}</span>
-        </div>
-      ))}
+    <div className="flex shrink-0 items-center gap-3" role="timer" aria-label="Cuenta regresiva para el directo">
+      <span className="hidden text-right text-[10px] font-semibold uppercase leading-tight tracking-[0.16em] text-gris lg:block">
+        {MENU.contador[0]}
+        <br />
+        {MENU.contador[1]}
+      </span>
+      <div className="flex items-start gap-0.5 sm:gap-1">
+        {unidades.map((u, i) => (
+          <Fragment key={u.etiqueta}>
+            {i > 0 && (
+              <span aria-hidden className="pt-1.5 font-display text-sm font-black leading-none text-acento sm:pt-2.5 sm:text-base">
+                :
+              </span>
+            )}
+            <div className="flex flex-col items-center">
+              <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-md bg-gradient-to-b from-[#2c3644] to-oscuro font-display text-[15px] font-black tabular-nums text-papel shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_10px_rgba(28,36,48,0.25)] sm:h-10 sm:w-11 sm:rounded-lg sm:text-lg">
+                {/* Línea al medio, como las tarjetas de un reloj de paletas */}
+                <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-black/35" />
+                <span key={u.valor ?? "--"} className="cae relative">
+                  {u.valor === null ? "--" : dos(u.valor)}
+                </span>
+              </span>
+              <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-gris sm:text-[9px] sm:tracking-[0.14em]">
+                {u.etiqueta}
+              </span>
+            </div>
+          </Fragment>
+        ))}
+      </div>
     </div>
   );
 }

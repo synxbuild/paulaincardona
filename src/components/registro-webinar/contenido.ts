@@ -21,16 +21,14 @@ export const BOTON = "Quiero mi lugar gratis";
 
 // ① Franja superior y menú
 export const FRANJA = "Entrenamiento gratuito en vivo · Sábado 19 de diciembre · Lugares limitados";
-export const MENU = { marca: "PAULA INCARDONA", boton: "Reservar mi lugar" };
+// El menú lleva el nombre del evento (no el de Paula) y el contador.
+export const MENU = { arriba: "Masterclass en", marca: "Manifestación Avanzada", contador: ["La masterclass", "empieza en"] };
 
 // ② Encabezado
 export const ENCABEZADO = {
-  // El nombre va en dos partes: la chica arriba y la gigante abajo.
-  nombreArriba: "Masterclass en",
-  nombre: "Manifestación Avanzada",
-  // El sello anterior («Entrenamiento Práctico · Manifestación Avanzada») repetía el nombre:
-  // se usa el de la referencia visual.
-  sello: "Entrenamiento oficial · MMXXVII",
+  // El nombre del evento va chico, como sello: lo que manda es la frase (la promesa).
+  sello: "Masterclass en Manifestación Avanzada",
+  // En la frase, «2027» va resaltado en bordó.
   frase: "Manifestá tu 2027 sin técnicas ni vision boards",
   promesa:
     "Diseñá tu 2027 sin técnicas ni vision boards y convertite en la mujer capaz de MANIFESTAR el mejor año de tu vida en relaciones, salud y dinero.",
@@ -41,6 +39,9 @@ export const ENCABEZADO = {
   anotacionDerecha: "¡Gratis y en vivo!",
   mockup: "Mockup: workbook «2027 · Año de la cosecha» o pantalla del directo",
   tituloHorarios: "Hora del directo en tu país",
+  // Debajo del tablero del encabezado (el vision board que se suelta).
+  tableroPista: "Tocá un recorte y soltalo ✦",
+  tableroFinal: "Así se siente soltar.",
 };
 
 // Debajo del botón del encabezado: urgencia y respaldo, chiquito y sobrio.

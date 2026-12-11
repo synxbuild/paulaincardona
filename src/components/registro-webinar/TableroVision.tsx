@@ -1,0 +1,284 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Heart, Plane } from "lucide-react";
+import { ENCABEZADO } from "./contenido";
+import { Destello, Destellos, Foto, Polaroid } from "./ui";
+import { FOTOS } from "./fotos";
+
+// ② Hero board: a vision board that comes apart. The clippings (what you "pin" to manifest) can be
+// tapped to drop them or dragged with the mouse, and they drop on their own when you scroll down.
+// What stays: Paula and the date of the live session. That is the masterclass message: let go.
+// Every size inside uses cqw (percent of the board width), so it scales the same on phone and desktop.
+
+type Pieza = {
+  id: string;
+  nombre: string;
+  /** Position and width in % of the board; rotation in degrees. */
+  x: number;
+  y: number;
+  w: number;
+  r: number;
+  contenido: ReactNode;
+};
+
+const PIEZAS: Pieza[] = [
+  {
+    id: "postit",
+    nombre: "post-it «lo quiero ya»",
+    x: 2, y: 3, w: 22, r: -7,
+    contenido: (
+      <div className="bg-cielo px-[2cqw] pb-[3.2cqw] pt-[3cqw] shadow-[0_6px_14px_rgba(28,36,48,0.18)]">
+        <p className="font-manuscrita text-[5.2cqw] leading-none text-tinta">lo quiero ya!!</p>
+      </div>
+    ),
+  },
+  {
+    id: "pasaje",
+    nombre: "pasaje de avión",
+    x: 62, y: 3, w: 36, r: 6,
+    contenido: (
+      <div className="flex overflow-hidden rounded-[1cqw] bg-papel shadow-[0_6px_14px_rgba(28,36,48,0.18)]">
+        <span className="w-[2cqw] shrink-0 bg-acero" />
+        <div className="flex-1 px-[2.2cqw] py-[1.8cqw] text-left">
+          <p className="text-[1.6cqw] font-semibold uppercase tracking-[0.2em] text-gris">Pase de abordar</p>
+          <p className="mt-[0.8cqw] flex items-center gap-[1.2cqw] font-display text-[5cqw] font-black leading-none text-tinta">
+            BUE <Plane className="h-[3.6cqw] w-[3.6cqw] text-acento" strokeWidth={2} /> PAR
+          </p>
+          <p className="mt-[0.8cqw] text-[1.6cqw] uppercase tracking-[0.14em] text-gris">Asiento 27 · Vuelo 2027</p>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "cheque",
+    nombre: "cheque del universo",
+    x: 0, y: 36, w: 36, r: -5,
+    contenido: (
+      <div className="rounded-[0.8cqw] border border-acero/40 bg-[#eef2f7] px-[2.4cqw] py-[2cqw] text-left shadow-[0_6px_14px_rgba(28,36,48,0.18)]">
+        <p className="flex justify-between text-[1.5cqw] font-semibold uppercase tracking-[0.16em] text-acero">
+          <span>Banco del Universo</span>
+          <span>Nº 2027</span>
+        </p>
+        <p className="mt-[1cqw] font-display text-[5.2cqw] font-black leading-none text-tinta">$1.000.000</p>
+        <p className="mt-[1.2cqw] border-b border-acero/50 pb-[0.6cqw] font-manuscrita text-[3.6cqw] leading-none text-acento">
+          páguese a: mí
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: "amor",
+    nombre: "recorte «amor»",
+    x: 78, y: 34, w: 20, r: 6,
+    contenido: (
+      <div className="flex flex-col items-center bg-acento px-[2cqw] py-[2.4cqw] text-papel shadow-[0_6px_14px_rgba(28,36,48,0.22)] [clip-path:polygon(2%_4%,30%_0,64%_3%,100%_0,97%_38%,100%_72%,96%_100%,58%_97%,24%_100%,0_96%,3%_58%,0_22%)]">
+        <Heart className="h-[7cqw] w-[7cqw]" fill="currentColor" strokeWidth={0} />
+        <p className="mt-[1cqw] font-display text-[3.4cqw] font-black uppercase tracking-[0.1em]">amor</p>
+      </div>
+    ),
+  },
+  {
+    id: "anio",
+    nombre: "letras recortadas «2027»",
+    x: 30, y: 85, w: 34, r: -2,
+    contenido: (
+      <div className="flex justify-center gap-[0.8cqw]">
+        {[
+          ["2", "bg-tinta font-display text-papel", "-rotate-6"],
+          ["0", "bg-papel font-bajada italic text-acento", "rotate-3"],
+          ["2", "bg-cielo font-display text-tinta", "-rotate-2"],
+          ["7", "bg-acento font-bajada italic text-papel", "rotate-6"],
+        ].map(([digito, estilo, giro], i) => (
+          <span
+            key={i}
+            className={`flex h-[8cqw] w-[6.4cqw] items-center justify-center text-[6cqw] font-black leading-none shadow-[0_4px_10px_rgba(28,36,48,0.2)] ${estilo} ${giro}`}
+          >
+            {digito}
+          </span>
+        ))}
+      </div>
+    ),
+  },
+];
+
+const prefiereQuieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function TableroVision() {
+  const tablero = useRef<HTMLDivElement>(null);
+  const [sueltos, setSueltos] = useState<string[]>([]);
+  const todos = sueltos.length === PIEZAS.length;
+
+  const soltar = (id: string) => setSueltos((s) => (s.includes(id) ? s : [...s, id]));
+
+  // When the board is mostly scrolled past, whatever is still pinned drops on its own, one by one.
+  useEffect(() => {
+    const el = tablero.current;
+    if (!el || prefiereQuieto()) return;
+    let hecho = false;
+    const timers: number[] = [];
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (hecho || e.intersectionRatio > 0.55 || e.boundingClientRect.top > 0) return;
+        hecho = true;
+        PIEZAS.forEach((p, i) => timers.push(window.setTimeout(() => soltar(p.id), i * 160)));
+      },
+      { threshold: [0, 0.25, 0.55, 1] },
+    );
+    obs.observe(el);
+    return () => {
+      obs.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
+  return (
+    <div className="w-full">
+      <div ref={tablero} className="@container relative mx-auto aspect-square w-full max-w-[30rem] sm:max-w-[34rem] lg:max-w-none">
+        {/* Paula en el arco, con su contorno corrido: lo que queda cuando se suelta todo */}
+        <div className="absolute left-1/2 top-[2%] z-10 aspect-[3/4] w-[52%] -translate-x-1/2">
+          <div aria-hidden className="absolute inset-0 translate-x-[2cqw] translate-y-[2cqw] rounded-t-full border border-tinta" />
+          <Foto
+            foto={FOTOS.retrato}
+            sizes="(min-width: 1024px) 300px, (min-width: 640px) 280px, 52vw"
+            posicion="50% 20%"
+            cargarYa
+            className="h-full w-full rounded-t-full"
+          />
+        </div>
+
+        <Polaroid
+          foto={FOTOS.cafe}
+          sizes="(min-width: 1024px) 170px, 30vw"
+          posicion="50% 15%"
+          className="flota absolute left-[68%] top-[56%] z-20 w-[30%] rotate-[6deg]"
+        />
+
+        <Calendario />
+
+        <Destellos className="left-[24%] top-[-2%] z-0 scale-75" />
+        <Destello className="titila absolute bottom-[16%] right-[2%] z-0 h-[5cqw] w-[5cqw]" />
+
+        {PIEZAS.map((p) => (
+          <Recorte key={p.id} pieza={p} suelto={sueltos.includes(p.id)} onSoltar={() => soltar(p.id)} />
+        ))}
+      </div>
+
+      <p aria-live="polite" className="mt-3 text-center font-bajada text-[1.15rem] font-medium italic text-acento sm:text-xl">
+        {todos ? ENCABEZADO.tableroFinal : ENCABEZADO.tableroPista}
+      </p>
+    </div>
+  );
+}
+
+/** Tear-off desk calendar on the live day, with the 19 circled by hand. It does not fall. */
+function Calendario() {
+  return (
+    <div className="absolute left-[3%] top-[62%] z-20 w-[29%] -rotate-[4deg]">
+      {/* hojas de abajo, un poco corridas */}
+      <div aria-hidden className="absolute inset-0 translate-x-[1.2cqw] translate-y-[1.2cqw] rotate-[3deg] rounded-[1.2cqw] bg-papel/80 shadow-[0_4px_10px_rgba(28,36,48,0.12)]" />
+      <div className="relative overflow-hidden rounded-[1.2cqw] bg-papel text-center shadow-[0_10px_22px_rgba(28,36,48,0.22)]">
+        <div className="bg-acento pb-[1cqw] pt-[1.4cqw]">
+          <div aria-hidden className="mb-[0.8cqw] flex justify-center gap-[9cqw]">
+            <span className="h-[1.4cqw] w-[1.4cqw] rounded-full bg-oscuro/70" />
+            <span className="h-[1.4cqw] w-[1.4cqw] rounded-full bg-oscuro/70" />
+          </div>
+          <p className="text-[2.2cqw] font-semibold uppercase tracking-[0.24em] text-papel">Diciembre</p>
+        </div>
+        <div className="px-[2cqw] pb-[2cqw] pt-[1.4cqw]">
+          <p className="text-[1.8cqw] font-semibold uppercase tracking-[0.2em] text-gris">Sábado</p>
+          <div className="relative mx-auto w-fit">
+            <p className="font-display text-[13cqw] font-black leading-[1.05] text-tinta">19</p>
+            {/* Círculo a mano que se dibuja una vez */}
+            <svg aria-hidden viewBox="0 0 100 100" fill="none" className="absolute -inset-[2.4cqw] h-[calc(100%+4.8cqw)] w-[calc(100%+4.8cqw)]">
+              <path
+                d="M52 9 C82 7 95 30 92 52 C89 78 62 93 39 89 C15 85 4 62 8 39 C12 17 35 6 63 11"
+                stroke="var(--color-acento)"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                pathLength={1}
+                className="traza-una"
+              />
+            </svg>
+          </div>
+          <p className="mt-[0.6cqw] text-[1.8cqw] font-semibold uppercase tracking-[0.14em] text-acento">18:00 · En vivo</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A pinned clipping. Click or tap: it drops. Drag with the mouse: it moves. The pin stays on the board. */
+function Recorte({ pieza, suelto, onSoltar }: { pieza: Pieza; suelto: boolean; onSoltar: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const desplazado = useRef({ dx: 0, dy: 0 });
+  const arrastre = useRef<{ x0: number; y0: number; movio: boolean } | null>(null);
+  const recienArrastrado = useRef(false);
+
+  // Falling: a small hop when it comes unpinned, then down with a turn while it fades out.
+  useEffect(() => {
+    const el = ref.current;
+    if (!suelto || !el) return;
+    const { dx, dy } = desplazado.current;
+    if (prefiereQuieto()) {
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+      return;
+    }
+    const lado = pieza.x > 50 ? 1 : -1;
+    el.animate(
+      [
+        { translate: `${dx}px ${dy}px`, rotate: `${pieza.r}deg`, opacity: 1 },
+        { translate: `${dx + lado * 6}px ${dy - 14}px`, rotate: `${pieza.r + lado * 6}deg`, opacity: 1, offset: 0.14 },
+        { translate: `${dx + lado * 60}px ${dy + window.innerHeight * 0.8}px`, rotate: `${pieza.r + lado * 55}deg`, opacity: 0 },
+      ],
+      { duration: 1400, easing: "cubic-bezier(0.45, 0, 0.8, 0.45)", fill: "forwards" },
+    );
+  }, [suelto, pieza.r, pieza.x]);
+
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        aria-label={`Soltar ${pieza.nombre}`}
+        disabled={suelto}
+        onClick={() => {
+          if (recienArrastrado.current) {
+            recienArrastrado.current = false;
+            return;
+          }
+          onSoltar();
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" || suelto) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          arrastre.current = { x0: e.clientX - desplazado.current.dx, y0: e.clientY - desplazado.current.dy, movio: false };
+        }}
+        onPointerMove={(e) => {
+          const a = arrastre.current;
+          if (!a) return;
+          const dx = e.clientX - a.x0;
+          const dy = e.clientY - a.y0;
+          if (!a.movio && Math.hypot(dx - desplazado.current.dx, dy - desplazado.current.dy) < 5) return;
+          a.movio = true;
+          desplazado.current = { dx, dy };
+          e.currentTarget.style.translate = `${dx}px ${dy}px`;
+        }}
+        onPointerUp={() => {
+          if (arrastre.current?.movio) recienArrastrado.current = true;
+          arrastre.current = null;
+        }}
+        className="absolute z-30 cursor-grab select-none transition-[scale,filter] duration-300 hover:scale-[1.04] hover:drop-shadow-[0_10px_14px_rgba(28,36,48,0.2)] active:cursor-grabbing disabled:pointer-events-none"
+        style={{ left: `${pieza.x}%`, top: `${pieza.y}%`, width: `${pieza.w}%`, rotate: `${pieza.r}deg` }}
+      >
+        {pieza.contenido}
+      </button>
+      {/* La chinche queda clavada aunque el recorte se vaya */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute z-40 h-[2.8cqw] w-[2.8cqw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d65252,#721010_58%,#3d0606)] shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
+        style={{ left: `${pieza.x + pieza.w / 2}%`, top: `${pieza.y + 1.2}%` }}
+      />
+    </>
+  );
+}

@@ -116,6 +116,18 @@ html {
   100% { opacity: 0; translate: 0 0; }
 }
 
+/* Contador: cada número nuevo entra desde arriba, corto y suave. */
+@keyframes cae {
+  from { opacity: 0; translate: 0 -55%; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Círculo a mano del calendario: se dibuja una sola vez. */
+@keyframes traza-una {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
 @keyframes mece {
   0%, 100% { translate: 0 0; rotate: -2deg; }
   50% { translate: 0 -8px; rotate: 1deg; }
@@ -199,6 +211,8 @@ html {
   .gira { animation: gira 26s linear infinite; }
   .mece { animation: mece 6s ease-in-out infinite; }
   .titila { animation: titila 4.5s ease-in-out infinite; }
+  .cae { animation: cae 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .traza-una { stroke-dasharray: 1; animation: traza-una 1.4s 0.8s ease-out both; }
   .traza { stroke-dasharray: 1; animation: traza 9s ease-in-out infinite; }
   .respira { animation: respira 6s ease-in-out infinite; }
   .mengua { animation: mengua 10s ease-in-out infinite; }
