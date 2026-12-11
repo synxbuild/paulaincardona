@@ -68,7 +68,7 @@ export function CarruselTestimonios() {
         >
           <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
         </button>
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gris">Desliza</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-tinta">Desliza</span>
         <button
           type="button"
           onClick={() => mover(1)}

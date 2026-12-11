@@ -11,17 +11,17 @@ export function LoQueTeLlevas() {
         <h2 className="titulo mx-auto mt-2.5 max-w-[900px]">
           {LO_QUE_TE_LLEVAS.titulo}
         </h2>
-        <Manuscrita className="mt-1">{LO_QUE_TE_LLEVAS.subtitulo}</Manuscrita>
+        <Manuscrita className="mt-1 text-acento">{LO_QUE_TE_LLEVAS.subtitulo}</Manuscrita>
       </div>
 
       <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
         {LO_QUE_TE_LLEVAS.items.map((item, i) => {
           const Icono = [Eye, Sparkles, Map][i] ?? Sparkles;
           return (
-          <li key={item.numero} className="aparece border-t-2 border-tinta px-1 pt-5">
+          <li key={item.numero} className="aparece border-t-2 border-linea px-1 pt-5">
             <span className="flex items-center justify-between font-display text-[3.5rem] font-black leading-none">
               {item.numero}
-              <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-tinta text-crema">
+              <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-acento text-papel">
                 <Icono className="h-5 w-5" strokeWidth={1.6} />
               </span>
             </span>

@@ -263,7 +263,7 @@ export function Antetitulo({
 }) {
   return (
     <p
-      className={`text-xs font-semibold uppercase tracking-[0.24em] sm:text-[13px] ${claro ? "text-linea" : "text-gris"} ${className}`}
+      className={`text-xs font-semibold uppercase tracking-[0.24em] sm:text-[13px] ${claro ? "text-linea" : "text-acento"} ${className}`}
     >
       {children}
     </p>

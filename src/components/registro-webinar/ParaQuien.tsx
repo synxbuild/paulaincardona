@@ -6,8 +6,8 @@ import { Seccion, Texto } from "./ui";
 export function ParaQuien() {
   return (
     <Seccion>
-      <div className="grid md:grid-cols-2">
-        <Columna titulo={PARA_QUIEN.si.titulo} items={PARA_QUIEN.si.items} si className="border-b border-tinta md:border-b-0 md:border-r" />
+      <div className="grid rounded-[20px] border border-linea bg-papel px-6 md:grid-cols-2 md:px-4">
+        <Columna titulo={PARA_QUIEN.si.titulo} items={PARA_QUIEN.si.items} si className="border-b border-linea md:border-b-0 md:border-r" />
         <Columna titulo={PARA_QUIEN.no.titulo} items={PARA_QUIEN.no.items} si={false} />
       </div>
     </Seccion>
@@ -24,7 +24,7 @@ function Columna({ titulo, items, si, className = "" }: { titulo: string; items:
           <li key={i} className="flex items-start gap-3 text-[17px] leading-relaxed text-texto">
             <span
               aria-label={si ? "Sí" : "No"}
-              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${si ? "bg-tinta text-crema" : "border border-tinta"}`}
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${si ? "bg-acento text-papel" : "border border-adorno text-adorno"}`}
             >
               <Icono className="h-3.5 w-3.5" strokeWidth={2.2} />
             </span>

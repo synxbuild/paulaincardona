@@ -28,7 +28,7 @@ export function Temario() {
               <Lamina dia={i} />
             </div>
             <div className="px-2.5 pb-3 pt-5">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-gris">{d.etiqueta}</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-acento">{d.etiqueta}</p>
               <h3 className="mt-1.5 font-display text-[2.5rem] font-black leading-tight">{d.titulo}</h3>
               <div className="my-4 h-px bg-tinta" />
               <p className="mb-3.5 text-[17px] leading-relaxed text-texto">
@@ -61,8 +61,8 @@ export function Temario() {
 function Lamina({ dia }: { dia: number }) {
   const primero = dia === 0;
   return (
-    <div aria-hidden className="relative flex aspect-video flex-1 items-center justify-center overflow-hidden rounded-[10px] bg-oscuro grano text-crema">
-      <Constelacion className={`absolute w-[45%] text-adorno ${primero ? "bottom-2 left-2" : "right-2 top-2 -scale-x-100"}`} />
+    <div aria-hidden className="relative flex aspect-video flex-1 items-center justify-center overflow-hidden rounded-[10px] bg-acento grano text-crema">
+      <Constelacion className={`absolute w-[45%] text-linea ${primero ? "bottom-2 left-2" : "right-2 top-2 -scale-x-100"}`} />
       <Luna fase={primero ? "menguante" : "llena"} className="h-[58%] w-auto" />
       <Destello className={`absolute h-4 w-4 ${primero ? "right-[18%] top-[18%]" : "bottom-[18%] left-[18%]"}`} />
       <span className="absolute bottom-1.5 right-3 font-manuscrita text-2xl leading-none text-crema/90 sm:text-3xl">

@@ -8,7 +8,7 @@ export function FichaInscripcion() {
   return (
     <section id="inscripcion" className="scroll-mt-16 px-6 py-20 md:py-24">
       <div className="mx-auto max-w-[720px] text-center">
-        <Manuscrita className="text-5xl">{FICHA.subtitulo}</Manuscrita>
+        <Manuscrita className="text-5xl text-acento">{FICHA.subtitulo}</Manuscrita>
         <h2 className="titulo mb-8 mt-1">{FICHA.titulo}</h2>
 
         <div className="aparece rounded-[18px] border border-tinta bg-papel p-6 text-left md:p-8">
@@ -26,7 +26,7 @@ export function FichaInscripcion() {
             ))}
           </dl>
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4.5 text-xs font-semibold uppercase tracking-[0.2em]">
-            <span className="rounded-full bg-tinta px-3.5 py-2 text-white">{FICHA.pie}</span>
+            <span className="rounded-full bg-acento px-3.5 py-2 text-white">{FICHA.pie}</span>
             <span className="text-gris">✦ {FICHA.sello} ✦</span>
           </div>
           <div className="mt-6">

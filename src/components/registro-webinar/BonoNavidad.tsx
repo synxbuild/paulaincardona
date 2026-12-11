@@ -6,19 +6,19 @@ import { Antetitulo, Destello, Destellos, Manuscrita, Texto } from "./ui";
 export function BonoNavidad() {
   return (
     <section className="px-6 pb-20 md:pb-24">
-      <div className="aparece relative mx-auto grid max-w-[1040px] items-center gap-10 overflow-hidden rounded-[20px] bg-oscuro grano p-7 text-crema md:grid-cols-[minmax(0,24rem)_1fr] md:gap-14 md:px-12 md:py-16">
+      <div className="aparece relative mx-auto grid max-w-[1040px] items-center gap-10 overflow-hidden rounded-[20px] bg-acento grano p-7 text-crema md:grid-cols-[minmax(0,24rem)_1fr] md:gap-14 md:px-12 md:py-16">
         <Destellos className="bottom-4 right-4 text-crema/80 md:bottom-auto md:right-6 md:top-6" />
         <Destello className="titila absolute bottom-8 left-[45%] hidden h-5 w-5 text-crema/70 md:block" />
 
         <Sobre />
 
         <div className="relative">
-          <Antetitulo claro>{BONO.antetitulo}</Antetitulo>
+          <Antetitulo claro className="text-crema/80!">{BONO.antetitulo}</Antetitulo>
           <h2 className="titulo mb-1 mt-2.5">
             <Texto>{BONO.titulo}</Texto>
           </h2>
           <Manuscrita className="mb-4 text-crema/90">{BONO.subtitulo}</Manuscrita>
-          <p className="text-[17px] leading-relaxed text-arena">
+          <p className="text-[17px] leading-relaxed text-papel/85">
             <Texto>{BONO.texto}</Texto>
           </p>
           <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-crema/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em]">

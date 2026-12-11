@@ -26,7 +26,7 @@ export function QuienEsPaula() {
             <h2 className="titulo mb-1 mt-2.5">
               {PAULA.titulo}
             </h2>
-            <Manuscrita className="mb-5">{PAULA.subtitulo}</Manuscrita>
+            <Manuscrita className="mb-5 text-acento">{PAULA.subtitulo}</Manuscrita>
             <div className="space-y-4 text-[17px] leading-[1.7] text-texto">
               {PAULA.historia.map((parrafo, i) => (
                 <p key={i}>

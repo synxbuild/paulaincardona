@@ -11,17 +11,17 @@ export function TeSuena() {
           <div aria-hidden className="absolute -inset-3 rounded-[50%] border border-tinta md:-inset-4" />
           <Foto foto={FOTOS.pausa} sizes="(min-width: 768px) 384px, 78vw" posicion="60% 30%" className="h-full w-full rounded-[50%]" />
           <Destellos className="-right-6 -top-4 md:-right-10" />
-          <Constelacion className="absolute -bottom-6 -left-8 w-32 text-gris md:-left-14 md:w-40" />
+          <Constelacion className="absolute -bottom-6 -left-8 w-32 text-acento md:-left-14 md:w-40" />
         </div>
         <div className="aparece min-w-0">
           <h2 className="titulo">{TE_SUENA.titulo}</h2>
-          <Manuscrita className="mb-6 mt-3">
+          <Manuscrita className="mb-6 mt-3 text-acento">
             <Texto>{TE_SUENA.subtitulo}</Texto>
           </Manuscrita>
           <ul>
             {TE_SUENA.dolores.map((dolor, i) => (
               <li key={i} className="flex items-start gap-3.5 border-b border-linea py-3.5 text-lg leading-normal text-texto">
-                <Estrella className="mt-1" />
+                <Estrella className="mt-1 text-acento" />
                 <span>
                   <Texto>{dolor}</Texto>
                 </span>

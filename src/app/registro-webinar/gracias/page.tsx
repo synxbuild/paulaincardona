@@ -30,7 +30,7 @@ export default function GraciasPage() {
         <h1 className="mt-4 max-w-[34rem] text-balance font-display text-[2rem] font-black leading-[1.05] tracking-[-0.02em] sm:text-5xl">
           {GRACIAS.titulo}
         </h1>
-        <Manuscrita className="mt-3 text-balance text-[2rem] md:text-[2.4rem]">{GRACIAS.texto}</Manuscrita>
+        <Manuscrita className="mt-3 text-acento text-balance text-[2rem] md:text-[2.4rem]">{GRACIAS.texto}</Manuscrita>
 
         {/* Barra de avance */}
         <div className="mt-8 w-full max-w-[26rem] text-left">

@@ -108,7 +108,7 @@ function Collage() {
       />
       <Destellos className="left-[18%] top-0 scale-75 sm:left-[22%] sm:scale-100" />
       <Destello className="titila absolute bottom-[34%] right-[2%] h-6 w-6 sm:h-8 sm:w-8" />
-      <Constelacion className="absolute bottom-[30%] left-[1%] hidden w-[22%] text-gris sm:block" />
+      <Constelacion className="absolute bottom-[30%] left-[1%] hidden w-[22%] text-acento sm:block" />
     </div>
   );
 }
