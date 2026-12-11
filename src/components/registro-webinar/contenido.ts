@@ -1,6 +1,6 @@
 // Todos los textos de la landing de registro al webinar.
 // Lo que está entre [corchetes] todavía falta: en la página se ve resaltado en amarillo.
-// Trato de «tú» en todo (público de toda Latinoamérica), no «vos».
+// Trato de «vos» en todo (Paula es argentina): «diseñá», «sos», «tenés», «para vos».
 
 export const EVENTO = {
   // Un solo encuentro: sábado 19 de diciembre, 18:00 de Argentina (UTC-3) = 21:00 UTC.
@@ -31,13 +31,13 @@ export const ENCABEZADO = {
   // El sello anterior («Entrenamiento Práctico · Manifestación Avanzada») repetía el nombre:
   // se usa el de la referencia visual.
   sello: "Entrenamiento oficial · MMXXVII",
-  frase: "Manifiesta tu 2027 sin técnicas ni vision boards",
+  frase: "Manifestá tu 2027 sin técnicas ni vision boards",
   promesa:
-    "Diseña tu 2027 sin técnicas ni vision boards y conviértete en la mujer capaz de MANIFESTAR el mejor año de tu vida en relaciones, salud y dinero.",
+    "Diseñá tu 2027 sin técnicas ni vision boards y convertite en la mujer capaz de MANIFESTAR el mejor año de tu vida en relaciones, salud y dinero.",
   // Otras dos versiones de la promesa, por si se cambia:
-  // «…y conviértete en la mujer capaz de MANIFESTAR todos tus deseos de una vez.»
-  // «…y conviértete en la mujer capaz de MANIFESTAR todos tus deseos.»
-  anotacionIzquierda: "Mi regalo de Navidad para ti",
+  // «…y convertite en la mujer capaz de MANIFESTAR todos tus deseos de una vez.»
+  // «…y convertite en la mujer capaz de MANIFESTAR todos tus deseos.»
+  anotacionIzquierda: "Mi regalo de Navidad para vos",
   anotacionDerecha: "¡Gratis y en vivo!",
   mockup: "Mockup: workbook «2027 · Año de la cosecha» o pantalla del directo",
   tituloHorarios: "Hora del directo en tu país",
@@ -46,7 +46,7 @@ export const ENCABEZADO = {
 // ③ ¿Te suena?
 export const TE_SUENA = {
   titulo: "¿Te suena?",
-  subtitulo: "si llevas años intentando manifestar…",
+  subtitulo: "si llevás años intentando manifestar…",
   dolores: [
     "Hice vision boards, afirmaciones, rituales y listas de deseos… y mi vida sigue igual.",
     "Mientras más persigo lo que deseo, más se aleja.",
@@ -60,31 +60,31 @@ export const TE_SUENA = {
 // ④ La nueva forma de manifestar
 export const NUEVA_FORMA = {
   antetitulo: "La nueva forma de manifestar",
-  frase: "Lo que te frena no es la técnica que usas, es quién eres cuando la usas",
+  frase: "Lo que te frena no es la técnica que usás, es quién sos cuando la usás",
   conceptos: [
     {
       numero: "I",
       titulo: "Renunciar al control",
-      texto: "Soltar el cómo y el cuándo. Cuando dejas de aferrarte a tu plan, la vida puede darte algo mejor.",
+      texto: "Soltar el cómo y el cuándo. Cuando dejás de aferrarte a tu plan, la vida puede darte algo mejor.",
     },
     {
       numero: "II",
       titulo: "Renunciar a la urgencia",
-      texto: "Quererlo ya es vivir desde la carencia. La calma es la señal de que confías en que llega.",
+      texto: "Quererlo ya es vivir desde la carencia. La calma es la señal de que confiás en que llega.",
     },
     {
       numero: "III",
       titulo: "Renunciar a ganártelo",
-      texto: "Dejar de ser la mujer que siempre tiene que hacer algo más para merecer. Recibes por ser quien eres.",
+      texto: "Dejar de ser la mujer que siempre tiene que hacer algo más para merecer. Recibís por ser quien sos.",
     },
   ],
-  apunta: "Apunta esto:",
-  fraseParaRecordar: "Para que te pasen cosas extraordinarias, primero tienes que ser la persona que las atrae.",
+  apunta: "Apuntá esto:",
+  fraseParaRecordar: "Para que te pasen cosas extraordinarias, primero tenés que ser la persona que las atrae.",
   diccionario: {
     palabra: "re·nun·ciar",
     tipo: "(v.)",
     definicion:
-      "Soltar el control de cómo y cuándo tiene que llegar lo que deseas, para abrirte a recibir lo que la vida tiene preparado para ti, que siempre es más de lo que te animas a pedir.",
+      "Soltar el control de cómo y cuándo tiene que llegar lo que deseás, para abrirte a recibir lo que la vida tiene preparado para vos, que siempre es más de lo que te animás a pedir.",
     firma: "— Paula Incardona",
   },
 };
@@ -93,24 +93,24 @@ export const NUEVA_FORMA = {
 export const TEMARIO = {
   antetitulo: "Programa del entrenamiento",
   titulo: "Temario",
-  bajada: "Primero lo que sueltas, después lo que encarnas.",
+  bajada: "Primero lo que soltás, después lo que encarnás.",
   dias: [
     {
       numero: "I",
-      etiqueta: "Lo que sueltas",
+      etiqueta: "Lo que soltás",
       titulo: "Renunciar",
-      texto: "Descubres los archivos mentales que te alejan de lo que deseas y por qué todo lo que persigues se aleja.",
+      texto: "Descubrís los archivos mentales que te alejan de lo que deseás y por qué todo lo que perseguís se aleja.",
       bloques: [
-        "Los 13 archivos de pobreza a los que tienes que renunciar",
-        "Por qué todo lo que persigues se aleja",
+        "Los 13 archivos de pobreza a los que tenés que renunciar",
+        "Por qué todo lo que perseguís se aleja",
         "Cómo soltar el control, la urgencia y las técnicas",
       ],
     },
     {
       numero: "II",
-      etiqueta: "Lo que encarnas",
+      etiqueta: "Lo que encarnás",
       titulo: "Encarnar",
-      texto: "Aprendes a encarnar la identidad que hace que el dinero, la salud y el amor lleguen a ti de forma natural.",
+      texto: "Aprendés a encarnar la identidad que hace que el dinero, la salud y el amor lleguen a vos de forma natural.",
       bloques: [
         "Los 13 archivos de riqueza que vas a encarnar",
         "La identidad que manifiesta y sostiene lo que desea",
@@ -122,8 +122,8 @@ export const TEMARIO = {
 
 // ⑥ Lo que te llevas
 export const LO_QUE_TE_LLEVAS = {
-  antetitulo: "Lo que te llevas",
-  titulo: "Sales del entrenamiento con tres cosas que hoy no tienes",
+  antetitulo: "Lo que te llevás",
+  titulo: "Salís del entrenamiento con tres cosas que hoy no tenés",
   subtitulo: "no otra técnica, sino…",
   items: [
     {
@@ -134,7 +134,7 @@ export const LO_QUE_TE_LLEVAS = {
     {
       numero: "02",
       titulo: "Una nueva forma de manifestar",
-      texto: "Sin vision boards, afirmaciones ni rituales: desde quién eres, no desde lo que haces.",
+      texto: "Sin vision boards, afirmaciones ni rituales: desde quién sos, no desde lo que hacés.",
     },
     {
       numero: "03",
@@ -202,17 +202,17 @@ export const TESTIMONIOS = {
 // ⑧ Para quién es
 export const PARA_QUIEN = {
   si: {
-    titulo: "Es para ti si…",
+    titulo: "Es para vos si…",
     items: [
-      "Llevas años probando técnicas de manifestación y no ves los resultados que deseas.",
-      "Sientes que tu vida todavía no refleja todo tu potencial.",
-      "Quieres empezar el 2027 con resultados reales en relaciones, salud y dinero.",
+      "Llevás años probando técnicas de manifestación y no ves los resultados que deseás.",
+      "Sentís que tu vida todavía no refleja todo tu potencial.",
+      "Querés empezar el 2027 con resultados reales en relaciones, salud y dinero.",
     ],
   },
   no: {
-    titulo: "No es para ti si…",
+    titulo: "No es para vos si…",
     items: [
-      "Buscas una fórmula mágica o una técnica más para repetir.",
+      "Buscás una fórmula mágica o una técnica más para repetir.",
       "No estás dispuesta a soltar el control ni a mirar tus propios patrones.",
     ],
   },
@@ -223,7 +223,7 @@ export const BONO = {
   antetitulo: "Bono de Navidad",
   titulo: "Un regalo sorpresa",
   subtitulo: "solo para las que vengan en vivo",
-  texto: "Lo revelo en el directo, solo para las que estén conectadas. No te voy a adelantar nada… pero créeme: vas a querer estar.",
+  texto: "Lo revelo en el directo, solo para las que estén conectadas. No te voy a adelantar nada… pero creeme: vas a querer estar.",
   etiqueta: "No abrir hasta el 19",
   revela: "Se revela en vivo · 19 de diciembre",
 };
@@ -232,7 +232,7 @@ export const BONO = {
 export const PAULA = {
   antetitulo: "Tu mentora",
   titulo: "Paula Incardona",
-  subtitulo: "y si no me conoces…",
+  subtitulo: "y si no me conocés…",
   historia: [
     "A los 30 atravesé la etapa más oscura de mi vida. Ahí empezó mi camino en la espiritualidad.",
     "Durante 10 años practiqué y compartí todas las técnicas de manifestación que existen: vision boards, afirmaciones, rituales, listas de deseos.",
@@ -268,18 +268,18 @@ export const FICHA = {
 export const GRACIAS = {
   antetitulo: "¡Listo, tu lugar está reservado!",
   titulo: "El entrenamiento no empieza el 19: empieza hoy",
-  texto: "Haz esto ahora, así no te pierdes nada:",
+  texto: "Hacé esto ahora, así no te perdés nada:",
   pasos: [
     {
-      titulo: "Únete al grupo de WhatsApp",
+      titulo: "Unite al grupo de WhatsApp",
       texto: "Ahí te vamos a mandar el link del directo y todos los avisos del entrenamiento.",
     },
     {
-      titulo: "Revisa tu email",
-      texto: "Te mandamos la confirmación. Si no la ves, búscala en Promociones o en Spam.",
+      titulo: "Revisá tu email",
+      texto: "Te mandamos la confirmación. Si no la ves, buscala en Promociones o en Spam.",
     },
     {
-      titulo: "Agéndalo",
+      titulo: "Agendalo",
       texto: "Sábado 19 de diciembre · Argentina y Chile 18:00 · Colombia 16:00 · México 15:00 · España 22:00",
     },
   ],

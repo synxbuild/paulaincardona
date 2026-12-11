@@ -17,7 +17,7 @@ import { Divisor } from "@/components/registro-webinar/ui";
 export const metadata: Metadata = {
   title: "Masterclass en Manifestación Avanzada · Paula Incardona",
   description:
-    "Manifiesta tu 2027 sin técnicas ni vision boards. Masterclass gratuita en vivo con Paula Incardona, el sábado 19 de diciembre. Lugares limitados.",
+    "Manifestá tu 2027 sin técnicas ni vision boards. Masterclass gratuita en vivo con Paula Incardona, el sábado 19 de diciembre. Lugares limitados.",
 };
 
 // Landing de registro al webinar. Textos: src/components/registro-webinar/contenido.ts

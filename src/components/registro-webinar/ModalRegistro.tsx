@@ -61,7 +61,7 @@ export function ModalRegistro() {
 
         <p className="text-center font-manuscrita text-[2.1rem] leading-none">{FICHA.subtitulo}</p>
         <h2 id="titulo-registro" className="mt-1 text-center font-display text-[1.75rem] font-black leading-tight">
-          Reserva tu lugar gratis
+          Reservá tu lugar gratis
         </h2>
         <p className="mt-2 text-center text-xs font-semibold uppercase tracking-[0.16em] text-gris">
           ✦ {EVENTO.fechasLargas} · En vivo ✦
