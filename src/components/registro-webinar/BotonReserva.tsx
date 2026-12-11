@@ -22,7 +22,7 @@ export function BotonReserva({
   // The small one lives in the fixed header: shine only, no pulsing halo, so it doesn't distract while scrolling.
   const tamano = chico
     ? "whitespace-nowrap rounded-lg px-3 py-2 text-[11px] tracking-[0.08em] shadow-[0_6px_16px_rgb(114_16_16/0.28)] sm:px-5 sm:py-3 sm:text-[13px]"
-    : "halo-acento gap-3 rounded-[10px] px-8 py-5 text-sm tracking-[0.1em] shadow-[0_10px_24px_rgb(114_16_16/0.3)] sm:px-11 sm:text-[15px]";
+    : "halo-acento gap-3 rounded-[10px] px-8 py-4 text-sm sm:py-5 tracking-[0.1em] shadow-[0_10px_24px_rgb(114_16_16/0.3)] sm:px-11 sm:text-[15px]";
   return (
     <button
       type="button"

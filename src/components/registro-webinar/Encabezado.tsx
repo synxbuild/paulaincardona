@@ -15,26 +15,26 @@ const FRANJAS = HORARIOS.reduce<{ hora: string; paises: (typeof HORARIOS)[number
 export function Encabezado() {
   const [antes, despues] = ENCABEZADO.frase.split("2027");
   return (
-    <section className="relative overflow-hidden px-5 pb-14 pt-3 sm:px-6 sm:pt-5 md:pb-20 lg:pt-10">
+    <section className="relative overflow-hidden px-5 pb-14 pt-2 sm:px-6 sm:pt-5 md:pb-20 lg:pt-10">
       <div className="relative mx-auto grid max-w-6xl items-center gap-3 sm:gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
         <TableroVision />
 
         <div className="min-w-0 lg:order-first">
           {/* El nombre del evento ya está en el menú: acá mandan el titular y la promesa. */}
-          <h1 className="text-balance font-display text-[2.45rem] font-black leading-[0.98] tracking-[-0.03em] text-tinta [text-shadow:3px_3px_0_var(--color-sombra)] min-[400px]:text-[2.7rem] sm:text-6xl lg:text-[3.6rem] lg:[text-shadow:4px_4px_0_var(--color-sombra)] xl:text-[4rem]">
+          <h1 className="text-balance font-display text-[2.15rem] font-black leading-[0.98] tracking-[-0.03em] text-tinta [text-shadow:3px_3px_0_var(--color-sombra)] min-[400px]:text-[2.35rem] sm:text-6xl lg:text-[3.6rem] lg:[text-shadow:4px_4px_0_var(--color-sombra)] xl:text-[4rem]">
             {antes}
             <span className="text-acento">2027</span>
             {despues}
           </h1>
 
-          <p className="mt-4 max-w-[36rem] text-[15px] leading-relaxed text-gris sm:text-lg lg:mt-5">
+          <p className="mt-2.5 max-w-[36rem] text-[14.5px] leading-normal text-gris sm:mt-4 sm:text-lg sm:leading-relaxed lg:mt-5">
             <Texto>{ENCABEZADO.promesa}</Texto>
           </p>
 
           <Horarios />
 
           {/* El botón (siempre en una línea desde sm) y, en la compu, la nota a mano que lo señala, corrida al costado */}
-          <div className="mt-6 flex items-center gap-2">
+          <div className="mt-3.5 flex items-center gap-2 sm:mt-6">
             <BotonReserva className="w-full shrink-0 sm:w-auto sm:whitespace-nowrap" />
             <div aria-hidden className="hidden shrink-0 -rotate-6 items-center gap-0.5 whitespace-nowrap xl:-mr-10 xl:flex">
               <Flecha className="h-8 w-12 shrink-0 -rotate-12" />
@@ -52,22 +52,22 @@ export function Encabezado() {
 /** Fecha y hora del directo por país, en una franja compacta. */
 function Horarios() {
   return (
-    <div className="mt-6 max-w-[34rem] border-y border-tinta/70 py-3.5">
+    <div className="mt-3.5 max-w-[34rem] border-y border-tinta/70 py-2.5 sm:mt-6 sm:py-3.5">
       <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-gris sm:text-[11px] sm:tracking-[0.18em]">
         {EVENTO.fechasLargas}
         <span className="hidden sm:inline"> · {ENCABEZADO.tituloHorarios}</span>
       </p>
-      <ul className="mt-2.5 grid grid-cols-2 gap-y-2.5 sm:flex sm:flex-wrap sm:gap-x-5">
+      <ul className="mt-2 flex justify-between gap-x-2 sm:mt-2.5 sm:flex-wrap sm:justify-start sm:gap-x-5 sm:gap-y-2.5">
         {FRANJAS.map((f) => {
           const paises = f.paises.map((p) => p.pais).join(" y ");
           return (
-            <li key={f.hora} title={paises} className="flex items-center gap-2">
+            <li key={f.hora} title={paises} className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2">
               <span className="flex gap-1">
                 {f.paises.map((p) => (
                   <Bandera key={p.codigo} pais={p.codigo} />
                 ))}
               </span>
-              <span className="font-display text-xl font-black tabular-nums leading-none">{f.hora}</span>
+              <span className="font-display text-[15.5px] font-black tabular-nums leading-none min-[380px]:text-[17px] sm:text-xl">{f.hora}</span>
               <span className="sr-only">{paises}</span>
             </li>
           );

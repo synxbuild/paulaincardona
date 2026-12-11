@@ -139,7 +139,8 @@ export function TableroVision() {
 
   return (
     <div className="w-full">
-      <div ref={tablero} className="@container relative mx-auto aspect-square w-full max-w-[30rem] sm:max-w-[34rem] lg:max-w-none">
+      {/* En el celu el tablero se achica según el alto de la pantalla, para que el botón entre en la primera vista. */}
+      <div ref={tablero} className="@container relative mx-auto aspect-square w-full max-w-[clamp(13rem,calc(100svh-25rem),17.5rem)] min-[400px]:max-w-[clamp(13rem,calc(100svh-25rem),19.5rem)] sm:max-w-[34rem] lg:max-w-none">
         {/* Paula en el arco, con su contorno corrido: lo que queda cuando se suelta todo */}
         <div className="absolute left-1/2 top-[2%] z-10 aspect-[3/4] w-[52%] -translate-x-1/2">
           <div aria-hidden className="absolute inset-0 translate-x-[2cqw] translate-y-[2cqw] rounded-t-full border border-tinta" />
@@ -171,7 +172,7 @@ export function TableroVision() {
         {/* La pista va dentro del tablero, justo debajo de Paula: no suma alto a la página. */}
         <p
           aria-live="polite"
-          className="pointer-events-none absolute left-1/2 top-[72%] z-[35] w-[34%] -translate-x-1/2 text-balance text-center font-bajada text-[clamp(0.95rem,4.2cqw,1.35rem)] font-medium italic leading-tight text-acento"
+          className="pointer-events-none absolute left-1/2 top-[72%] z-[35] w-[34%] -translate-x-1/2 text-balance text-center font-bajada text-[clamp(0.8rem,4.2cqw,1.35rem)] font-medium italic leading-tight text-acento"
         >
           {todos ? ENCABEZADO.tableroFinal : ENCABEZADO.tableroPista}
         </p>
