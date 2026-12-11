@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ChevronDown, Globe } from "lucide-react";
+import { ArrowRight, ChevronDown, Globe } from "lucide-react";
 import { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE } from "country-flag-icons/react/3x2";
 import { registrarAlWebinar, type EstadoRegistro } from "@/app/registro-webinar/acciones";
 import { BOTON } from "./contenido";
@@ -75,7 +75,7 @@ export function FormularioRegistro() {
             placeholder="Tu número"
           />
         </div>
-        <span className="mt-1.5 block text-xs text-gris">Si tu país no está, elige «Otro país» y escribe el número con su código.</span>
+        <span className="mt-1.5 block text-xs text-gris">Si tu país no está, elegí «Otro país» y escribí el número con su código.</span>
       </div>
 
       {estado.error && (
@@ -87,9 +87,17 @@ export function FormularioRegistro() {
       <button
         type="submit"
         disabled={enviando}
-        className="mt-2 w-full cursor-pointer rounded-[10px] bg-acento p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white transition hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+        className={`group relative mt-2 flex w-full cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-[10px] bg-gradient-to-br from-[#8b6548] via-acento to-[#4e3929] p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_10px_24px_rgb(107_79_58/0.35)] ring-1 ring-inset ring-white/15 transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-wait disabled:opacity-60 ${enviando ? "" : "halo-cafe"}`}
       >
-        {enviando ? "Reservando tu lugar…" : BOTON}
+        {/* Same treatment as BotonReserva: top highlight, sweeping shine and nudging arrow (paused while sending). */}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />
+        {!enviando && (
+          <span aria-hidden className="reflejo" />
+        )}
+        <span className="relative">{enviando ? "Reservando tu lugar…" : BOTON}</span>
+        {!enviando && (
+          <ArrowRight aria-hidden className="empuja relative h-5 w-5 shrink-0 transition group-hover:translate-x-1" strokeWidth={2.2} />
+        )}
       </button>
     </form>
   );

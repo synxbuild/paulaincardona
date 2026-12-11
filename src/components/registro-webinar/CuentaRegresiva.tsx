@@ -15,7 +15,8 @@ const enServidor = () => null;
 
 const dos = (n: number) => String(n).padStart(2, "0");
 
-export function CuentaRegresiva() {
+/** `compacta`: small version that fits in the sticky menu next to the logo. */
+export function CuentaRegresiva({ compacta = false }: { compacta?: boolean }) {
   const segundosAhora = useSyncExternalStore(suscribir, ahora, enServidor);
   const resta = segundosAhora === null ? null : Math.max(0, INICIO - segundosAhora);
 
@@ -26,14 +27,26 @@ export function CuentaRegresiva() {
     { etiqueta: "seg", valor: resta === null ? null : resta % 60 },
   ];
 
+  const estilos = compacta
+    ? {
+        fila: "flex gap-1 sm:gap-1.5",
+        caja: "flex w-9 flex-col items-center rounded-md border border-tinta py-1 sm:w-11 sm:rounded-lg sm:py-1.5",
+        numero: "font-display text-base font-black leading-none tabular-nums sm:text-xl",
+        etiqueta: "mt-0.5 text-[8px] uppercase tracking-[0.08em] text-[#5e5852] sm:text-[9px] sm:tracking-[0.12em]",
+      }
+    : {
+        fila: "flex justify-center gap-2.5 sm:gap-3",
+        caja: "flex w-[4.5rem] flex-col items-center rounded-[10px] border border-tinta py-3 sm:w-20",
+        numero: "font-display text-[2rem] font-black leading-none tabular-nums",
+        etiqueta: "mt-1.5 text-[11px] uppercase tracking-[0.16em] text-[#5e5852]",
+      };
+
   return (
-    <div className="flex justify-center gap-2.5 sm:gap-3" aria-label="Cuenta regresiva para el directo">
+    <div className={estilos.fila} aria-label="Cuenta regresiva para el directo">
       {unidades.map((u) => (
-        <div key={u.etiqueta} className="flex w-[4.5rem] flex-col items-center rounded-[10px] border border-tinta py-3 sm:w-20">
-          <span className="font-display text-[2rem] font-black leading-none tabular-nums">
-            {u.valor === null ? "--" : dos(u.valor)}
-          </span>
-          <span className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-[#5e5852]">{u.etiqueta}</span>
+        <div key={u.etiqueta} className={estilos.caja}>
+          <span className={estilos.numero}>{u.valor === null ? "--" : dos(u.valor)}</span>
+          <span className={estilos.etiqueta}>{u.etiqueta}</span>
         </div>
       ))}
     </div>

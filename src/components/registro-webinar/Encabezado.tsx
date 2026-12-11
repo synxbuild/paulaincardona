@@ -1,7 +1,6 @@
 import { ENCABEZADO, HORARIOS } from "./contenido";
 import { Bandera, BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, Polaroid, SelloCircular, Texto } from "./ui";
 import { FOTOS } from "./fotos";
-import { CuentaRegresiva } from "./CuentaRegresiva";
 
 // ② Encabezado: lo primero que se ve. Compacto a propósito: título, promesa y enseguida el botón.
 export function Encabezado() {
@@ -38,9 +37,6 @@ export function Encabezado() {
         {/* El botón va enseguida de la promesa: quien ya está convencida se registra sin bajar. */}
         <div className="mt-6 md:mt-8">
           <BotonReserva className="w-full max-w-[22rem] sm:w-auto sm:max-w-none" />
-        </div>
-        <div className="mt-6">
-          <CuentaRegresiva />
         </div>
 
         {/* Mockup con las anotaciones a mano a los costados */}
