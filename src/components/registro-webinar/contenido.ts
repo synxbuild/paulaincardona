@@ -43,6 +43,19 @@ export const ENCABEZADO = {
   tituloHorarios: "Hora del directo en tu país",
 };
 
+// Debajo del botón del encabezado: urgencia y respaldo, chiquito y sobrio.
+export const PRUEBA = {
+  capacidad: "Sala de Zoom:",
+  capacidadValor: "3.000 participantes en vivo",
+  seguidores: "+1M",
+  seguidoresTexto: "de seguidores",
+  redes: [
+    { red: "instagram", nombre: "Instagram", url: "https://www.instagram.com/paula.incardona/" },
+    { red: "youtube", nombre: "YouTube", url: "https://www.youtube.com/@PaulaIncardona369" },
+    { red: "tiktok", nombre: "TikTok", url: "https://www.tiktok.com/@paulaincardona1" },
+  ],
+} as const;
+
 // ③ ¿Te suena?
 export const TE_SUENA = {
   titulo: "¿Te suena?",
@@ -79,7 +92,7 @@ export const NUEVA_FORMA = {
     },
   ],
   apunta: "Apuntá esto:",
-  fraseParaRecordar: "Para que te pasen cosas extraordinarias, primero tenés que ser la persona que las atrae.",
+  fraseParaRecordar: "Para que te pasen cosas extraordinarias, primero tenés que ser la persona que atrae cosas extraordinarias.",
   diccionario: {
     palabra: "re·nun·ciar",
     tipo: "(v.)",
@@ -146,8 +159,9 @@ export const LO_QUE_TE_LLEVAS = {
 
 // ⑦ Testimonios (solo testimonios reales, con permiso de la alumna)
 export const TESTIMONIOS = {
-  titulo: "+16.000 alumnas",
-  subtitulo: "ya lo vivieron",
+  titulo: "+16.000 alumnas lo vivieron",
+  // Algunas capturas vienen de comentarios en redes (YouTube), no solo del grupo.
+  subtitulo: "Acá te dejo algunas capturas que comparten mis alumnas en el grupo de WhatsApp y en mis redes.",
   // Capturas reales (originales en «Paula Incardona/testimonios-originales»; registro en docs/testimonios.md).
   // Se publican tal cual, con fotos de perfil, usuarios y patentes desenfocados.
   // Cada columna del carrusel: una captura larga sola, o varias cortas apiladas para llenar el alto.

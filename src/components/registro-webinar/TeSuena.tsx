@@ -1,5 +1,5 @@
 import { TE_SUENA } from "./contenido";
-import { Constelacion, Destellos, Estrella, Foto, Manuscrita, Seccion, Texto } from "./ui";
+import { Bajada, Constelacion, Destellos, Estrella, Foto, Seccion, Texto } from "./ui";
 import { FOTOS } from "./fotos";
 
 // ③ ¿Te suena? (identificación)
@@ -15,9 +15,9 @@ export function TeSuena() {
         </div>
         <div className="aparece min-w-0">
           <h2 className="titulo">{TE_SUENA.titulo}</h2>
-          <Manuscrita className="mb-6 mt-3 text-acento">
+          <Bajada className="mb-6 mt-2 text-acento">
             <Texto>{TE_SUENA.subtitulo}</Texto>
-          </Manuscrita>
+          </Bajada>
           <ul>
             {TE_SUENA.dolores.map((dolor, i) => (
               <li key={i} className="flex items-start gap-3.5 border-b border-linea py-3.5 text-lg leading-normal text-texto">

@@ -49,7 +49,7 @@ export function QuienEsPaula() {
                 </div>
               ))}
             </dl>
-            <figure className="group relative mx-auto mt-10 w-[280px] -rotate-3 md:mx-0 md:mt-9 bg-papel p-2.5 pb-3 shadow-[0_10px_24px_rgba(17,34,80,0.16)] transition-[rotate] duration-500 hover:rotate-0">
+            <figure className="group relative mx-auto mt-10 w-[280px] -rotate-3 md:mx-0 md:mt-9 bg-papel p-2.5 pb-3 shadow-[0_10px_24px_rgba(28,36,48,0.16)] transition-[rotate] duration-500 hover:rotate-0">
               <Cinta className="-top-3 left-1/2 -translate-x-1/2 rotate-3" />
               <Foto
                 foto={FOTOS.tv}

@@ -55,7 +55,7 @@ export function Cinta({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={`absolute z-10 block h-6 w-20 bg-crema/85 shadow-[0_1px_2px_rgba(17,34,80,0.12)] [clip-path:polygon(3%_0,97%_4%,100%_50%,96%_100%,4%_96%,0_50%)] sm:h-7 sm:w-24 ${className}`}
+      className={`absolute z-10 block h-6 w-20 bg-crema/85 shadow-[0_1px_2px_rgba(28,36,48,0.12)] [clip-path:polygon(3%_0,97%_4%,100%_50%,96%_100%,4%_96%,0_50%)] sm:h-7 sm:w-24 ${className}`}
     />
   );
 }
@@ -92,7 +92,7 @@ const SOMBRA_LUNA: Record<Fase, number | null> = {
 };
 
 /** Luna dibujada en una fase. */
-export function Luna({ fase, className = "" }: { fase: Fase; className?: string }) {
+export function Luna({ fase, className = "", animada = false }: { fase: Fase; className?: string; animada?: boolean }) {
   const desplazar = SOMBRA_LUNA[fase];
   const id = `luna-${fase}`;
   return (
@@ -103,7 +103,8 @@ export function Luna({ fase, className = "" }: { fase: Fase; className?: string 
         <>
           <mask id={id}>
             <circle cx="20" cy="20" r="18" fill="white" />
-            <circle cx={20 - desplazar} cy="20" r="18" fill="black" />
+            {/* Con «animada», la sombra va y viene muy despacio: la luna crece y mengua un poco. */}
+            <circle cx={20 - desplazar} cy="20" r="18" fill="black" className={animada ? "mengua" : undefined} />
           </mask>
           <circle cx="20" cy="20" r="18" fill="currentColor" mask={`url(#${id})`} />
         </>
@@ -124,16 +125,30 @@ export function FasesLunares({ className = "" }: { className?: string }) {
   );
 }
 
-/** Constelación: puntos unidos por líneas finas. */
-export function Constelacion({ className = "" }: { className?: string }) {
+/** Constelación: puntos unidos por líneas finas. Con «animada», las líneas se dibujan solas y las estrellas titilan. */
+export function Constelacion({ className = "", animada = false }: { className?: string; animada?: boolean }) {
   const puntos: [number, number, number][] = [
     [10, 70, 2.2], [38, 52, 1.4], [62, 60, 2.8], [90, 30, 1.6], [120, 42, 2], [150, 12, 2.6], [138, 78, 1.3],
   ];
   return (
     <svg viewBox="0 0 160 90" aria-hidden fill="none" className={`pointer-events-none ${className}`}>
-      <path d="M10 70 L38 52 L62 60 L90 30 L120 42 L150 12 M120 42 L138 78" stroke="currentColor" strokeWidth="0.6" />
+      <path
+        d="M10 70 L38 52 L62 60 L90 30 L120 42 L150 12 M120 42 L138 78"
+        stroke="currentColor"
+        strokeWidth="0.6"
+        pathLength={1}
+        className={animada ? "traza" : undefined}
+      />
       {puntos.map(([x, y, r], i) => (
-        <circle key={i} cx={x} cy={y} r={r} fill="currentColor" />
+        <circle
+          key={i}
+          cx={x}
+          cy={y}
+          r={r}
+          fill="currentColor"
+          className={animada ? "titila" : undefined}
+          style={animada ? { transformOrigin: `${x}px ${y}px`, transformBox: "view-box", animationDelay: `${-i * 0.7}s` } : undefined}
+        />
       ))}
     </svg>
   );
@@ -210,7 +225,7 @@ export function Polaroid({
 }) {
   return (
     <figure
-      className={`group bg-papel p-1.5 pb-6 shadow-[0_10px_24px_rgba(17,34,80,0.18)] transition-[rotate,scale,box-shadow] duration-500 hover:z-20 hover:rotate-0 hover:scale-[1.04] hover:shadow-[0_16px_34px_rgba(17,34,80,0.24)] sm:p-2.5 sm:pb-9 ${className}`}
+      className={`group bg-papel p-1.5 pb-6 shadow-[0_10px_24px_rgba(28,36,48,0.18)] transition-[rotate,scale,box-shadow] duration-500 hover:z-20 hover:rotate-0 hover:scale-[1.04] hover:shadow-[0_16px_34px_rgba(28,36,48,0.24)] sm:p-2.5 sm:pb-9 ${className}`}
     >
       <Cinta className="left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 -rotate-3" />
       <Foto foto={foto} sizes={sizes} posicion={posicion} cargarYa={cargarYa} className="aspect-[4/5] w-full" />
@@ -380,9 +395,97 @@ export function Bandera({ pais, className = "" }: { pais: CodigoPais; className?
     ),
   };
   return (
-    <svg viewBox="0 0 30 20" aria-hidden className={`h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_0.5px_rgba(17,34,80,0.35)] saturate-[0.85] ${className}`}>
+    <svg viewBox="0 0 30 20" aria-hidden className={`h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_0.5px_rgba(28,36,48,0.35)] saturate-[0.85] ${className}`}>
       {franjas[pais]}
     </svg>
+  );
+}
+
+/* ---------- Bajadas, redes y Navidad ---------- */
+
+/** Bajada larga en serif itálica: se lee bien en cualquier tamaño (la letra a mano no). */
+export function Bajada({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={`font-bajada text-[1.6rem] font-medium italic leading-snug md:text-[1.9rem] ${className}`}>{children}</p>
+  );
+}
+
+export type Red = "instagram" | "youtube" | "tiktok";
+
+/** Ícono de red social, dibujado simple y del color del texto. */
+export function IconoRed({ red, className = "" }: { red: Red; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`}>
+      {red === "instagram" && (
+        <g fill="none" stroke="currentColor" strokeWidth="2">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" />
+        </g>
+      )}
+      {red === "youtube" && (
+        <path
+          fillRule="evenodd"
+          fill="currentColor"
+          d="M2.6 7.2c.2-1.5 1.3-2.6 2.8-2.7C7.6 4.3 9.8 4.2 12 4.2s4.4.1 6.6.3c1.5.1 2.6 1.2 2.8 2.7.2 1.6.3 3.2.3 4.8s-.1 3.2-.3 4.8c-.2 1.5-1.3 2.6-2.8 2.7-2.2.2-4.4.3-6.6.3s-4.4-.1-6.6-.3c-1.5-.1-2.6-1.2-2.8-2.7C2.4 15.2 2.3 13.6 2.3 12s.1-3.2.3-4.8ZM10 8.8v6.4l5.4-3.2L10 8.8Z"
+        />
+      )}
+      {red === "tiktok" && (
+        <path
+          fill="currentColor"
+          d="M16.4 2.5h-3.2v12.6a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.2a6 6 0 1 0 5.1 5.9V8.6a7.6 7.6 0 0 0 4.2 1.3V6.7a4.2 4.2 0 0 1-4.2-4.2Z"
+        />
+      )}
+    </svg>
+  );
+}
+
+/** Copos de nieve quietos, repartidos al azar (siempre en el mismo lugar). */
+export function Nieve({ cantidad = 70, semilla = 7, className = "" }: { cantidad?: number; semilla?: number; className?: string }) {
+  const r = azar(semilla);
+  const copos = Array.from({ length: cantidad }, () => ({ x: r() * 100, y: r() * 100, t: 0.6 + r() * 1.7, o: 0.2 + r() * 0.55 }));
+  return (
+    <svg aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}>
+      {copos.map((c, i) => (
+        <circle key={i} cx={`${c.x}%`} cy={`${c.y}%`} r={c.t} fill="white" opacity={c.o} />
+      ))}
+    </svg>
+  );
+}
+
+const LUCES = ["#f7d98a", "#ffffff", "#e25c5c", "#b7cce3"];
+
+/** Guirnalda de luces colgando de un cable, de punta a punta. */
+export function Guirnalda({ className = "" }: { className?: string }) {
+  const tramos = 8;
+  const ancho = 1000 / tramos;
+  // Cada tramo es una curva que cuelga: y = 6 + 56·t·(1 − t), con t de 0 a 1.
+  const cable = Array.from({ length: tramos }, (_, i) => `M${i * ancho} 6 Q${i * ancho + ancho / 2} 34 ${(i + 1) * ancho} 6`).join(" ");
+  const focos = Array.from({ length: tramos }, (_, i) =>
+    [0.25, 0.5, 0.75].map((t) => ({ x: (i * ancho + ancho * t) / 10, y: 6 + 56 * t * (1 - t) })),
+  ).flat();
+  return (
+    <div aria-hidden className={`pointer-events-none h-12 ${className}`}>
+      <svg viewBox="0 0 1000 40" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-10 w-full">
+        <path d={cable} fill="none" stroke="rgb(255 255 255 / 0.35)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {focos.map((f, i) => {
+        const color = LUCES[i % LUCES.length];
+        return (
+          <span
+            key={i}
+            className="titila absolute -translate-x-1/2"
+            style={{ left: `${f.x}%`, top: `${f.y}px`, animationDelay: `${-(i % 5) * 0.9}s` }}
+          >
+            <span className="mx-auto block h-1.5 w-1 rounded-[1px] bg-white/40" />
+            <span
+              className="block h-3 w-2 rounded-full"
+              style={{ backgroundColor: color, boxShadow: `0 0 10px 2px ${color}99` }}
+            />
+          </span>
+        );
+      })}
+    </div>
   );
 }
 

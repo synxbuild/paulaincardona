@@ -21,13 +21,13 @@ export function BotonReserva({
 }) {
   // The small one lives in the fixed header: shine only, no pulsing halo, so it doesn't distract while scrolling.
   const tamano = chico
-    ? "whitespace-nowrap rounded-lg px-3 py-2 text-[11px] tracking-[0.08em] shadow-[0_6px_16px_rgb(17_34_80/0.3)] sm:px-5 sm:py-3 sm:text-[13px]"
-    : "halo-zafiro gap-3 rounded-[10px] px-8 py-5 text-sm tracking-[0.1em] shadow-[0_10px_24px_rgb(17_34_80/0.35)] sm:px-11 sm:text-[15px]";
+    ? "whitespace-nowrap rounded-lg px-3 py-2 text-[11px] tracking-[0.08em] shadow-[0_6px_16px_rgb(114_16_16/0.28)] sm:px-5 sm:py-3 sm:text-[13px]"
+    : "halo-acento gap-3 rounded-[10px] px-8 py-5 text-sm tracking-[0.1em] shadow-[0_10px_24px_rgb(114_16_16/0.3)] sm:px-11 sm:text-[15px]";
   return (
     <button
       type="button"
       onClick={abrirRegistro}
-      className={`group relative inline-flex cursor-pointer items-center justify-center overflow-hidden bg-gradient-to-br from-[#4d6496] via-acento to-oscuro font-semibold uppercase text-white ring-1 ring-inset ring-white/15 transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 ${tamano} ${className}`}
+      className={`group relative inline-flex cursor-pointer items-center justify-center overflow-hidden bg-gradient-to-br from-[#a12323] via-acento to-[#4a0909] font-semibold uppercase text-white ring-1 ring-inset ring-white/15 transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 ${tamano} ${className}`}
     >
       {/* Soft top highlight: gives the button some volume. */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />

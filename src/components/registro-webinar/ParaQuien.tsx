@@ -24,7 +24,7 @@ function Columna({ titulo, items, si, className = "" }: { titulo: string; items:
           <li key={i} className="flex items-start gap-3 text-[17px] leading-relaxed text-texto">
             <span
               aria-label={si ? "Sí" : "No"}
-              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${si ? "bg-acento text-papel" : "border border-adorno text-adorno"}`}
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${si ? "bg-acento text-papel" : "border border-linea text-gris"}`}
             >
               <Icono className="h-3.5 w-3.5" strokeWidth={2.2} />
             </span>

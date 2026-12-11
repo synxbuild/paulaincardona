@@ -22,7 +22,7 @@ export function Temario() {
 
       <div className="mt-12 grid gap-7 md:grid-cols-2">
         {TEMARIO.dias.map((d, i) => (
-          <article key={d.numero} className="aparece rounded-2xl border border-tinta bg-papel p-3.5 transition-shadow duration-500 hover:shadow-[0_14px_30px_rgba(17,34,80,0.12)]">
+          <article key={d.numero} className="aparece rounded-2xl border border-tinta bg-papel p-3.5 transition-shadow duration-500 hover:shadow-[0_14px_30px_rgba(28,36,48,0.12)]">
             <div className="flex items-center gap-4 px-2.5 pt-2.5">
               <span className="w-12 shrink-0 text-center font-display text-[3.5rem] font-black leading-none sm:w-16 sm:text-[4.5rem]">{d.numero}</span>
               <Lamina dia={i} />
@@ -57,14 +57,36 @@ export function Temario() {
   );
 }
 
+// Particles around the moon. «Soltar»: they start at the moon and drift away.
+// «Habitar»: they start far away (--dx/--dy) and arrive at the moon.
+const PARTICULAS = [
+  { x: "56%", y: "38%", dx: "-70px", dy: "-30px", demora: "0s" },
+  { x: "44%", y: "60%", dx: "60px", dy: "34px", demora: "-1.3s" },
+  { x: "61%", y: "60%", dx: "-58px", dy: "40px", demora: "-2.6s" },
+  { x: "47%", y: "35%", dx: "64px", dy: "-36px", demora: "-3.9s" },
+  { x: "53%", y: "52%", dx: "-80px", dy: "6px", demora: "-5.2s" },
+];
+
 /** Lámina de cada día: luna menguante para «Renunciar» (soltar) y luna llena para «Encarnar» (habitar). */
 function Lamina({ dia }: { dia: number }) {
   const primero = dia === 0;
   return (
-    <div aria-hidden className="relative flex aspect-video flex-1 items-center justify-center overflow-hidden rounded-[10px] bg-acento grano text-crema">
-      <Constelacion className={`absolute w-[45%] text-linea ${primero ? "bottom-2 left-2" : "right-2 top-2 -scale-x-100"}`} />
-      <Luna fase={primero ? "menguante" : "llena"} className="h-[58%] w-auto" />
-      <Destello className={`absolute h-4 w-4 ${primero ? "right-[18%] top-[18%]" : "bottom-[18%] left-[18%]"}`} />
+    <div aria-hidden className="relative flex aspect-video flex-1 items-center justify-center overflow-hidden rounded-[10px] bg-oscuro grano text-crema">
+      <Constelacion animada className={`absolute w-[45%] text-acero ${primero ? "bottom-2 left-2" : "right-2 top-2 -scale-x-100"}`} />
+
+      {/* Halo que respira detrás de la luna */}
+      <span className="respira absolute h-[62%] aspect-square rounded-full bg-cielo/25 blur-xl" />
+      <Luna animada fase={primero ? "menguante" : "llena"} className="relative h-[58%] w-auto" />
+
+      {PARTICULAS.map((p, i) => (
+        <span
+          key={i}
+          className={`absolute h-[3px] w-[3px] rounded-full bg-crema opacity-0 ${primero ? "suelta" : "llega"}`}
+          style={{ left: p.x, top: p.y, animationDelay: p.demora, ["--dx" as string]: p.dx, ["--dy" as string]: p.dy }}
+        />
+      ))}
+
+      <Destello className={`titila absolute h-4 w-4 ${primero ? "right-[18%] top-[18%]" : "bottom-[18%] left-[18%]"}`} />
       <span className="absolute bottom-1.5 right-3 font-manuscrita text-2xl leading-none text-crema/90 sm:text-3xl">
         {primero ? "soltar" : "habitar"}
       </span>

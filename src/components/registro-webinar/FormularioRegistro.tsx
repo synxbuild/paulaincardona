@@ -41,7 +41,7 @@ export function FormularioRegistro() {
           {/* Se ve la bandera y el código; al tocar se abre la lista nativa con el nombre de cada país. */}
           <div className={`${campoBase} relative flex w-[7.5rem] shrink-0 items-center gap-1.5 px-3 focus-within:ring-2 focus-within:ring-acento/30`}>
             {Bandera ? (
-              <Bandera aria-hidden className="h-[15px] w-[22px] shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(17,34,80,0.12)]" />
+              <Bandera aria-hidden className="h-[15px] w-[22px] shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(28,36,48,0.12)]" />
             ) : (
               <Globe aria-hidden className="h-[18px] w-[22px] shrink-0 text-gris" strokeWidth={1.6} />
             )}
@@ -87,7 +87,7 @@ export function FormularioRegistro() {
       <button
         type="submit"
         disabled={enviando}
-        className={`group relative mt-2 flex w-full cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-[10px] bg-gradient-to-br from-[#4d6496] via-acento to-oscuro p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_10px_24px_rgb(17_34_80/0.35)] ring-1 ring-inset ring-white/15 transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-wait disabled:opacity-60 ${enviando ? "" : "halo-zafiro"}`}
+        className={`group relative mt-2 flex w-full cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-[10px] bg-gradient-to-br from-[#a12323] via-acento to-[#4a0909] p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_10px_24px_rgb(114_16_16/0.3)] ring-1 ring-inset ring-white/15 transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-wait disabled:opacity-60 ${enviando ? "" : "halo-acento"}`}
       >
         {/* Same treatment as BotonReserva: top highlight, sweeping shine and nudging arrow (paused while sending). */}
         <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />

@@ -1,21 +1,24 @@
 @import "tailwindcss";
 
-/* Paleta de la marca: Navy Blue, Sapphire, Warm Taupe, Champagne e Ivory.
-   Regla 60-30-10: neutros de fondo (champagne / ivory), navy para texto y bloques oscuros,
-   sapphire solo como acento (franja, botones, sello). Los tonos sin nombre salen de mezclar estos cinco. */
+/* Paleta de la marca: Sky Blue, Burgundy Red, Mist Green, Pebble Grey y Steel Blue.
+   Mist Green de fondo, Pebble Grey para líneas, Sky y Steel Blue como apoyo (franjas suaves, adornos)
+   y el bordó SOLO como acento (botones, franja, detalles). La paleta no trae un oscuro para texto:
+   la tinta es un Steel Blue muy profundo, así el texto queda en la misma familia de color. */
 @theme {
-  --color-crema: #e7e2ce; /* Champagne: fondo */
-  --color-papel: #f5f4f0; /* Ivory: tarjetas, pop-up, marcos */
-  --color-piedra: #dcd6c3; /* champagne + taupe: fondo de testimonios */
-  --color-arena: #cfc9b8; /* lugares para fotos */
-  --color-linea: #beb7a7; /* Warm Taupe: líneas finas */
-  --color-sombra: #d1cab6; /* sombra del título */
-  --color-adorno: #9a9384; /* taupe profundo: dibujos decorativos y líneas punteadas */
-  --color-tinta: #112250; /* Navy Blue: títulos y fondo oscuro */
-  --color-texto: #2b3550; /* navy suavizado: párrafos largos */
-  --color-gris: #4b5675; /* texto secundario */
-  --color-oscuro: #112250; /* Navy Blue */
-  --color-acento: #3b507d; /* Sapphire: franja y botones */
+  --color-crema: #e0e4de; /* Mist Green: fondo */
+  --color-papel: #f4f6f3; /* Mist Green aclarado: tarjetas, pop-up, marcos */
+  --color-piedra: #cfd3cc; /* entre Mist Green y Pebble Grey */
+  --color-arena: #c8cbc4; /* lugares para fotos */
+  --color-linea: #bcbdb8; /* Pebble Grey: líneas finas */
+  --color-cielo: #b7cce3; /* Sky Blue: franjas suaves */
+  --color-sombra: #b7cce3; /* sombra del título (Sky Blue) */
+  --color-acero: #8da1b9; /* Steel Blue */
+  --color-adorno: #8da1b9; /* Steel Blue: dibujos decorativos y líneas punteadas */
+  --color-tinta: #1c2430; /* Steel Blue muy profundo: títulos y fondo oscuro */
+  --color-texto: #2f3a47; /* párrafos largos */
+  --color-gris: #556170; /* texto secundario */
+  --color-oscuro: #1c2430;
+  --color-acento: #721010; /* Burgundy Red: el acento */
 }
 
 /* Las fuentes se cargan en el layout de cada landing (next/font). */
@@ -23,6 +26,7 @@
   --font-sans: var(--font-cuerpo), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-titulos), ui-sans-serif, system-ui, sans-serif;
   --font-manuscrita: var(--font-mano), cursive;
+  --font-bajada: var(--font-serif), Georgia, serif;
 }
 
 /* Titular de sección: el mismo tamaño en toda la landing, palabras repartidas parejo y como mucho 3 líneas. */
@@ -43,7 +47,7 @@
 
 /* Grano de papel: un mosaico chico de ruido, liviano y sin imágenes externas. */
 @utility grano {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .31 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .14 0 0 0 0 .19 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Todo botón que se puede apretar muestra la manito. */
@@ -87,6 +91,31 @@ html {
   50% { scale: 0.8; opacity: 0.6; }
 }
 
+/* Temario: la constelación se dibuja, la luna respira y mengua, y las partículas se van o llegan. */
+@keyframes traza {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  45%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes respira {
+  0%, 100% { opacity: 0.45; scale: 0.92; }
+  50% { opacity: 1; scale: 1.08; }
+}
+@keyframes mengua {
+  0%, 100% { translate: 0 0; }
+  50% { translate: -5px 0; }
+}
+@keyframes suelta {
+  0% { opacity: 0; translate: 0 0; }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; translate: calc(var(--dx) * -0.5) calc(var(--dy) * -0.6); }
+}
+@keyframes llega {
+  0% { opacity: 0; translate: var(--dx) var(--dy); }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; translate: 0 0; }
+}
+
 @keyframes mece {
   0%, 100% { translate: 0 0; rotate: -2deg; }
   50% { translate: 0 -8px; rotate: 1deg; }
@@ -122,10 +151,16 @@ html {
   50% { translate: 4px 0; }
 }
 
-/* Botón de reserva: el mismo halo, en sapphire. */
-@keyframes halo-zafiro {
-  0% { box-shadow: 0 10px 24px rgb(17 34 80 / 0.35), 0 0 0 0 rgb(59 80 125 / 0.45); }
-  70%, 100% { box-shadow: 0 10px 24px rgb(17 34 80 / 0.35), 0 0 0 16px rgb(59 80 125 / 0); }
+/* Botón de reserva: el mismo halo, en bordó. */
+@keyframes halo-acento {
+  0% { box-shadow: 0 10px 24px rgb(114 16 16 / 0.3), 0 0 0 0 rgb(114 16 16 / 0.4); }
+  70%, 100% { box-shadow: 0 10px 24px rgb(114 16 16 / 0.3), 0 0 0 16px rgb(114 16 16 / 0); }
+}
+
+/* Punto «en vivo»: una onda que se expande y se apaga. */
+@keyframes latido {
+  0% { scale: 1; opacity: 0.6; }
+  80%, 100% { scale: 2.6; opacity: 0; }
 }
 
 /* Reserve buttons: a thin, soft reflection. The band fades out at its edges and fades in/out
@@ -156,13 +191,19 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   .halo { animation: halo 2.4s ease-out infinite; }
-  .halo-zafiro { animation: halo-zafiro 2.4s ease-out infinite; }
+  .halo-acento { animation: halo-acento 2.4s ease-out infinite; }
+  .latido { animation: latido 1.8s ease-out infinite; }
   .reflejo { animation: reflejo 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
   .brillo { animation: brillo 3.6s ease-in-out infinite; }
   .empuja { animation: empuja 1.6s ease-in-out infinite; }
   .gira { animation: gira 26s linear infinite; }
   .mece { animation: mece 6s ease-in-out infinite; }
   .titila { animation: titila 4.5s ease-in-out infinite; }
+  .traza { stroke-dasharray: 1; animation: traza 9s ease-in-out infinite; }
+  .respira { animation: respira 6s ease-in-out infinite; }
+  .mengua { animation: mengua 10s ease-in-out infinite; }
+  .suelta { animation: suelta 6.5s ease-out infinite; }
+  .llega { animation: llega 6.5s ease-in infinite; }
 
   /* Animaciones atadas al scroll: si el navegador no las tiene, todo se ve quieto y completo. */
   @supports (animation-timeline: view()) {

@@ -1,5 +1,5 @@
-import { ENCABEZADO, HORARIOS } from "./contenido";
-import { Bandera, BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, Polaroid, SelloCircular, Texto } from "./ui";
+import { ENCABEZADO, HORARIOS, PRUEBA } from "./contenido";
+import { Bandera, BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, IconoRed, Polaroid, SelloCircular, Texto } from "./ui";
 import { FOTOS } from "./fotos";
 
 // ② Encabezado: lo primero que se ve. Compacto a propósito: título, promesa y enseguida el botón.
@@ -37,6 +37,7 @@ export function Encabezado() {
         {/* El botón va enseguida de la promesa: quien ya está convencida se registra sin bajar. */}
         <div className="mt-6 md:mt-8">
           <BotonReserva className="w-full max-w-[22rem] sm:w-auto sm:max-w-none" />
+          <Prueba />
         </div>
 
         {/* Mockup con las anotaciones a mano a los costados */}
@@ -60,6 +61,43 @@ export function Encabezado() {
         </ul>
       </div>
     </section>
+  );
+}
+
+/** Urgencia y respaldo bajo el botón: chico y sobrio, para quien duda y quiere corroborar. */
+function Prueba() {
+  return (
+    <div className="mx-auto mt-4 flex max-w-[22rem] flex-col items-center gap-2 text-[12px] leading-snug text-gris sm:max-w-none sm:flex-row sm:justify-center sm:gap-4 sm:text-[13px]">
+      <p className="inline-flex items-center gap-2">
+        <span aria-hidden className="relative flex h-2 w-2 shrink-0">
+          <span className="latido absolute inset-0 rounded-full bg-acento" />
+          <span className="relative h-2 w-2 rounded-full bg-acento" />
+        </span>
+        <span>
+          {PRUEBA.capacidad} <strong className="font-semibold text-tinta">{PRUEBA.capacidadValor}</strong>
+        </span>
+      </p>
+      <span aria-hidden className="hidden h-3.5 w-px bg-linea sm:block" />
+      <p className="inline-flex items-center gap-2">
+        <span className="flex items-center gap-1.5">
+          {PRUEBA.redes.map((r) => (
+            <a
+              key={r.red}
+              href={r.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Paula en ${r.nombre}`}
+              className="text-tinta/70 transition hover:text-acento"
+            >
+              <IconoRed red={r.red} className="h-4 w-4" />
+            </a>
+          ))}
+        </span>
+        <span>
+          <strong className="font-semibold text-tinta">{PRUEBA.seguidores}</strong> {PRUEBA.seguidoresTexto}
+        </span>
+      </p>
+    </div>
   );
 }
 
