@@ -26,8 +26,6 @@ export const MENU = { arriba: "Masterclass en", marca: "Manifestación Avanzada"
 
 // ② Encabezado
 export const ENCABEZADO = {
-  // El nombre del evento va chico, como sello: lo que manda es la frase (la promesa).
-  sello: "Masterclass en Manifestación Avanzada",
   // En la frase, «2027» va resaltado en bordó.
   frase: "Manifestá tu 2027 sin técnicas ni vision boards",
   promesa:
@@ -41,7 +39,9 @@ export const ENCABEZADO = {
   tituloHorarios: "Hora del directo en tu país",
   // Debajo del tablero del encabezado (el vision board que se suelta).
   tableroPista: "Tocá un recorte y soltalo ✦",
-  tableroFinal: "Así se siente soltar.",
+  tableroFinal: "Soltaste, y llegó.",
+  // Al pie de cada foto que aparece cuando cae un recorte.
+  tableroLlego: "llegó ✦",
 };
 
 // Debajo del botón del encabezado: urgencia y respaldo, chiquito y sobrio.
@@ -259,6 +259,7 @@ export const PAULA = {
   ],
   foto: "Foto grande de Paula",
   recorteTV: "Entrevista en televisión",
+  verEntrevista: "Ver la entrevista de Paula en televisión",
 };
 
 // ⑪ Ficha de inscripción

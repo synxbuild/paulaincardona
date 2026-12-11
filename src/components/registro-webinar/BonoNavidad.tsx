@@ -1,6 +1,6 @@
 import { Gift, Snowflake } from "lucide-react";
 import { BONO } from "./contenido";
-import { Destello, Destellos, Guirnalda, Manuscrita, Nieve, Texto } from "./ui";
+import { Bajada, Destello, Destellos, Guirnalda, Nieve, Texto } from "./ui";
 
 // Gold for Christmas lights and the ribbon: the only colour outside the palette, used only in this block.
 const DORADO = "#f2d48a";
@@ -37,9 +37,9 @@ export function BonoNavidad() {
             <h2 className="titulo mb-1 mt-4 text-white">
               <Texto>{BONO.titulo}</Texto>
             </h2>
-            <Manuscrita className="mb-4">
+            <Bajada className="mb-4 mt-1">
               <span style={{ color: DORADO }}>{BONO.subtitulo}</span>
-            </Manuscrita>
+            </Bajada>
             <p className="text-[17px] leading-relaxed text-papel/80">
               <Texto>{BONO.texto}</Texto>
             </p>

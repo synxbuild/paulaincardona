@@ -1,5 +1,5 @@
 import { ENCABEZADO, EVENTO, HORARIOS, PRUEBA } from "./contenido";
-import { Bandera, BotonReserva, Destello, Flecha, IconoRed, Texto } from "./ui";
+import { Bandera, BotonReserva, Flecha, IconoRed, Texto } from "./ui";
 import { TableroVision } from "./TableroVision";
 
 // Countries that share a time go together: «AR CL 18:00».
@@ -11,7 +11,7 @@ const FRANJAS = HORARIOS.reduce<{ hora: string; paises: (typeof HORARIOS)[number
 }, []);
 
 // ② Encabezado. En la compu: texto a la izquierda y el tablero con Paula a la derecha. En el celu: el tablero arriba y el texto abajo.
-// Manda la frase (la promesa); el nombre del evento va chico, como sello.
+// Manda la frase (la promesa); el nombre del evento queda en el menú.
 export function Encabezado() {
   const [antes, despues] = ENCABEZADO.frase.split("2027");
   return (
@@ -20,13 +20,8 @@ export function Encabezado() {
         <TableroVision />
 
         <div className="min-w-0 lg:order-first">
-          {/* En el celu el menú ya dice lo mismo justo arriba: el sello se muestra desde sm. */}
-          <p className="hidden items-center gap-2 rounded-full border border-acento/25 bg-papel/70 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-acento sm:inline-flex sm:text-xs sm:tracking-[0.2em]">
-            <Destello className="h-3 w-3" />
-            {ENCABEZADO.sello}
-          </p>
-
-          <h1 className="text-balance sm:mt-4 font-display text-[2.45rem] font-black leading-[0.98] tracking-[-0.03em] text-tinta [text-shadow:3px_3px_0_var(--color-sombra)] min-[400px]:text-[2.7rem] sm:text-6xl lg:mt-5 lg:text-[3.6rem] lg:[text-shadow:4px_4px_0_var(--color-sombra)] xl:text-[4rem]">
+          {/* El nombre del evento ya está en el menú: acá mandan el titular y la promesa. */}
+          <h1 className="text-balance font-display text-[2.45rem] font-black leading-[0.98] tracking-[-0.03em] text-tinta [text-shadow:3px_3px_0_var(--color-sombra)] min-[400px]:text-[2.7rem] sm:text-6xl lg:text-[3.6rem] lg:[text-shadow:4px_4px_0_var(--color-sombra)] xl:text-[4rem]">
             {antes}
             <span className="text-acento">2027</span>
             {despues}
@@ -38,12 +33,12 @@ export function Encabezado() {
 
           <Horarios />
 
-          {/* El botón y, en la compu, la nota a mano que lo señala */}
-          <div className="mt-6 flex items-center gap-4">
-            <BotonReserva className="w-full sm:w-auto" />
-            <div aria-hidden className="hidden -rotate-6 items-center gap-1 xl:flex">
-              <Flecha className="h-10 w-16 shrink-0 -rotate-12" />
-              <span className="font-manuscrita text-[2rem] leading-none">{ENCABEZADO.anotacionDerecha}</span>
+          {/* El botón (siempre en una línea desde sm) y, en la compu, la nota a mano que lo señala, corrida al costado */}
+          <div className="mt-6 flex items-center gap-2">
+            <BotonReserva className="w-full shrink-0 sm:w-auto sm:whitespace-nowrap" />
+            <div aria-hidden className="hidden shrink-0 -rotate-6 items-center gap-0.5 whitespace-nowrap xl:-mr-10 xl:flex">
+              <Flecha className="h-8 w-12 shrink-0 -rotate-12" />
+              <span className="font-manuscrita text-[1.7rem] leading-none">{ENCABEZADO.anotacionDerecha}</span>
             </div>
           </div>
 

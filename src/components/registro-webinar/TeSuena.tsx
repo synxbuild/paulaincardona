@@ -6,10 +6,10 @@ import { FOTOS } from "./fotos";
 export function TeSuena() {
   return (
     <Seccion>
-      <div className="grid items-center gap-14 md:grid-cols-[minmax(0,24rem)_1fr]">
-        <div className="relative mx-auto aspect-[3/4] w-[78%] max-w-[26rem] md:w-full">
+      <div className="grid items-center gap-14 md:grid-cols-[minmax(0,19rem)_1fr] lg:grid-cols-[minmax(0,21rem)_1fr] lg:gap-20">
+        <div className="relative mx-auto aspect-[4/5] w-[66%] max-w-[18rem] md:w-full md:max-w-none">
           <div aria-hidden className="absolute -inset-3 rounded-[50%] border border-tinta md:-inset-4" />
-          <Foto foto={FOTOS.pausa} sizes="(min-width: 768px) 384px, 78vw" posicion="60% 30%" className="h-full w-full rounded-[50%]" />
+          <Foto foto={FOTOS.pausa} sizes="(min-width: 1024px) 336px, (min-width: 768px) 304px, 66vw" posicion="58% 6%" className="h-full w-full rounded-[50%]" />
           <Destellos className="-right-6 -top-4 md:-right-10" />
           <Constelacion className="absolute -bottom-6 -left-8 w-32 text-acento md:-left-14 md:w-40" />
         </div>

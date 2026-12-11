@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Hand, HeartHandshake, Hourglass } from "lucide-react";
 import { NUEVA_FORMA } from "./contenido";
+import { CieloEstelar } from "./CieloEstelar";
 import { Antetitulo, BordeRasgado, Cinta, Constelacion, Destello, Destellos, FasesLunares, Manuscrita, Texto, cantoRasgado } from "./ui";
 
 // ④ La nueva forma de manifestar (fondo oscuro)
@@ -10,11 +11,13 @@ export function NuevaForma() {
     <section className="relative my-5 bg-oscuro px-6 py-24 text-crema md:my-8 md:py-28">
       <BordeRasgado lado="arriba" color="var(--color-oscuro)" semilla={11} />
       <BordeRasgado lado="abajo" color="var(--color-oscuro)" semilla={29} />
+      {/* Estrellas que se unen en constelaciones y siguen al mouse */}
+      <CieloEstelar />
       <Destellos className="left-[6%] top-16 hidden md:block" />
       <Destello className="absolute right-[8%] top-[38%] hidden h-10 w-10 md:block" />
-      <Constelacion className="absolute right-[5%] top-12 hidden w-56 text-adorno md:block" />
+      <Constelacion animada className="absolute right-[5%] top-12 hidden w-56 text-adorno md:block" />
       <div className="relative mx-auto max-w-[1100px] text-center">
-        <FasesLunares className="mb-8 text-crema/80" />
+        <FasesLunares animada className="mb-8 text-crema/80" />
         <Antetitulo claro className="font-normal">
           {NUEVA_FORMA.antetitulo}
         </Antetitulo>

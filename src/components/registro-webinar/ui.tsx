@@ -113,13 +113,15 @@ export function Luna({ fase, className = "", animada = false }: { fase: Fase; cl
   );
 }
 
-/** Fila de fases de la luna, de nueva a llena y de vuelta. */
-export function FasesLunares({ className = "" }: { className?: string }) {
+/** Fila de fases de la luna, de nueva a llena y de vuelta. Con «animada», una ola de luz la recorre de punta a punta. */
+export function FasesLunares({ className = "", animada = false }: { className?: string; animada?: boolean }) {
   const fases: Fase[] = ["nueva", "creciente", "cuarto", "gibosa", "llena", "gibosa", "cuarto", "creciente", "nueva"];
   return (
     <div aria-hidden className={`flex items-center justify-center gap-2.5 sm:gap-4 ${className}`}>
       {fases.map((f, i) => (
-        <Luna key={i} fase={f} className={`h-5 w-5 sm:h-7 sm:w-7 ${i > 4 ? "-scale-x-100" : ""}`} />
+        <span key={i} className={animada ? "luz" : undefined} style={animada ? { animationDelay: `${i * 0.28}s` } : undefined}>
+          <Luna fase={f} animada={animada} className={`h-5 w-5 sm:h-7 sm:w-7 ${i > 4 ? "-scale-x-100" : ""}`} />
+        </span>
       ))}
     </div>
   );

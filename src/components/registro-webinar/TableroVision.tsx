@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Heart, Plane } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { Heart } from "lucide-react";
 import { ENCABEZADO } from "./contenido";
 import { Destello, Destellos, Foto, Polaroid } from "./ui";
 import { FOTOS } from "./fotos";
@@ -9,6 +10,8 @@ import { FOTOS } from "./fotos";
 // ② Hero board: a vision board that comes apart. The clippings (what you "pin" to manifest) can be
 // tapped to drop them or dragged with the mouse, and they drop on their own when you scroll down.
 // What stays: Paula and the date of the live session. That is the masterclass message: let go.
+// Under most clippings there is a real photo of Paula: what arrived once she let it go. It develops
+// like a Polaroid when the clipping falls, held by the same pin.
 // Every size inside uses cqw (percent of the board width), so it scales the same on phone and desktop.
 
 type Pieza = {
@@ -20,6 +23,8 @@ type Pieza = {
   w: number;
   r: number;
   contenido: ReactNode;
+  /** Real photo revealed when the clipping falls: width in % of the board, aspect ratio and tilt. */
+  revela?: { foto: (typeof FOTOS)[keyof typeof FOTOS]; w: number; aspecto: string; r: number; posicion?: string };
 };
 
 const PIEZAS: Pieza[] = [
@@ -27,6 +32,7 @@ const PIEZAS: Pieza[] = [
     id: "postit",
     nombre: "post-it «lo quiero ya»",
     x: 2, y: 3, w: 22, r: -7,
+    revela: { foto: FOTOS.elefante, w: 27, aspecto: "4/3", r: -4, posicion: "60% 40%" },
     contenido: (
       <div className="bg-cielo px-[2cqw] pb-[3.2cqw] pt-[3cqw] shadow-[0_6px_14px_rgba(28,36,48,0.18)]">
         <p className="font-manuscrita text-[5.2cqw] leading-none text-tinta">lo quiero ya!!</p>
@@ -35,18 +41,15 @@ const PIEZAS: Pieza[] = [
   },
   {
     id: "pasaje",
-    nombre: "pasaje de avión",
-    x: 62, y: 3, w: 36, r: 6,
+    nombre: "foto de los pasajes",
+    x: 71, y: 2, w: 21, r: 6,
+    revela: { foto: FOTOS.playa, w: 20, aspecto: "4/5", r: -3, posicion: "50% 60%" },
     contenido: (
-      <div className="flex overflow-hidden rounded-[1cqw] bg-papel shadow-[0_6px_14px_rgba(28,36,48,0.18)]">
-        <span className="w-[2cqw] shrink-0 bg-acero" />
-        <div className="flex-1 px-[2.2cqw] py-[1.8cqw] text-left">
-          <p className="text-[1.6cqw] font-semibold uppercase tracking-[0.2em] text-gris">Pase de abordar</p>
-          <p className="mt-[0.8cqw] flex items-center gap-[1.2cqw] font-display text-[5cqw] font-black leading-none text-tinta">
-            BUE <Plane className="h-[3.6cqw] w-[3.6cqw] text-acento" strokeWidth={2} /> PAR
-          </p>
-          <p className="mt-[0.8cqw] text-[1.6cqw] uppercase tracking-[0.14em] text-gris">Asiento 27 · Vuelo 2027</p>
+      <div className="bg-papel p-[1.1cqw] pb-0 shadow-[0_6px_14px_rgba(28,36,48,0.2)]">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-arena">
+          <Image src={FOTOS.pasaporte.src} alt="" fill sizes="(min-width: 1024px) 170px, 26vw" className="object-cover" draggable={false} />
         </div>
+        <p className="py-[0.9cqw] text-center font-manuscrita text-[3cqw] leading-none text-tinta">el viaje ✈</p>
       </div>
     ),
   },
@@ -54,6 +57,7 @@ const PIEZAS: Pieza[] = [
     id: "cheque",
     nombre: "cheque del universo",
     x: 0, y: 36, w: 36, r: -5,
+    revela: { foto: FOTOS.podcast, w: 27, aspecto: "4/3", r: 3, posicion: "50% 30%" },
     contenido: (
       <div className="rounded-[0.8cqw] border border-acero/40 bg-[#eef2f7] px-[2.4cqw] py-[2cqw] text-left shadow-[0_6px_14px_rgba(28,36,48,0.18)]">
         <p className="flex justify-between text-[1.5cqw] font-semibold uppercase tracking-[0.16em] text-acero">
@@ -70,7 +74,8 @@ const PIEZAS: Pieza[] = [
   {
     id: "amor",
     nombre: "recorte «amor»",
-    x: 78, y: 34, w: 20, r: 6,
+    x: 78, y: 38, w: 20, r: 6,
+    revela: { foto: FOTOS.pareja, w: 20, aspecto: "1/1", r: -5, posicion: "50% 40%" },
     contenido: (
       <div className="flex flex-col items-center bg-acento px-[2cqw] py-[2.4cqw] text-papel shadow-[0_6px_14px_rgba(28,36,48,0.22)] [clip-path:polygon(2%_4%,30%_0,64%_3%,100%_0,97%_38%,100%_72%,96%_100%,58%_97%,24%_100%,0_96%,3%_58%,0_22%)]">
         <Heart className="h-[7cqw] w-[7cqw]" fill="currentColor" strokeWidth={0} />
@@ -237,6 +242,7 @@ function Recorte({ pieza, suelto, onSoltar }: { pieza: Pieza; suelto: boolean; o
 
   return (
     <>
+      {pieza.revela && <Revelada pieza={pieza} visible={suelto} />}
       <button
         ref={ref}
         type="button"
@@ -274,11 +280,58 @@ function Recorte({ pieza, suelto, onSoltar }: { pieza: Pieza; suelto: boolean; o
         {pieza.contenido}
       </button>
       {/* La chinche queda clavada aunque el recorte se vaya */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute z-40 h-[2.8cqw] w-[2.8cqw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d65252,#721010_58%,#3d0606)] shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
-        style={{ left: `${pieza.x + pieza.w / 2}%`, top: `${pieza.y + 1.2}%` }}
-      />
+      <Chinche x={pieza.x + pieza.w / 2} y={pieza.y + 1.8} />
     </>
+  );
+}
+
+/** The photo under a clipping. Its top center sits on the clipping pin, so the pin now holds it. */
+function Revelada({ pieza, visible }: { pieza: Pieza; visible: boolean }) {
+  const { foto, w, aspecto, r, posicion = "50% 50%" } = pieza.revela!;
+  const clavo = pieza.x + pieza.w / 2;
+  const left = Math.min(Math.max(clavo - w / 2, 0.5), 99.5 - w);
+  return (
+    <figure
+      aria-hidden={!visible}
+      className={`pointer-events-none absolute z-[25] bg-papel p-[1.1cqw] pb-0 shadow-[0_10px_22px_rgba(28,36,48,0.22)] ${visible ? "revela opacity-100" : "opacity-0"}`}
+      style={{ left: `${left}%`, top: `${pieza.y - 1.6}%`, width: `${w}%`, rotate: `${r}deg` }}
+    >
+      <div className="relative w-full overflow-hidden bg-arena" style={{ aspectRatio: aspecto }}>
+        <Image src={foto.src} alt={foto.alt} fill sizes="(min-width: 1024px) 180px, 28vw" className="object-cover" style={{ objectPosition: posicion }} />
+      </div>
+      <figcaption className="py-[0.9cqw] text-center font-manuscrita text-[2.8cqw] leading-none text-acento">
+        {ENCABEZADO.tableroLlego}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Push pin seen from the side, slightly tilted: the needle tip sits on (x, y), in % of the board. */
+function Chinche({ x, y }: { x: number; y: number }) {
+  const id = useId();
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 36"
+      className="pointer-events-none absolute z-40 h-[5.4cqw] w-[3.6cqw] origin-bottom -translate-x-1/2 -translate-y-full rotate-[18deg] drop-shadow-[1.5px_2px_1.5px_rgba(0,0,0,0.35)]"
+      style={{ left: `${x}%`, top: `${y}%` }}
+    >
+      <defs>
+        <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#d65252" />
+          <stop offset="0.45" stopColor="#9b1a1a" />
+          <stop offset="1" stopColor="#3d0606" />
+        </linearGradient>
+      </defs>
+      {/* aguja */}
+      <path d="M12 24 L12 35" stroke="#9aa3ad" strokeWidth="1.6" strokeLinecap="round" />
+      {/* base, cuerpo y cabeza */}
+      <ellipse cx="12" cy="22.5" rx="7.5" ry="2.6" fill={`url(#${id})`} />
+      <path d="M8.6 9 C9.4 13 9.6 17 9.2 21.5 L14.8 21.5 C14.4 17 14.6 13 15.4 9 Z" fill={`url(#${id})`} />
+      <ellipse cx="12" cy="6.5" rx="8.5" ry="3.6" fill={`url(#${id})`} />
+      <ellipse cx="12" cy="4.6" rx="8.5" ry="3.4" fill="#c43a3a" />
+      {/* brillo */}
+      <ellipse cx="9" cy="3.9" rx="3.2" ry="1.1" fill="white" opacity="0.45" />
+    </svg>
   );
 }
