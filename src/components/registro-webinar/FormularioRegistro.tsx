@@ -73,7 +73,7 @@ export function FormularioRegistro() {
       <button
         type="submit"
         disabled={enviando}
-        className="mt-2 w-full rounded-[10px] bg-acento p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60"
+        className="mt-2 w-full cursor-pointer rounded-[10px] bg-acento p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white transition hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
       >
         {enviando ? "Reservando tu lugar…" : BOTON}
       </button>

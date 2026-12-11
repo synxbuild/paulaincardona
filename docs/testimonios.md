@@ -6,7 +6,7 @@ publican tal cual: solo se recortaron y se desenfocaron fotos de perfil,
 usuarios y patentes.
 
 **Permiso:** Paula confirmó (10-12-2026) que tiene el OK de sus alumnas para
-publicar estos mensajes. La letra chica lo dice.
+publicar estos mensajes. La landing no lleva letra chica (decisión del 10-12-2026).
 
 | Orden | Archivo web | Original | De dónde | Qué responde |
 |---|---|---|---|---|

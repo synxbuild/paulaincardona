@@ -412,6 +412,7 @@ export function Bandera({ pais, className = "" }: { pais: CodigoPais; className?
 /**
  * Monograma «PI» en cursiva dentro de un sello redondo, con una estrella de cuatro puntas.
  * «linea»: anillo fino del color del texto. «disco»: círculo lleno de tinta con las letras en crema.
+ * Medida para que todo el trazo (también el remate de la «I») quede dentro del anillo interior.
  * La misma pieza, en PNG, es el favicon (src/app/icon.png) y está en docs/logo/.
  */
 export function Monograma({ variante = "linea", className = "" }: { variante?: "linea" | "disco"; className?: string }) {
@@ -426,14 +427,14 @@ export function Monograma({ variante = "linea", className = "" }: { variante?: "
       )}
       <circle cx="100" cy="100" r="86" fill="none" stroke={letras} strokeWidth="1.2" />
       <text
-        x="92"
-        y="136"
+        x="78"
+        y="132"
         textAnchor="middle"
-        fontSize="110"
-        letterSpacing="-16"
+        fontSize="93"
+        letterSpacing="-13.5"
         fill={letras}
         stroke={letras}
-        strokeWidth="1.2"
+        strokeWidth="1.1"
         style={{ fontFamily: "var(--font-pinyon), cursive" }}
       >
         PI
@@ -449,11 +450,11 @@ export function Logo({ bajada = true, className = "" }: { bajada?: boolean; clas
     <span className={`inline-flex items-center gap-3 text-left ${className}`}>
       <Monograma className="h-10 w-10 sm:h-12 sm:w-12" />
       <span className="leading-none">
-        <span className="block whitespace-nowrap font-display text-[11px] font-semibold tracking-[0.22em] sm:text-[15px] sm:tracking-[0.3em]">
+        <span className="block whitespace-nowrap font-display text-[12px] font-semibold tracking-[0.1em] sm:text-[16px] sm:tracking-[0.12em]">
           PAULA INCARDONA
         </span>
         {bajada && (
-          <span className="mt-1.5 hidden whitespace-nowrap text-[8.5px] sm:block font-medium tracking-[0.36em] text-gris sm:text-[10px]">
+          <span className="mt-1.5 hidden whitespace-nowrap text-[10px] font-medium tracking-[0.16em] text-gris sm:block">
             MANIFESTACIÓN AVANZADA
           </span>
         )}

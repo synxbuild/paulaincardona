@@ -25,11 +25,10 @@ export const MENU = { marca: "PAULA INCARDONA", boton: "Reservar mi lugar" };
 
 // ② Encabezado
 export const ENCABEZADO = {
-  // Cada etiqueta lleva su ícono: vivo (punto que late), calendario, destello o reloj de arena.
+  // Cada etiqueta lleva su ícono: vivo (punto que late), calendario o reloj de arena.
   etiquetas: [
     { texto: "En directo", icono: "vivo" },
     { texto: "18 y 19 de diciembre", icono: "calendario" },
-    { texto: "Con Paula Incardona", icono: "destello" },
     { texto: "Lugares limitados", icono: "reloj" },
   ] as const,
   // El nombre va en dos partes: la chica arriba y la gigante abajo.
@@ -169,8 +168,6 @@ export const TESTIMONIOS = {
     { archivo: "t09-espejo.webp", w: 760, h: 1192, alt: "Mensaje de una alumna: ahora se mira al espejo sin juzgarse, va al gimnasio y manifestó el dinero que necesitaba." },
     { archivo: "t10-negocio.webp", w: 760, h: 302, alt: "Comentario de una alumna: dejó su trabajo de 14 años en una fábrica y hoy tiene su propio negocio." },
   ],
-  letraChica:
-    "Mensajes reales de alumnas de Paula, publicados con su permiso. Ocultamos sus datos personales. Lo que les funcionó a ellas no es una promesa de resultado para ti.",
 };
 
 // ⑧ Para quién es

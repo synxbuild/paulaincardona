@@ -1,4 +1,4 @@
-import { CalendarDays, Hourglass, Sparkles } from "lucide-react";
+import { CalendarDays, Hourglass } from "lucide-react";
 import { ENCABEZADO, HORARIOS } from "./contenido";
 import { Bandera, BotonReserva, Constelacion, Destello, Destellos, Estrella, Flecha, Foto, Polaroid, SelloCircular, Texto } from "./ui";
 import { FOTOS } from "./fotos";
@@ -15,11 +15,11 @@ export function Encabezado() {
       <Estrella hueca className="absolute right-[13%] top-44 hidden h-5 w-5 lg:block" />
 
       <div className="relative mx-auto max-w-6xl text-center">
-        <ul className="flex flex-wrap justify-center gap-2.5">
+        <ul className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
           {ENCABEZADO.etiquetas.map((etiqueta, i) => (
             <li
               key={etiqueta.texto}
-              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] sm:text-xs ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] sm:gap-2 sm:px-3.5 sm:text-xs sm:tracking-[0.18em] ${
                 i === ultima ? "bg-tinta text-white" : "border border-tinta"
               }`}
             >
@@ -141,6 +141,6 @@ function IconoEtiqueta({ icono }: { icono: (typeof ENCABEZADO.etiquetas)[number]
         <span className="relative inline-flex h-2 w-2 rounded-full bg-red-600" />
       </span>
     );
-  const Icono = { calendario: CalendarDays, destello: Sparkles, reloj: Hourglass }[icono];
+  const Icono = { calendario: CalendarDays, reloj: Hourglass }[icono];
   return <Icono aria-hidden className="h-3.5 w-3.5" strokeWidth={1.8} />;
 }

@@ -16,10 +16,6 @@ export function Testimonios() {
       </div>
 
       <CarruselTestimonios />
-
-      <p className="mx-auto mt-6 max-w-[560px] px-6 text-center text-xs leading-relaxed text-gris">
-        {TESTIMONIOS.letraChica}
-      </p>
     </section>
   );
 }
