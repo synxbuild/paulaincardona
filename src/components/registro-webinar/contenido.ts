@@ -19,7 +19,7 @@ export const HORARIOS = [
 export const BOTON = "Quiero mi lugar gratis";
 
 // ① Franja superior y menú
-export const FRANJA = "Entrenamiento gratuito en vivo · Sábado 19 de diciembre · Lugares limitados";
+export const FRANJA = "Entrenamiento gratuito en vivo · Sábado 19 de diciembre · Únicamente 3.000 lugares";
 // El menú lleva el nombre del evento (no el de Paula) y el contador.
 export const MENU = { arriba: "Masterclass en", marca: "Manifestación Avanzada", contador: ["La masterclass", "empieza en"] };
 
@@ -303,5 +303,5 @@ export const GRACIAS = {
   // Barra de avance: el registro queda «a medias» hasta que se une al grupo.
   progreso: { texto: "Tu registro: 50 %", falta: "Falta 1 paso" },
   // Link del grupo de WhatsApp del webinar.
-  linkComunidad: "https://chat.whatsapp.com/LN2JFGtAJRiAQE2Ay4FxQN",
+  linkComunidad: "https://chat.whatsapp.com/KsH2Tt5lRSBC2GD0Tz8x2c?mode=gi_t",
 };

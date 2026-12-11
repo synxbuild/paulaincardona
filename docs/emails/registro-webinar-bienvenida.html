@@ -1,149 +1,287 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>Tu lugar en la masterclass está casi confirmado</title>
 <!--
   Email de bienvenida del webinar (MailerLite → automatización «Webinar 19 dic - Bienvenida»).
-  Paleta: Sky Blue #B7CCE3 · Burgundy Red #721010 · Mist Green #E0E4DE · Pebble Grey #BCBDB8 · Steel Blue #8DA1B9
-  Tinta (texto y bloque oscuro): #1C2430.
+  Misma identidad que la landing (masterclass.paulaincardona.com):
+    Fondo Mist Green #E0E4DE · papel #F4F6F3 · tinta #1C2430 · texto #2F3A47 · gris #556170
+    Acento bordó #721010 · Sky Blue #B7CCE3 · Steel Blue #8DA1B9 · Pebble Grey #BCBDB8
+  Tipografías: Archivo (títulos), Inter (texto) y Cormorant Garamond itálica (frases a mano).
+  Donde no cargan (Gmail, Outlook) caen en Arial Black / Arial / Georgia, que se ven bien igual.
   Variables de MailerLite: {$name} (nombre) y {$unsubscribe} (baja, obligatoria).
-  Links: comunidad de WhatsApp y Google Calendar (sábado 19/12, 21:00 a 00:00 UTC).
+  La foto se sirve desde la landing: si cambia de nombre, actualizar el src.
 -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  body { margin: 0; padding: 0; }
+  a { text-decoration: none; }
   @media only screen and (max-width: 620px) {
-    .card { padding: 32px 22px !important; }
-    .titulo { font-size: 26px !important; }
-    .boton a { display: block !important; }
+    .px { padding-left: 22px !important; padding-right: 22px !important; }
+    .titulo { font-size: 30px !important; }
+    .col { display: block !important; width: 100% !important; }
+    .col-cal { padding: 0 0 18px !important; }
+    .cal { margin: 0 auto !important; }
+    .arco { width: 220px !important; height: 293px !important; }
+    .boton a { display: block !important; padding-left: 16px !important; padding-right: 16px !important; }
   }
 </style>
+<!--[if mso]>
+<style>
+  .serif { font-family: Georgia, serif !important; }
+  .display { font-family: Arial, sans-serif !important; }
+</style>
+<![endif]-->
 </head>
 <body style="margin:0; padding:0; background-color:#E0E4DE;">
 
 <!-- Texto de vista previa (preheader) -->
 <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#E0E4DE;">
-  Sábado 19 de diciembre · Te faltan 2 pasos para confirmar tu lugar.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+  Sábado 19 de diciembre · Te faltan 2 pasos para confirmar tu lugar.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
 </div>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#E0E4DE;">
   <tr>
-    <td align="center" style="padding:28px 12px 40px;">
+    <td align="center" style="padding:0 0 40px;">
+
+      <!-- Franja bordó, igual que la de la landing -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td align="center" style="background-color:#721010; padding:10px 16px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#FFFFFF;">
+            Entrenamiento gratuito en vivo · Sábado 19 de diciembre · Únicamente 3.000 lugares
+          </td>
+        </tr>
+      </table>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
 
-        <!-- Franja superior -->
+        <!-- Marca: monograma + nombre del evento, como el menú de la landing -->
         <tr>
-          <td align="center" style="background-color:#721010; border-radius:16px 16px 0 0; padding:11px 16px; font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; color:#F4F6F3;">
-            Masterclass gratuita · En vivo · Lugares limitados
+          <td align="center" style="padding:28px 16px 26px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="middle" style="padding-right:12px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td align="center" valign="middle" width="44" height="44" class="serif" style="width:44px; height:44px; border:1px solid #1C2430; border-radius:50%; font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-weight:600; font-size:19px; line-height:44px; color:#1C2430;">PI</td>
+                    </tr>
+                  </table>
+                </td>
+                <td valign="middle" style="text-align:left;">
+                  <div style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:10px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:#721010;">Masterclass en</div>
+                  <div class="display" style="padding-top:3px; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:15px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#1C2430;">Manifestación Avanzada</div>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
 
-        <!-- Logo (texto, para que nunca se vea roto) -->
+        <!-- Tarjeta principal -->
         <tr>
-          <td align="center" style="background-color:#1C2430; padding:26px 16px 24px;">
-            <div style="font-family:Georgia, 'Times New Roman', serif; font-size:13px; color:#8DA1B9; letter-spacing:4px;">&#10022;</div>
-            <div style="font-family:Arial, Helvetica, sans-serif; font-size:19px; font-weight:bold; letter-spacing:5px; color:#E0E4DE; padding-top:6px;">PAULA INCARDONA</div>
-            <div style="font-family:Arial, Helvetica, sans-serif; font-size:10px; letter-spacing:3px; color:#8DA1B9; padding-top:6px;">MANIFESTACIÓN AVANZADA</div>
-          </td>
-        </tr>
+          <td style="padding:0 12px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F4F6F3; border:1px solid #1C2430; border-radius:18px;">
 
-        <!-- Tarjeta -->
-        <tr>
-          <td class="card" style="background-color:#F4F6F3; border:1px solid #BCBDB8; border-top:0; border-radius:0 0 16px 16px; padding:40px 44px; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
-
-            <h1 class="titulo" style="margin:0 0 18px; font-family:Georgia, 'Times New Roman', serif; font-size:30px; line-height:1.2; font-weight:bold; color:#1C2430;">
-              Tu lugar está casi confirmado
-            </h1>
-
-            <p style="margin:0 0 16px;">
-              Hola, reina, no te preocupes, tu lugar en la masterclass <strong style="color:#1C2430;">«Manifestá tu 2027 sin técnicas ni vision boards»</strong> está casi por confirmarse.
-            </p>
-            <p style="margin:0 0 16px;">
-              Pero te faltan los 2 últimos pasos para confirmar tu inscripción al 100% y estar dentro de las únicamente 3.000 personas que podrán asistir a esta masterclass.
-            </p>
-            <p style="margin:0 0 20px;">Guardá este mail, que acá tenés todo:</p>
-
-            <!-- Datos del evento (Sky Blue suave) -->
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#E3EBF4; border-left:4px solid #721010; border-radius:10px;">
+              <!-- Paula en el arco -->
               <tr>
-                <td style="padding:20px 22px; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#1C2430;">
-                  <p style="margin:0 0 10px;">📅 <strong>Sábado 19 de diciembre</strong></p>
-                  <p style="margin:0 0 10px;">🕕 <strong>18:00 Argentina y Chile · 16:00 Colombia · 15:00 México · 22:00 España</strong></p>
-                  <p style="margin:0 0 10px;">⏳ <strong>3 horas en vivo</strong> (sí, reservate la tarde entera)</p>
-                  <p style="margin:0;">💻 <strong>Online y gratis.</strong> El link para entrar te lo mando por acá y por WhatsApp el mismo sábado.</p>
+                <td align="center" style="padding:36px 20px 6px;">
+                  <img class="arco" src="https://masterclass.paulaincardona.com/registro-webinar/paula-retrato.jpg" width="240" height="320" alt="Paula Incardona" style="display:block; width:240px; height:320px; object-fit:cover; object-position:50% 20%; border-radius:120px 120px 0 0; border:0; outline:none;">
                 </td>
               </tr>
-            </table>
 
-            <!-- Paso 1 -->
-            <p style="margin:34px 0 4px; font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; letter-spacing:2.5px; text-transform:uppercase; color:#721010;">Paso 1 · el más importante</p>
-            <h2 style="margin:0 0 10px; font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:1.3; color:#1C2430;">Unite a la comunidad de WhatsApp.</h2>
-            <p style="margin:0 0 20px;">
-              Ahí te voy a mandar el link de acceso, los recordatorios y algunas sorpresas antes del sábado. Si no estás ahí, te lo podés perder.
-            </p>
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" width="100%">
+              <!-- Título y saludo -->
               <tr>
-                <td align="center" style="border-radius:10px; background-color:#721010;">
-                  <a href="https://chat.whatsapp.com/LN2JFGtAJRiAQE2Ay4FxQN" target="_blank" style="display:inline-block; padding:17px 28px; font-family:Arial, Helvetica, sans-serif; font-size:14px; font-weight:bold; letter-spacing:1.5px; text-transform:uppercase; color:#F4F6F3; text-decoration:none; border-radius:10px;">
-                    👉 Unirme a la comunidad de WhatsApp
-                  </a>
+                <td class="px" style="padding:26px 44px 0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p class="serif" style="margin:0 0 6px; text-align:center; font-family:'Cormorant Garamond', Georgia, serif; font-size:22px; font-style:italic; font-weight:600; color:#721010;">Hola, reina</p>
+                  <h1 class="titulo display" style="margin:0 0 22px; text-align:center; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:36px; line-height:1.05; font-weight:900; letter-spacing:-0.5px; color:#1C2430;">
+                    Tu lugar está <span style="color:#721010;">casi</span> confirmado
+                  </h1>
+                  <p style="margin:0 0 16px;">
+                    No te preocupes, tu lugar en la masterclass <strong style="color:#1C2430;">«Manifestá tu 2027 sin técnicas ni vision boards»</strong> está casi por confirmarse.
+                  </p>
+                  <p style="margin:0 0 16px;">
+                    Pero te faltan los 2 últimos pasos para confirmar tu inscripción al 100% y estar dentro de las únicamente <strong style="color:#1C2430;">3.000 personas</strong> que podrán asistir a esta masterclass.
+                  </p>
+                  <p style="margin:0;">Guardá este mail, que acá tenés todo:</p>
                 </td>
               </tr>
-            </table>
 
-            <!-- Paso 2 -->
-            <p style="margin:34px 0 4px; font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; letter-spacing:2.5px; text-transform:uppercase; color:#721010;">Paso 2</p>
-            <h2 style="margin:0 0 10px; font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:1.3; color:#1C2430;">Agendalo.</h2>
-            <p style="margin:0 0 20px;">Poné una alarma o bloqueá el horario en tu calendario ahora mismo.</p>
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" width="100%">
+              <!-- Fecha: el calendario de la landing + horarios -->
               <tr>
-                <td align="center" style="border-radius:10px; border:2px solid #1C2430;">
-                  <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Masterclass%20%C2%ABManifest%C3%A1%20tu%202027%C2%BB%20%C2%B7%20Paula%20Incardona&amp;dates=20261219T210000Z/20261220T000000Z&amp;details=Masterclass%20gratuita%20en%20vivo%20con%20Paula%20Incardona.%20El%20link%20para%20entrar%20llega%20por%20mail%20y%20por%20WhatsApp%20el%20mismo%20s%C3%A1bado.&amp;location=Online" target="_blank" style="display:inline-block; padding:15px 28px; font-family:Arial, Helvetica, sans-serif; font-size:14px; font-weight:bold; letter-spacing:1.5px; text-transform:uppercase; color:#1C2430; text-decoration:none; border-radius:10px;">
-                    👉 Agregar a mi calendario
-                  </a>
+                <td class="px" style="padding:24px 44px 0;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#E3EBF4; border-radius:14px;">
+                    <tr>
+                      <td style="padding:22px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <!-- Calendario de taco -->
+                            <td class="col col-cal" width="128" valign="top" style="width:128px; padding-right:20px;">
+                              <table class="cal" role="presentation" width="128" cellpadding="0" cellspacing="0" border="0" style="width:128px; background-color:#FFFFFF; border-radius:10px; border:1px solid #BCBDB8;">
+                                <tr>
+                                  <td align="center" style="background-color:#721010; border-radius:9px 9px 0 0; padding:9px 0 8px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:#FFFFFF;">Diciembre</td>
+                                </tr>
+                                <tr>
+                                  <td align="center" style="padding:8px 0 0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#556170;">Sábado</td>
+                                </tr>
+                                <tr>
+                                  <td align="center" class="display" style="padding:0; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:58px; line-height:1; font-weight:900; color:#1C2430;">19</td>
+                                </tr>
+                                <tr>
+                                  <td align="center" style="padding:6px 0 11px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#721010;">18:00 · En vivo</td>
+                                </tr>
+                              </table>
+                            </td>
+                            <!-- Horarios y formato -->
+                            <td class="col" valign="middle" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.5; color:#1C2430;">
+                              <p style="margin:0 0 8px; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#556170;">Hora del directo en tu país</p>
+                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; color:#1C2430;">
+                                <tr>
+                                  <td style="padding:3px 0;">🇦🇷 Argentina</td>
+                                  <td align="right" class="display" style="padding:3px 0; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-weight:800;">18:00</td>
+                                </tr>
+                                <tr>
+                                  <td style="padding:3px 0;">🇨🇴 Colombia</td>
+                                  <td align="right" class="display" style="padding:3px 0; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-weight:800;">16:00</td>
+                                </tr>
+                                <tr>
+                                  <td style="padding:3px 0;">🇲🇽 México</td>
+                                  <td align="right" class="display" style="padding:3px 0; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-weight:800;">15:00</td>
+                                </tr>
+                                <tr>
+                                  <td style="padding:3px 0;">🇪🇸 España</td>
+                                  <td align="right" class="display" style="padding:3px 0; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-weight:800;">22:00</td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                        <!-- Formato -->
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px; border-top:1px solid #B7CCE3;">
+                          <tr>
+                            <td style="padding-top:14px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; line-height:1.6; color:#2F3A47;">
+                              <p style="margin:0 0 6px;">⏳ <strong style="color:#1C2430;">3 horas en vivo</strong> (sí, reservate la tarde entera)</p>
+                              <p style="margin:0;">💻 <strong style="color:#1C2430;">Online y gratis.</strong> El link para entrar te lo mando por acá y por WhatsApp el mismo sábado.</p>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
                 </td>
               </tr>
-            </table>
 
-            <!-- Separador -->
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:38px 0 30px;">
+              <!-- Paso 1 -->
               <tr>
-                <td style="border-top:1px solid #BCBDB8; font-size:0; line-height:0;">&nbsp;</td>
-              </tr>
-            </table>
-
-            <p style="margin:0 0 16px; font-family:Georgia, 'Times New Roman', serif; font-size:19px; font-style:italic; color:#721010;">
-              Y algo más, {$name|default('reina')}.
-            </p>
-            <p style="margin:0 0 16px;">Para mí, la masterclass no empieza el sábado. Empieza hoy.</p>
-            <p style="margin:0 0 16px;">
-              Porque en el momento en que te anotaste, tomaste una decisión: dejar de esperar a que tu 2027 «se dé» y empezar a diseñarlo. Esa decisión ya es la de la mujer que querés ser.
-            </p>
-            <p style="margin:0 0 16px;">
-              Así que te dejo una tarea pequeña para estos días: agarrá un cuaderno y escribí, sin pensarlo mucho, <strong style="color:#1C2430;">qué estás dispuesta a dejar atrás en 2026</strong>. Un hábito, una creencia, una forma de hablarte. Lo vamos a usar el sábado.
-            </p>
-            <p style="margin:0 0 16px;">Nos vemos muy pronto.</p>
-            <p style="margin:0 0 4px;">Te abrazo fuerte,</p>
-            <p style="margin:0 0 28px; font-family:Georgia, 'Times New Roman', serif; font-size:26px; font-style:italic; font-weight:bold; color:#1C2430;">Pau ✨</p>
-
-            <!-- Posdata -->
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px dashed #BCBDB8; border-radius:10px;">
-              <tr>
-                <td style="padding:16px 18px; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:1.6; font-style:italic; color:#556170;">
-                  <strong style="color:#1C2430;">P. D.:</strong> Si este mail te llegó a Promociones o Spam, movelo a tu bandeja principal y respondeme <strong style="color:#1C2430; font-style:normal;">«YA ESTOY»</strong>. Así te aseguro que el sábado te llega el acceso.
+                <td class="px" style="padding:30px 44px 0;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF; border:1px solid #BCBDB8; border-left:6px solid #721010; border-radius:12px;">
+                    <tr>
+                      <td style="padding:22px 22px 24px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#2F3A47;">
+                        <p style="margin:0 0 4px; font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:#721010;">Paso 1 · el más importante</p>
+                        <h2 class="display" style="margin:0 0 8px; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:22px; line-height:1.2; font-weight:900; color:#1C2430;">Unite a la comunidad de WhatsApp.</h2>
+                        <p style="margin:0 0 18px;">Ahí te voy a mandar el link de acceso, los recordatorios y algunas sorpresas antes del sábado. Si no estás ahí, te lo podés perder.</p>
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" width="100%">
+                          <tr>
+                            <td align="center" style="border-radius:10px; background-color:#721010; background-image:linear-gradient(135deg, #A12323 0%, #721010 50%, #4A0909 100%);">
+                              <a href="https://chat.whatsapp.com/KsH2Tt5lRSBC2GD0Tz8x2c?mode=gi_t" target="_blank" style="display:inline-block; padding:17px 26px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#FFFFFF; text-decoration:none; border-radius:10px;">
+                                Unirme a la comunidad de WhatsApp&nbsp;&rarr;
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
                 </td>
               </tr>
-            </table>
 
+              <!-- Paso 2 -->
+              <tr>
+                <td class="px" style="padding:16px 44px 0;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF; border:1px solid #BCBDB8; border-left:6px solid #8DA1B9; border-radius:12px;">
+                    <tr>
+                      <td style="padding:22px 22px 24px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#2F3A47;">
+                        <p style="margin:0 0 4px; font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:#8DA1B9;">Paso 2</p>
+                        <h2 class="display" style="margin:0 0 8px; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:22px; line-height:1.2; font-weight:900; color:#1C2430;">Agendalo.</h2>
+                        <p style="margin:0 0 18px;">Poné una alarma o bloqueá el horario en tu calendario ahora mismo.</p>
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" width="100%">
+                          <tr>
+                            <td align="center" style="border-radius:10px; border:2px solid #1C2430;">
+                              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Masterclass%20%C2%ABManifest%C3%A1%20tu%202027%C2%BB%20%C2%B7%20Paula%20Incardona&amp;dates=20261219T210000Z/20261220T000000Z&amp;details=Masterclass%20gratuita%20en%20vivo%20con%20Paula%20Incardona.%20El%20link%20para%20entrar%20llega%20por%20mail%20y%20por%20WhatsApp%20el%20mismo%20s%C3%A1bado.&amp;location=Online" target="_blank" style="display:inline-block; padding:15px 26px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#1C2430; text-decoration:none; border-radius:10px;">
+                                Agregar a mi calendario&nbsp;&rarr;
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- Carta de Pau -->
+              <tr>
+                <td class="px" style="padding:38px 44px 0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p style="margin:0 0 18px; text-align:center; font-size:14px; letter-spacing:8px; color:#8DA1B9;">&#10022; &#10022; &#10022;</p>
+                  <p class="serif" style="margin:0 0 14px; font-family:'Cormorant Garamond', Georgia, serif; font-size:26px; line-height:1.2; font-style:italic; font-weight:600; color:#721010;">
+                    Y algo más, {$name|default('reina')}.
+                  </p>
+                  <p style="margin:0 0 16px;">Para mí, la masterclass no empieza el sábado. <strong style="color:#1C2430;">Empieza hoy.</strong></p>
+                  <p style="margin:0 0 16px;">
+                    Porque en el momento en que te anotaste, tomaste una decisión: dejar de esperar a que tu 2027 «se dé» y empezar a diseñarlo. Esa decisión ya es la de la mujer que querés ser.
+                  </p>
+                </td>
+              </tr>
+
+              <!-- La tarea, como una nota -->
+              <tr>
+                <td class="px" style="padding:4px 44px 0;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#1C2430; border-radius:14px;">
+                    <tr>
+                      <td style="padding:24px 24px 26px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.65; color:#E0E4DE;">
+                        <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:#B7CCE3;">&#10022; Tu tarea para estos días</p>
+                        <p style="margin:0;">
+                          Agarrá un cuaderno y escribí, sin pensarlo mucho, <strong style="color:#FFFFFF;">qué estás dispuesta a dejar atrás en 2026</strong>. Un hábito, una creencia, una forma de hablarte. Lo vamos a usar el sábado.
+                        </p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- Firma -->
+              <tr>
+                <td class="px" style="padding:26px 44px 0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p style="margin:0 0 16px;">Nos vemos muy pronto.</p>
+                  <p style="margin:0 0 2px;">Te abrazo fuerte,</p>
+                  <p class="serif" style="margin:0; font-family:'Cormorant Garamond', Georgia, serif; font-size:40px; line-height:1.1; font-style:italic; font-weight:600; color:#1C2430;">Pau <span style="color:#721010; font-size:24px;">&#10022;</span></p>
+                </td>
+              </tr>
+
+              <!-- Posdata como post-it -->
+              <tr>
+                <td class="px" style="padding:28px 44px 40px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#B7CCE3; border-radius:4px;">
+                    <tr>
+                      <td style="padding:18px 20px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; line-height:1.6; color:#1C2430;">
+                        <strong>P. D.:</strong> Si este mail te llegó a Promociones o Spam, movelo a tu bandeja principal y respondeme <strong>«YA ESTOY»</strong>. Así te aseguro que el sábado te llega el acceso.
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+            </table>
           </td>
         </tr>
 
         <!-- Pie -->
         <tr>
-          <td align="center" style="padding:26px 16px 0; font-family:Arial, Helvetica, sans-serif; font-size:11px; line-height:1.6; color:#556170;">
-            ✦ Sábado 19 de diciembre · En vivo ✦<br>
+          <td align="center" style="padding:26px 20px 0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; line-height:1.7; color:#556170;">
+            <span style="color:#721010;">&#10022;</span> Sábado 19 de diciembre · En vivo <span style="color:#721010;">&#10022;</span><br>
             Recibís este mail porque te anotaste a la masterclass de Paula Incardona.<br>
             <a href="{$unsubscribe}" style="color:#721010; text-decoration:underline;">Darme de baja</a>
           </td>
