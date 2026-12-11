@@ -48,17 +48,17 @@ function Sobre() {
         className="mece w-full drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]"
       >
         {/* cuerpo del sobre */}
-        <rect x="16" y="56" width="288" height="176" rx="6" fill="#efe9e1" />
-        <path d="M16 232 L142 140 M304 232 L178 140" stroke="#cfc5b9" strokeWidth="1.4" fill="none" />
+        <rect x="16" y="56" width="288" height="176" rx="6" fill="var(--color-crema)" />
+        <path d="M16 232 L142 140 M304 232 L178 140" stroke="var(--color-linea)" strokeWidth="1.4" fill="none" />
         {/* solapa cerrada */}
-        <path d="M16 62 Q16 56 22 56 L298 56 Q304 56 304 62 L170 156 Q160 163 150 156 Z" fill="#e5ddd2" stroke="#cfc5b9" strokeWidth="1.4" />
+        <path d="M16 62 Q16 56 22 56 L298 56 Q304 56 304 62 L170 156 Q160 163 150 156 Z" fill="var(--color-piedra)" stroke="var(--color-linea)" strokeWidth="1.4" />
         {/* hilo y etiqueta */}
-        <path d="M293 85 C 306 62, 308 40, 302 8" stroke="#b9ab99" strokeWidth="1.2" fill="none" />
+        <path d="M293 85 C 306 62, 308 40, 302 8" stroke="var(--color-adorno)" strokeWidth="1.2" fill="none" />
         <g className="origin-[293px_85px] transition-transform duration-700 group-hover:rotate-[-5deg]">
           <g transform="rotate(8 232 84)">
-            <path d="M166 66 L290 66 L304 84 L290 102 L166 102 Z" fill="#f5f0ea" stroke="#cfc5b9" strokeWidth="1.2" />
-            <circle cx="294" cy="84" r="2.6" fill="#b9ab99" />
-            <text x="174" y="88" fontSize="9" fontWeight="600" letterSpacing="0.5" fill="#2a2622" style={{ fontFamily: "var(--font-cuerpo)" }}>
+            <path d="M166 66 L290 66 L304 84 L290 102 L166 102 Z" fill="var(--color-papel)" stroke="var(--color-linea)" strokeWidth="1.2" />
+            <circle cx="294" cy="84" r="2.6" fill="var(--color-adorno)" />
+            <text x="174" y="88" fontSize="9" fontWeight="600" letterSpacing="0.5" fill="var(--color-tinta)" style={{ fontFamily: "var(--font-cuerpo)" }}>
               NO ABRIR HASTA EL 19
             </text>
           </g>
@@ -67,10 +67,10 @@ function Sobre() {
         <g className="transition-transform duration-700 group-hover:scale-105" style={{ transformOrigin: "160px 152px" }}>
           <path
             d="M160 122 C170 121 176 127 183 129 C189 135 186 142 190 150 C192 159 186 164 183 172 C176 178 169 179 160 182 C151 181 144 178 137 173 C131 166 128 159 129 150 C131 142 131 135 137 129 C144 125 151 122 160 122 Z"
-            fill="#6b4f3a"
+            fill="var(--color-acento)"
           />
-          <circle cx="160" cy="152" r="21" fill="none" stroke="#8a6a52" strokeWidth="1.5" />
-          <text x="160" y="161" textAnchor="middle" fontSize="27" fill="#efe9e1" style={{ fontFamily: "var(--font-mano)" }}>
+          <circle cx="160" cy="152" r="21" fill="none" stroke="#6f82ad" strokeWidth="1.5" />
+          <text x="160" y="161" textAnchor="middle" fontSize="27" fill="var(--color-crema)" style={{ fontFamily: "var(--font-mano)" }}>
             P
           </text>
         </g>

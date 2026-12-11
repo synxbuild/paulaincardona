@@ -28,7 +28,7 @@ export function LoQueTeLlevas() {
             <h3 className="mb-2.5 mt-3.5 font-display text-[1.375rem] font-semibold">
               <Texto>{item.titulo}</Texto>
             </h3>
-            <p className="leading-relaxed text-[#3a3530]">
+            <p className="leading-relaxed text-texto">
               <Texto>{item.texto}</Texto>
             </p>
           </li>

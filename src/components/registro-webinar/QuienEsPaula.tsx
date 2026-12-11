@@ -27,7 +27,7 @@ export function QuienEsPaula() {
               {PAULA.titulo}
             </h2>
             <Manuscrita className="mb-5">{PAULA.subtitulo}</Manuscrita>
-            <div className="space-y-4 text-[17px] leading-[1.7] text-[#3a3530]">
+            <div className="space-y-4 text-[17px] leading-[1.7] text-texto">
               {PAULA.historia.map((parrafo, i) => (
                 <p key={i}>
                   <Texto>{parrafo}</Texto>
@@ -49,7 +49,7 @@ export function QuienEsPaula() {
                 </div>
               ))}
             </dl>
-            <figure className="group relative mx-auto mt-10 w-[280px] -rotate-3 md:mx-0 md:mt-9 bg-[#fbf8f3] p-2.5 pb-3 shadow-[0_10px_24px_rgba(42,38,34,0.16)] transition-[rotate] duration-500 hover:rotate-0">
+            <figure className="group relative mx-auto mt-10 w-[280px] -rotate-3 md:mx-0 md:mt-9 bg-papel p-2.5 pb-3 shadow-[0_10px_24px_rgba(17,34,80,0.16)] transition-[rotate] duration-500 hover:rotate-0">
               <Cinta className="-top-3 left-1/2 -translate-x-1/2 rotate-3" />
               <Foto
                 foto={FOTOS.tv}

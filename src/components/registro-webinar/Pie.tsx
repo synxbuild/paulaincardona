@@ -7,7 +7,7 @@ export function Pie() {
       <BordeRasgado lado="arriba" color="var(--color-oscuro)" semilla={53} />
       <Destellos className="left-[7%] top-14 hidden md:block" />
       <Destello className="titila absolute right-[12%] top-[40%] hidden h-7 w-7 md:block" />
-      <Constelacion className="absolute right-[5%] top-10 hidden w-48 text-[#8a8178] md:block" />
+      <Constelacion className="absolute right-[5%] top-10 hidden w-48 text-adorno md:block" />
 
       <div className="relative mx-auto flex max-w-[720px] flex-col items-center">
         <Monograma className="h-20 w-20 text-crema md:h-24 md:w-24" />

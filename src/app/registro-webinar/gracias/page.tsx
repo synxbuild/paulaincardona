@@ -72,7 +72,7 @@ export default function GraciasPage() {
               <span className="font-display text-3xl font-black leading-none">{String(i + 1).padStart(2, "0")}</span>
               <div>
                 <p className="font-display text-lg font-semibold">{paso.titulo}</p>
-                <p className="mt-1 leading-relaxed text-[#3a3530]">{paso.texto}</p>
+                <p className="mt-1 leading-relaxed text-texto">{paso.texto}</p>
               </div>
             </li>
           ))}

@@ -20,7 +20,7 @@ export function TeSuena() {
           </Manuscrita>
           <ul>
             {TE_SUENA.dolores.map((dolor, i) => (
-              <li key={i} className="flex items-start gap-3.5 border-b border-linea py-3.5 text-lg leading-normal text-[#3a3530]">
+              <li key={i} className="flex items-start gap-3.5 border-b border-linea py-3.5 text-lg leading-normal text-texto">
                 <Estrella className="mt-1" />
                 <span>
                   <Texto>{dolor}</Texto>

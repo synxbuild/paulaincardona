@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
-/* Paleta de la referencia visual (estilo editorial artesanal). */
+/* Paleta de la marca: Navy Blue, Sapphire, Warm Taupe, Champagne e Ivory.
+   Regla 60-30-10: neutros de fondo (champagne / ivory), navy para texto y bloques oscuros,
+   sapphire solo como acento (franja, botones, sello). Los tonos sin nombre salen de mezclar estos cinco. */
 @theme {
-  --color-crema: #efe9e1; /* fondo */
-  --color-papel: #f5f0ea; /* tarjetas */
-  --color-piedra: #e5ddd2; /* fondo de testimonios */
-  --color-arena: #ddd4c9; /* lugares para fotos */
-  --color-linea: #cfc5b9; /* líneas finas */
-  --color-sombra: #d8cfc4; /* sombra del título */
-  --color-tinta: #2a2622; /* texto y fondo oscuro */
-  --color-gris: #4a4540; /* texto secundario */
-  --color-oscuro: #2a2622;
-  --color-acento: #6b4f3a; /* franja y botón del formulario */
+  --color-crema: #e7e2ce; /* Champagne: fondo */
+  --color-papel: #f5f4f0; /* Ivory: tarjetas, pop-up, marcos */
+  --color-piedra: #dcd6c3; /* champagne + taupe: fondo de testimonios */
+  --color-arena: #cfc9b8; /* lugares para fotos */
+  --color-linea: #beb7a7; /* Warm Taupe: líneas finas */
+  --color-sombra: #d1cab6; /* sombra del título */
+  --color-adorno: #9a9384; /* taupe profundo: dibujos decorativos y líneas punteadas */
+  --color-tinta: #112250; /* Navy Blue: títulos y fondo oscuro */
+  --color-texto: #2b3550; /* navy suavizado: párrafos largos */
+  --color-gris: #4b5675; /* texto secundario */
+  --color-oscuro: #112250; /* Navy Blue */
+  --color-acento: #3b507d; /* Sapphire: franja y botones */
 }
 
 /* Las fuentes se cargan en el layout de cada landing (next/font). */
@@ -39,7 +43,7 @@
 
 /* Grano de papel: un mosaico chico de ruido, liviano y sin imágenes externas. */
 @utility grano {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .15 0 0 0 0 .13 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .31 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Todo botón que se puede apretar muestra la manito. */
@@ -118,10 +122,10 @@ html {
   50% { translate: 4px 0; }
 }
 
-/* Botón de reserva: el mismo halo, en café. */
-@keyframes halo-cafe {
-  0% { box-shadow: 0 10px 24px rgb(107 79 58 / 0.35), 0 0 0 0 rgb(139 101 72 / 0.5); }
-  70%, 100% { box-shadow: 0 10px 24px rgb(107 79 58 / 0.35), 0 0 0 16px rgb(139 101 72 / 0); }
+/* Botón de reserva: el mismo halo, en sapphire. */
+@keyframes halo-zafiro {
+  0% { box-shadow: 0 10px 24px rgb(17 34 80 / 0.35), 0 0 0 0 rgb(59 80 125 / 0.45); }
+  70%, 100% { box-shadow: 0 10px 24px rgb(17 34 80 / 0.35), 0 0 0 16px rgb(59 80 125 / 0); }
 }
 
 /* Reserve buttons: a thin, soft reflection. The band fades out at its edges and fades in/out
@@ -152,7 +156,7 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   .halo { animation: halo 2.4s ease-out infinite; }
-  .halo-cafe { animation: halo-cafe 2.4s ease-out infinite; }
+  .halo-zafiro { animation: halo-zafiro 2.4s ease-out infinite; }
   .reflejo { animation: reflejo 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
   .brillo { animation: brillo 3.6s ease-in-out infinite; }
   .empuja { animation: empuja 1.6s ease-in-out infinite; }

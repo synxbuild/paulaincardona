@@ -37,11 +37,11 @@ export function CarruselTestimonios() {
             {columna.map((t, i) => (
               <figure
                 key={t.archivo}
-                className={`relative bg-papel p-2.5 pb-3 shadow-[0_8px_22px_rgba(42,38,34,0.14)] transition-[rotate,scale] duration-500 hover:rotate-0 hover:scale-[1.02] ${GIROS[(c + i) % GIROS.length]}`}
+                className={`relative bg-papel p-2.5 pb-3 shadow-[0_8px_22px_rgba(17,34,80,0.14)] transition-[rotate,scale] duration-500 hover:rotate-0 hover:scale-[1.02] ${GIROS[(c + i) % GIROS.length]}`}
               >
                 <span
                   aria-hidden
-                  className={`absolute top-0 z-10 block h-6 w-20 -translate-y-1/2 bg-[#e9dfcf]/85 shadow-[0_1px_2px_rgba(42,38,34,0.12)] [clip-path:polygon(3%_0,97%_4%,100%_50%,96%_100%,4%_96%,0_50%)] ${
+                  className={`absolute top-0 z-10 block h-6 w-20 -translate-y-1/2 bg-crema/85 shadow-[0_1px_2px_rgba(17,34,80,0.12)] [clip-path:polygon(3%_0,97%_4%,100%_50%,96%_100%,4%_96%,0_50%)] ${
                     columna.length === 1 ? "left-1/2 -translate-x-1/2 rotate-2" : i % 2 ? "right-6 -rotate-3" : "left-6 rotate-3"
                   }`}
                 />

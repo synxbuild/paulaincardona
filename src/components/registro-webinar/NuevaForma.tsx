@@ -11,7 +11,7 @@ export function NuevaForma() {
       <BordeRasgado lado="abajo" color="var(--color-oscuro)" semilla={29} />
       <Destellos className="left-[6%] top-16 hidden md:block" />
       <Destello className="absolute right-[8%] top-[38%] hidden h-10 w-10 md:block" />
-      <Constelacion className="absolute right-[5%] top-12 hidden w-56 text-[#8a8178] md:block" />
+      <Constelacion className="absolute right-[5%] top-12 hidden w-56 text-adorno md:block" />
       <div className="relative mx-auto max-w-[1100px] text-center">
         <FasesLunares className="mb-8 text-crema/80" />
         <Antetitulo claro className="font-normal">
@@ -29,7 +29,7 @@ export function NuevaForma() {
             <li
               key={c.numero}
               style={{ top: `${92 + i * 18}px` }}
-              className="rounded-2xl border border-[#6b6560] bg-oscuro p-7 shadow-[0_-10px_30px_rgba(0,0,0,0.35)] transition-colors duration-500 hover:border-crema/70 max-md:sticky md:shadow-none"
+              className="rounded-2xl border border-acento bg-oscuro p-7 shadow-[0_-10px_30px_rgba(0,0,0,0.35)] transition-colors duration-500 hover:border-crema/70 max-md:sticky md:shadow-none"
             >
               <span className="flex items-center justify-between text-xs font-semibold tracking-[0.2em] text-linea">
                 {c.numero}
@@ -61,7 +61,7 @@ export function NuevaForma() {
             {diccionario.palabra}{" "}
             <span className="font-sans text-lg font-normal text-gris">{diccionario.tipo}</span>
           </p>
-          <blockquote className="mt-3.5 text-lg leading-[1.65] text-[#3a3530]">
+          <blockquote className="mt-3.5 text-lg leading-[1.65] text-texto">
             <Texto>{diccionario.definicion}</Texto>
           </blockquote>
           <figcaption className="mt-2.5 text-right font-manuscrita text-[2.5rem] leading-none">

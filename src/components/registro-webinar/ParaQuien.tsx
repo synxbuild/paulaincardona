@@ -21,7 +21,7 @@ function Columna({ titulo, items, si, className = "" }: { titulo: string; items:
       <h2 className="titulo mb-5">{titulo}</h2>
       <ul className="space-y-3.5">
         {items.map((item, i) => (
-          <li key={i} className="flex items-start gap-3 text-[17px] leading-relaxed text-[#3a3530]">
+          <li key={i} className="flex items-start gap-3 text-[17px] leading-relaxed text-texto">
             <span
               aria-label={si ? "Sí" : "No"}
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${si ? "bg-tinta text-crema" : "border border-tinta"}`}

@@ -55,7 +55,7 @@ export function Cinta({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={`absolute z-10 block h-6 w-20 bg-[#e9dfcf]/85 shadow-[0_1px_2px_rgba(42,38,34,0.12)] [clip-path:polygon(3%_0,97%_4%,100%_50%,96%_100%,4%_96%,0_50%)] sm:h-7 sm:w-24 ${className}`}
+      className={`absolute z-10 block h-6 w-20 bg-crema/85 shadow-[0_1px_2px_rgba(17,34,80,0.12)] [clip-path:polygon(3%_0,97%_4%,100%_50%,96%_100%,4%_96%,0_50%)] sm:h-7 sm:w-24 ${className}`}
     />
   );
 }
@@ -210,7 +210,7 @@ export function Polaroid({
 }) {
   return (
     <figure
-      className={`group bg-[#fbf8f3] p-1.5 pb-6 shadow-[0_10px_24px_rgba(42,38,34,0.18)] transition-[rotate,scale,box-shadow] duration-500 hover:z-20 hover:rotate-0 hover:scale-[1.04] hover:shadow-[0_16px_34px_rgba(42,38,34,0.24)] sm:p-2.5 sm:pb-9 ${className}`}
+      className={`group bg-papel p-1.5 pb-6 shadow-[0_10px_24px_rgba(17,34,80,0.18)] transition-[rotate,scale,box-shadow] duration-500 hover:z-20 hover:rotate-0 hover:scale-[1.04] hover:shadow-[0_16px_34px_rgba(17,34,80,0.24)] sm:p-2.5 sm:pb-9 ${className}`}
     >
       <Cinta className="left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 -rotate-3" />
       <Foto foto={foto} sizes={sizes} posicion={posicion} cargarYa={cargarYa} className="aspect-[4/5] w-full" />
@@ -380,7 +380,7 @@ export function Bandera({ pais, className = "" }: { pais: CodigoPais; className?
     ),
   };
   return (
-    <svg viewBox="0 0 30 20" aria-hidden className={`h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_0.5px_rgba(42,38,34,0.35)] saturate-[0.85] ${className}`}>
+    <svg viewBox="0 0 30 20" aria-hidden className={`h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_0.5px_rgba(17,34,80,0.35)] saturate-[0.85] ${className}`}>
       {franjas[pais]}
     </svg>
   );

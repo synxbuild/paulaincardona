@@ -47,7 +47,7 @@ export function ModalRegistro() {
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
-      className="modal-registro m-auto w-[min(100%-1.5rem,30rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-[20px] border border-tinta bg-papel p-0 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop:bg-[#1c1916]/65 backdrop:backdrop-blur-[3px]"
+      className="modal-registro m-auto w-[min(100%-1.5rem,30rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-[20px] border border-tinta bg-papel p-0 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop:bg-[#0b1636]/65 backdrop:backdrop-blur-[3px]"
     >
       <div className="relative px-5 pb-6 pt-7 sm:px-7 sm:pb-7">
         <button
