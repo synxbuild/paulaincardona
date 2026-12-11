@@ -450,8 +450,9 @@ export function Logo({ bajada = true, className = "" }: { bajada?: boolean; clas
     <span className={`inline-flex items-center gap-3 text-left ${className}`}>
       <Monograma className="h-10 w-10 sm:h-12 sm:w-12" />
       <span className="leading-none">
-        <span className="block whitespace-nowrap font-display text-[12px] font-semibold tracking-[0.1em] sm:text-[16px] sm:tracking-[0.12em]">
-          PAULA INCARDONA
+        {/* En el celu va en dos líneas («PAULA» / «INCARDONA») para que el logo no quede tan largo. */}
+        <span className="block whitespace-nowrap font-display text-[13px] font-semibold leading-[1.15] tracking-[0.12em] sm:text-[16px] sm:leading-none">
+          <span className="block sm:inline">PAULA</span> <span className="block sm:inline">INCARDONA</span>
         </span>
         {bajada && (
           <span className="mt-1.5 hidden whitespace-nowrap text-[10px] font-medium tracking-[0.16em] text-gris sm:block">
