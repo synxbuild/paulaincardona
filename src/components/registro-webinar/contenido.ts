@@ -275,7 +275,7 @@ export const FICHA = {
     { dato: "Incluye", valor: "Encuentro en vivo · Grupo de WhatsApp con los avisos · Regalo sorpresa de Navidad" },
     { dato: "Precio", valor: "Gratis" },
   ],
-  pie: "Lugares limitados",
+  pie: "3.000 lugares",
   sello: "Entrenamiento oficial · MMXXVII",
 };
 
