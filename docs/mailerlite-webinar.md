@@ -61,7 +61,7 @@ que confirmen. Para este embudo conviene tenerlo apagado.
 > Lo más importante ahora: **únete al grupo de WhatsApp**. Ahí te vamos a mandar
 > el link del directo y todos los avisos.
 >
-> [Botón: Unirme al grupo de WhatsApp → https://chat.whatsapp.com/KsH2Tt5lRSBC2GD0Tz8x2c?mode=gi_t]
+> [Botón: Unirme al grupo de WhatsApp → https://app.synxbuild.com/g/ed63d0dc89434ca6b3ba7ce721f29763?e={$email}]
 >
 > El entrenamiento no empieza el 19: empieza hoy.
 >
