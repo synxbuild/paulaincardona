@@ -20,9 +20,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    // Links del panel de synx build con el dominio de Paula: el acceso personal al webinar
+    // (/vivo/<token>) y el grupo de WhatsApp del lanzamiento (/grupo/<token>).
+    const panel = process.env.NEXT_PUBLIC_SIERRA_URL?.replace(/\/+$/, "");
     return [
       { source: "/", destination: "/registro-webinar" },
       { source: "/gracias", destination: "/registro-webinar/gracias" },
+      ...(panel
+        ? [
+            { source: "/vivo/:token", destination: `${panel}/w/:token` },
+            { source: "/grupo/:token", destination: `${panel}/g/:token` },
+          ]
+        : []),
     ];
   },
 };

@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { datosDeAtribucion, enviarAIngesta } from "@/lib/ingesta";
+import { atribucionDe, registrarLead } from "@/lib/sierra";
 import { COOKIE_EVENTO_REGISTRO } from "@/components/registro-webinar/atribucion";
 import { sumarAlGrupo } from "@/lib/mailerlite";
 import { buscarPais } from "@/components/registro-webinar/paises";
@@ -51,6 +52,18 @@ export async function registrarAlWebinar(
     console.error(`REGISTRO_SIN_MAILERLITE ${resultado.motivo} ${resultado.detalle ?? ""}`);
     console.error(`REGISTRO_FALLBACK ${JSON.stringify(contacto)}`);
   }
+
+  // Aviso al panel de synx build (registro en vivo del lanzamiento). Sale después de responder,
+  // como el webhook de atribución: nunca lanza y corta a los 4 s, así que no demora el registro.
+  const atribucionSierra = atribucionDe(datos);
+  after(() =>
+    registrarLead({
+      email: contacto.email,
+      name: contacto.nombre,
+      phone: contacto.telefono,
+      ...atribucionSierra,
+    }),
+  );
 
   // Un id por registro: va al webhook de atribución y al evento CompleteRegistration del píxel
   // (en la página de gracias), para que Meta los reconozca como el mismo registro.

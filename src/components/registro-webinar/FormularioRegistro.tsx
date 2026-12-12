@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Globe } from "lucide-react";
 import { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE } from "country-flag-icons/react/3x2";
 import { registrarAlWebinar, type EstadoRegistro } from "@/app/registro-webinar/acciones";
+import { SierraCampos, recordarPersona } from "@/components/sierra-tracking";
 import { BOTON } from "./contenido";
 import { OTRO, PAISES, PAIS_INICIAL, bandera, buscarPais } from "./paises";
 
@@ -29,8 +30,14 @@ export function FormularioRegistro() {
   }, []);
 
   return (
-    <form action={enviar} className="flex flex-col gap-3.5">
+    <form
+      action={enviar}
+      // Remembers who signed up, so their later click on the WhatsApp group is tied to them.
+      onSubmit={(e) => recordarPersona(String(new FormData(e.currentTarget).get("email") ?? ""))}
+      className="flex flex-col gap-3.5"
+    >
       <input ref={urlLanding} type="hidden" name="landing_url" />
+      <SierraCampos />
       <label className="block">
         <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Nombre</span>
         <input name="nombre" required autoComplete="given-name" defaultValue={v?.nombre} className={campo} placeholder="Tu nombre" />
