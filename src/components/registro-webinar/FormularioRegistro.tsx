@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Globe } from "lucide-react";
 import { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE } from "country-flag-icons/react/3x2";
 import { registrarAlWebinar, type EstadoRegistro } from "@/app/registro-webinar/acciones";
@@ -22,9 +22,15 @@ export function FormularioRegistro() {
   const [pais, setPais] = useState(v?.pais ?? PAIS_INICIAL);
   const elegido = buscarPais(pais);
   const Bandera = elegido ? BANDERAS[elegido.iso] : undefined;
+  // La URL completa donde se registra (con sus UTMs), para el webhook de atribución.
+  const urlLanding = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (urlLanding.current) urlLanding.current.value = window.location.href;
+  }, []);
 
   return (
     <form action={enviar} className="flex flex-col gap-3.5">
+      <input ref={urlLanding} type="hidden" name="landing_url" />
       <label className="block">
         <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Nombre</span>
         <input name="nombre" required autoComplete="given-name" defaultValue={v?.nombre} className={campo} placeholder="Tu nombre" />

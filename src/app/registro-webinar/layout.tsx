@@ -1,5 +1,7 @@
 import { Archivo, Cormorant_Garamond, Inter, Mrs_Saint_Delafield, Pinyon_Script } from "next/font/google";
 import { SuavizadoScroll } from "@/components/registro-webinar/SuavizadoScroll";
+import { MetaPixel } from "@/components/registro-webinar/MetaPixel";
+import { RastreoUtm } from "@/components/registro-webinar/RastreoUtm";
 
 // Fuentes de la referencia visual: Archivo (títulos), Inter (texto), Mrs Saint Delafield (a mano)
 // y Pinyon Script (las iniciales del logo). Cormorant Garamond itálica para las bajadas largas,
@@ -14,6 +16,8 @@ export default function LayoutRegistroWebinar({ children }: LayoutProps<"/regist
   return (
     <div className={`${titulos.variable} ${cuerpo.variable} ${mano.variable} ${firma.variable} ${serif.variable} min-h-screen overflow-x-clip bg-crema grano font-sans text-tinta`}>
       <SuavizadoScroll />
+      <MetaPixel />
+      <RastreoUtm />
       {children}
     </div>
   );

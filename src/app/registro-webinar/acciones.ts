@@ -1,6 +1,10 @@
 "use server";
 
+import { after } from "next/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { datosDeAtribucion, enviarAIngesta } from "@/lib/ingesta";
+import { COOKIE_EVENTO_REGISTRO } from "@/components/registro-webinar/atribucion";
 import { sumarAlGrupo } from "@/lib/mailerlite";
 import { buscarPais } from "@/components/registro-webinar/paises";
 
@@ -47,6 +51,17 @@ export async function registrarAlWebinar(
     console.error(`REGISTRO_SIN_MAILERLITE ${resultado.motivo} ${resultado.detalle ?? ""}`);
     console.error(`REGISTRO_FALLBACK ${JSON.stringify(contacto)}`);
   }
+
+  // Un id por registro: va al webhook de atribución y al evento CompleteRegistration del píxel
+  // (en la página de gracias), para que Meta los reconozca como el mismo registro.
+  const eventId = crypto.randomUUID();
+  const occurredAt = new Date();
+  const atribucion = await datosDeAtribucion();
+  const landingUrl = String(datos.get("landing_url") ?? "").slice(0, 2000) || undefined;
+  (await cookies()).set(COOKIE_EVENTO_REGISTRO, eventId, { maxAge: 600, path: "/", sameSite: "lax" });
+
+  // El webhook sale después de responder: si su URL tarda o falla, el registro no se entera.
+  after(() => enviarAIngesta({ eventId, occurredAt, email: valores.email, landingUrl, atribucion }));
 
   redirect("/gracias");
 }

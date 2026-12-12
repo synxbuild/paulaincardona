@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { GRACIAS } from "@/components/registro-webinar/contenido";
 import { Pie } from "@/components/registro-webinar/Pie";
+import { RegistroCompletado } from "@/components/registro-webinar/RegistroCompletado";
 import { Antetitulo, Destello, Destellos, Estrella, Logo, Manuscrita } from "@/components/registro-webinar/ui";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default function GraciasPage() {
   const link = GRACIAS.linkComunidad;
   return (
     <>
+      <RegistroCompletado />
       <div className="bg-acento px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-white sm:text-[13px]">
         {GRACIAS.antetitulo}
       </div>
