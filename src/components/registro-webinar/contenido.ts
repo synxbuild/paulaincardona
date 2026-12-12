@@ -302,6 +302,7 @@ export const GRACIAS = {
   botonBajada: "Ahí llega el link del directo",
   // Barra de avance: el registro queda «a medias» hasta que se une al grupo.
   progreso: { texto: "Tu registro: 50 %", falta: "Falta 1 paso" },
-  // Link del grupo de WhatsApp del webinar.
-  linkComunidad: "https://chat.whatsapp.com/KsH2Tt5lRSBC2GD0Tz8x2c?mode=gi_t",
+  // Grupo de WhatsApp del lanzamiento: lo resuelve el panel de synx build (rewrite /grupo en
+  // next.config) y el kit le suma el email de quien se registró, así el clic queda medido.
+  linkComunidad: "/grupo/ed63d0dc89434ca6b3ba7ce721f29763",
 };
