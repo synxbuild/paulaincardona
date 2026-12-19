@@ -41,12 +41,12 @@ Borrar la variable `APLICACION_WEBHOOK_URL` de Vercel: la web ya no la usa.
 
 ## Cómo se usa
 
-Al entrar, cada uno elige quién es y pone la clave del equipo. Un closer arranca viendo sus leads; en el mismo
-selector están los de los demás.
+Se entra con la clave del equipo, la misma para todos, y todos ven todo. Cada lead muestra la inicial del closer que
+tiene asignado.
 
 **La lista.** El buscador encuentra por nombre, mail, teléfono, código o por lo que la persona escribió («deudas»).
 **Para hoy** junta los que tienen el próximo contacto para hoy o vencido. En **Filtros** se elige por inversión,
-área, interés y origen. Se actualiza sola cada 45 segundos.
+área, interés, closer y origen. Se actualiza sola cada 45 segundos.
 
 **La ficha.** Arriba, abrirle el WhatsApp, ver su roadmap o copiar el link para mandárselo. Después: lo que escribió
 con sus palabras, su perfil, el seguimiento, el recorrido, de dónde vino y el historial.
@@ -61,7 +61,7 @@ con sus palabras, su perfil, el seguimiento, el recorrido, de dónde vino y el h
 | Compró | Se pone solo, con el monto, cuando paga en Whop con el mismo mail |
 | No avanza | Se elige el motivo: así se ve por qué se pierden |
 
-Cada cambio queda en el historial con el nombre de quien lo hizo.
+Cada cambio queda en el historial con su fecha. Como la clave es una sola, no dice quién lo hizo.
 
 **Métricas.** Leads, agendados, ventas y plata vendida, por día y por closer; de qué origen y de qué campaña vienen;
 qué quieren, qué intentaron y cuánto invertirían; en qué pantalla abandonan el formulario, y lo que escribieron, para
@@ -90,8 +90,19 @@ siguen con su closer.
 
 WhatsApp no le avisa a ninguna web si un mensaje se mandó: para eso hace falta la API de WhatsApp Business.
 
-El origen sale de los links. Para saber de dónde viene cada uno, sumarles la marca: `/aplicar?utm_source=mail`,
-`?utm_source=whatsapp&utm_campaign=grupo-vip`.
+## Links y QR
+
+Para saber cuánta gente trae cada link al formulario, usar uno distinto en cada lugar:
+
+`https://masterclass.paulaincardona.com/ir/<canal>/<pieza>`
+
+Por ejemplo `/ir/webinar/qr-1`, `/ir/webinar/chat`, `/ir/mail` o `/ir/whatsapp/grupo-vip`. Cualquier nombre funciona sin
+tocar la web: letras sin acento, números y guiones. **Métricas → Links y QR** muestra de cada uno cuántos entraron,
+abrieron el formulario, aplicaron, agendaron y compraron, y cuánto se vendió.
+
+Los QR del webinar están en `docs/qr/`. Para hacer otro sirve cualquier generador de QR, con el link nuevo.
+
+Los links con `utm_source`, `utm_campaign` y `utm_content`, como los de los anuncios, también aparecen en esa tabla.
 
 ## Para tener en cuenta
 

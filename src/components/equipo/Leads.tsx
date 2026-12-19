@@ -4,14 +4,16 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BookOpen, CalendarCheck, CalendarClock, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import { PREGUNTAS } from "@/components/aplicar/preguntas";
-import { CLOSERS, ESTADOS, TEMPERATURAS, esCloser, type Closer, type Estado, type Miembro } from "./contenido";
+import { CLOSERS, ESTADOS, TEMPERATURAS, type Estado } from "./contenido";
 import { FichaLead } from "./FichaLead";
 import type { Lead } from "./lead";
 import { ALTO, Avatar, CAMPO, Interes, Pastilla, Vacio } from "./piezas";
 
+const SIN_CLOSER = "nadie";
+
 type Vista = "todos" | "hoy" | Estado;
-type Filtros = { inversion: string; temperatura: string; area: string; fuente: string };
-const SIN_FILTROS: Filtros = { inversion: "", temperatura: "", area: "", fuente: "" };
+type Filtros = { closer: string; inversion: string; temperatura: string; area: string; fuente: string };
+const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", area: "", fuente: "" };
 
 /** In the order they are worked. */
 const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ...(Object.entries(ESTADOS) as [Estado, string][])];
@@ -47,11 +49,9 @@ const opcionesDe = (id: string) => {
  * The closers' screen: the list on the left and the lead on the right; on the phone, one at a time. The
  * open lead goes in the address by its id (never the name), so «back» works and it can be shared.
  */
-export function Leads({ leads, quien, completo }: { leads: Lead[]; quien: Miembro; completo: boolean }) {
+export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean }) {
   const id = useSearchParams().get("lead");
   const abierto = leads.find((l) => l.id === id) ?? null;
-  // A closer starts with the leads that are theirs.
-  const [closer, setCloser] = useState<Closer | "" | "nadie">(() => (esCloser(quien) ? quien : ""));
   const [vista, setVista] = useState<Vista>("todos");
   const [filtros, setFiltros] = useState(SIN_FILTROS);
   const [orden, setOrden] = useState<"nuevos" | "interes">("nuevos");
@@ -64,7 +64,7 @@ export function Leads({ leads, quien, completo }: { leads: Lead[]; quien: Miembr
 
   const base = leads.filter(
     (l) =>
-      (closer === "" || (closer === "nadie" ? l.asignada === null : l.asignada === closer)) &&
+      (!filtros.closer || (l.asignada ?? SIN_CLOSER) === filtros.closer) &&
       (!filtros.inversion || l.inversion === filtros.inversion) &&
       (!filtros.temperatura || l.temperatura === filtros.temperatura) &&
       (!filtros.area || l.r.area === filtros.area) &&
@@ -75,12 +75,10 @@ export function Leads({ leads, quien, completo }: { leads: Lead[]; quien: Miembr
   if (orden === "interes") visibles.sort((a, b) => b.puntos / b.maximo - a.puntos / a.maximo);
   // Searching by name: the person goes before whoever just wrote that word.
   if (palabras.length > 0) visibles.sort((a, b) => Number(esElla(b, palabras)) - Number(esElla(a, palabras)));
-  // And she shows up even if another closer has her.
+  // And she shows up even if the filters leave her out.
   const enOtros = palabras.length > 0 && visibles.length === 0 ? leads.filter((l) => coincide(l, palabras)) : [];
 
-  const cuantos = (c: Closer | "nadie") => leads.filter((l) => (c === "nadie" ? l.asignada === null : l.asignada === c)).length;
   const limpiar = () => {
-    setCloser("");
     setVista("todos");
     setFiltros(SIN_FILTROS);
   };
@@ -89,29 +87,17 @@ export function Leads({ leads, quien, completo }: { leads: Lead[]; quien: Miembr
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[24rem_minmax(0,1fr)]">
       <div className={`min-h-0 flex-col border-r border-slate-200 bg-white ${abierto ? "hidden lg:flex" : "flex"}`}>
         <div className="space-y-2 p-3 pb-2">
-          <label className="relative block">
-            <span className="sr-only">Buscar leads</span>
-            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              type="search"
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              placeholder="Nombre, teléfono, mail, código o palabra"
-              className={`${CAMPO} ${ALTO} pl-9`}
-            />
-          </label>
           <div className="flex gap-2">
-            <label className="min-w-0 grow">
-              <span className="sr-only">Closer</span>
-              <select value={closer} onChange={(e) => setCloser(e.target.value as typeof closer)} className={`${CAMPO} ${ALTO}`}>
-                <option value="">Todos los closers ({leads.length})</option>
-                {(Object.entries(CLOSERS) as [Closer, string][]).map(([id, nombre]) => (
-                  <option key={id} value={id}>
-                    {id === quien ? `Mis leads (${cuantos(id)})` : `${nombre} (${cuantos(id)})`}
-                  </option>
-                ))}
-                <option value="nadie">Sin asignar ({cuantos("nadie")})</option>
-              </select>
+            <label className="relative min-w-0 grow">
+              <span className="sr-only">Buscar leads</span>
+              <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <input
+                type="search"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                placeholder="Nombre, teléfono o palabra"
+                className={`${CAMPO} ${ALTO} pl-9`}
+              />
             </label>
             <button
               type="button"
@@ -133,6 +119,12 @@ export function Leads({ leads, quien, completo }: { leads: Lead[]; quien: Miembr
                 valor={filtros.temperatura}
                 opciones={Object.entries(TEMPERATURAS)}
                 onCambio={(temperatura) => setFiltros({ ...filtros, temperatura })}
+              />
+              <Filtro
+                nombre="Closer"
+                valor={filtros.closer}
+                opciones={[...Object.entries(CLOSERS), [SIN_CLOSER, "Sin asignar"]]}
+                onCambio={(closer) => setFiltros({ ...filtros, closer })}
               />
               <Filtro nombre="Origen" valor={filtros.fuente} opciones={fuentes} onCambio={(fuente) => setFiltros({ ...filtros, fuente })} />
             </div>

@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { BarChart3, LogOut, RefreshCw, Users } from "lucide-react";
 import { salir } from "@/app/equipo/acciones";
-import { MIEMBROS, type Miembro } from "./contenido";
 
 const PAGINAS = [
   { href: "/equipo", nombre: "Leads", Icono: Users },
@@ -15,8 +14,8 @@ const PAGINAS = [
 /** New leads show up by themselves while the panel is on screen. */
 const CADA_MS = 45_000;
 
-/** Top bar of the panel: the two pages, refresh and who is in. */
-export function Barra({ quien }: { quien: Miembro }) {
+/** Top bar of the panel: the two pages, refresh and leave. */
+export function Barra() {
   const ruta = usePathname();
   const router = useRouter();
   const [actualizando, actualizar] = useTransition();
@@ -49,9 +48,6 @@ export function Barra({ quien }: { quien: Miembro }) {
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-1">
-        <span className="hidden px-2 text-sm text-slate-600 sm:inline">
-          Entraste como <strong className="font-medium text-slate-900">{MIEMBROS[quien]}</strong>
-        </span>
         <button
           type="button"
           onClick={() => actualizar(() => router.refresh())}
@@ -65,7 +61,7 @@ export function Barra({ quien }: { quien: Miembro }) {
         <form action={salir}>
           <button
             type="submit"
-            aria-label={`Salir (${MIEMBROS[quien]})`}
+            aria-label="Salir"
             title="Salir"
             className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:h-10 sm:w-10"
           >

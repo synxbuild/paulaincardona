@@ -1,11 +1,13 @@
 import { after } from "next/server";
 import { cookies } from "next/headers";
+import { LARGO_ENLACE } from "@/lib/enlace";
 import { PASO_ENVIADA } from "@/components/aplicar/preguntas";
 import { anotarDeLaWeb, anotarDelRoadmap, guardarPaso, hoy, type TipoWeb } from "@/lib/panel";
 import { COOKIE_ROADMAP, COOKIE_ROADMAP_EQUIPO, leerToken } from "@/lib/roadmap-token";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const DETALLE = /^[\w-]{0,40}$/;
+const ENLACE = /^[\p{L}\p{N}._/-]*$/u;
 const LARGO_MAXIMO = 600;
 
 const DEL_ROADMAP: readonly string[] = ["roadmap", "capitulo", "termino", "firma", "pdf"] satisfies TipoWeb[];
@@ -32,7 +34,8 @@ export async function POST(request: Request): Promise<Response> {
   if (typeof paso === "number") {
     // The last step is only counted by the form's own action, when the application is really sent.
     const valido = Number.isInteger(paso) && paso >= 0 && paso < PASO_ENVIADA && UUID.test(texto("sesion"));
-    if (valido) after(() => guardarPaso(texto("sesion"), paso));
+    const link = ENLACE.test(texto("link")) ? texto("link").slice(0, LARGO_ENLACE) : "";
+    if (valido) after(() => guardarPaso(texto("sesion"), paso, link));
     return listo;
   }
 

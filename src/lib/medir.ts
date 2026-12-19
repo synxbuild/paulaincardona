@@ -12,6 +12,7 @@ export function medir(datos: {
   /** For the form funnel: an anonymous visit and how far it got. */
   sesion?: string;
   paso?: number;
+  link?: string;
 }): void {
   try {
     const cuerpo = JSON.stringify(datos);

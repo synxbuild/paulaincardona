@@ -7,7 +7,7 @@ import { Leads } from "@/components/equipo/Leads";
 import { armarLead } from "@/components/equipo/lead";
 import { Vacio } from "@/components/equipo/piezas";
 import { TOPE, hoy, leerFichas } from "@/lib/panel";
-import { panelConfigurado, quienEntro } from "@/lib/panel-sesion";
+import { haySesion, panelConfigurado } from "@/lib/panel-sesion";
 
 export const metadata: Metadata = {
   title: "Leads · Panel de Paula Incardona",
@@ -26,15 +26,14 @@ export default function EquipoPage() {
 async function Contenido() {
   // The session reads the clock and the list comes from Supabase: nothing here can be prepared ahead.
   await io();
-  const quien = await quienEntro();
-  if (!quien) return <Entrada configurado={panelConfigurado()} />;
+  if (!(await haySesion())) return <Entrada configurado={panelConfigurado()} />;
   const fichas = await leerFichas();
   const dia = hoy();
   return (
     <div className="flex h-dvh flex-col">
-      <Barra quien={quien} />
+      <Barra />
       {fichas ? (
-        <Leads leads={fichas.map((f) => armarLead(f, dia))} quien={quien} completo={fichas.length < TOPE} />
+        <Leads leads={fichas.map((f) => armarLead(f, dia))} completo={fichas.length < TOPE} />
       ) : (
         <Vacio titulo="No se pudieron leer los leads" texto="Probá de nuevo en unos segundos. No se perdió nada." />
       )}

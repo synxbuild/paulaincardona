@@ -2,12 +2,12 @@
 
 import { useActionState } from "react";
 import { entrar, type EstadoEntrada } from "@/app/equipo/acciones";
-import { ENTRADA, MIEMBROS } from "./contenido";
+import { ENTRADA } from "./contenido";
 import { BOTON, CAMPO } from "./piezas";
 
 const inicial: EstadoEntrada = {};
 
-/** The door of the panel: who is coming in, and the password the team shares. */
+/** The door of the panel: one password, shared by the team. */
 export function Entrada({ configurado }: { configurado: boolean }) {
   const [estado, enviar, enviando] = useActionState(entrar, inicial);
 
@@ -17,21 +17,6 @@ export function Entrada({ configurado }: { configurado: boolean }) {
       <p className="mt-1 text-slate-600">{ENTRADA.texto}</p>
       {configurado ? (
         <form action={enviar} className="mt-6 space-y-5 rounded-xl border border-slate-200 bg-white p-5">
-          <fieldset>
-            <legend className="text-sm font-medium">{ENTRADA.quien}</legend>
-            {/* The key brings back the choice after a wrong password: React empties the form. */}
-            <div key={estado.quien} className="mt-2 grid grid-cols-2 gap-2">
-              {Object.entries(MIEMBROS).map(([id, nombre]) => (
-                <label
-                  key={id}
-                  className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 text-sm font-medium transition-colors hover:bg-slate-50 has-checked:border-blue-600 has-checked:bg-blue-50 has-checked:text-blue-800 has-focus-visible:ring-2 has-focus-visible:ring-blue-600/30"
-                >
-                  <input type="radio" name="quien" value={id} required defaultChecked={estado.quien === id} className="sr-only" />
-                  {nombre}
-                </label>
-              ))}
-            </div>
-          </fieldset>
           <label className="block">
             <span className="text-sm font-medium">{ENTRADA.campo}</span>
             <input name="clave" type="password" required autoComplete="current-password" className={`${CAMPO} mt-2 min-h-11`} />

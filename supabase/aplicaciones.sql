@@ -76,6 +76,9 @@ create table if not exists public.recorridos (
   paso smallint not null -- 0: saw /aplicar. Then one per screen of the form. The last one: sent it
 );
 
+alter table public.recorridos
+  add column if not exists link text not null default ''; -- the tagged link that opened the form: see src/lib/enlace.ts
+
 -- A visit never goes back: a late notice of an earlier step does not erase that the form was sent.
 create or replace function public.recorrido_avanza() returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -89,7 +92,7 @@ create or replace trigger recorrido_avanza before update on public.recorridos
   for each row execute function public.recorrido_avanza();
 
 create or replace view public.embudo with (security_invoker = true) as
-  select paso, count(*)::int as personas from public.recorridos group by paso;
+  select paso, count(*)::int as personas, link from public.recorridos group by paso, link;
 
 -- ---------- Access ----------
 alter table public.aplicaciones enable row level security;

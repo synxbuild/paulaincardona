@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Closer, Estado, Miembro, Motivo } from "@/components/equipo/contenido";
+import type { Closer, Estado, Motivo } from "@/components/equipo/contenido";
 import type { Calificacion } from "@/components/aplicar/preguntas";
 
 /**
@@ -24,6 +24,8 @@ export type Origen = {
   referente?: string;
   dispositivo?: string;
   ciudad?: string;
+  /** The tagged link she opened the form with: see lib/enlace.ts. */
+  link?: string;
 };
 
 export type Ficha = Calificacion & {
@@ -49,7 +51,7 @@ export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitu
 /** What the team does in the panel. */
 export type TipoEquipo = "chat" | "escribio" | "nota" | "estado" | "asignada" | "proximo";
 
-export type Movimiento = { tipo: TipoWeb | TipoEquipo; detalle: string; fecha: string; quien: Miembro | null };
+export type Movimiento = { tipo: TipoWeb | TipoEquipo; detalle: string; fecha: string; /** Null: the person herself, on the web. */ quien: "equipo" | null };
 
 export type Seguimiento = {
   estado: Estado;
@@ -145,7 +147,7 @@ export async function anotar(
   aplicacion: string,
   tipo: TipoWeb | TipoEquipo,
   detalle = "",
-  quien: Miembro | null = null,
+  quien: "equipo" | null = null,
 ): Promise<"nuevo" | "repetido" | "fallo"> {
   const { respuesta, codigo } = await pedir("movimientos", {
     method: "POST",
@@ -211,15 +213,18 @@ export function leerCompras(): Promise<CompraGuardada[] | null> {
 // ---------- Form funnel ----------
 
 /** How far this visit got. The browser only sends it when it moves forward. */
-export async function guardarPaso(sesion: string, paso: number): Promise<void> {
+export async function guardarPaso(sesion: string, paso: number, link: string): Promise<void> {
   await pedir("recorridos?on_conflict=sesion", {
     method: "POST",
     headers: { Prefer: "return=minimal,resolution=merge-duplicates" },
-    body: JSON.stringify({ sesion, paso }),
+    // Without a tag it is left out, so it never erases the one this visit already had.
+    body: JSON.stringify({ sesion, paso, ...(link && { link }) }),
   });
 }
 
-/** How many visits stopped at each step. */
-export function leerEmbudo(): Promise<{ paso: number; personas: number }[] | null> {
-  return leer("embudo?select=paso,personas");
+/** How many visits stopped at each step, by the link they came with. */
+export type TramoEmbudo = { paso: number; personas: number; link: string };
+
+export function leerEmbudo(): Promise<TramoEmbudo[] | null> {
+  return leer("embudo?select=paso,personas,link");
 }

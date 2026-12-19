@@ -1,3 +1,4 @@
+import { enlaceDe } from "@/lib/enlace";
 import { medir } from "@/lib/medir";
 
 const CLAVE = "aplicar-recorrido";
@@ -28,7 +29,7 @@ export function medirPaso(paso: number): void {
     const recorrido = leer();
     if (paso <= recorrido.paso) return;
     recorrido.paso = paso;
-    medir({ sesion: recorrido.sesion, paso });
+    medir({ sesion: recorrido.sesion, paso, link: enlaceDe(window.location.href) });
     sessionStorage.setItem(CLAVE, JSON.stringify(recorrido));
   } catch {
     /* the form works the same without it */

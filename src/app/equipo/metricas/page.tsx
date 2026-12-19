@@ -7,7 +7,7 @@ import { Metricas } from "@/components/equipo/Metricas";
 import { armarLead } from "@/components/equipo/lead";
 import { Vacio } from "@/components/equipo/piezas";
 import { hoy, leerCompras, leerEmbudo, leerFichas } from "@/lib/panel";
-import { panelConfigurado, quienEntro } from "@/lib/panel-sesion";
+import { haySesion, panelConfigurado } from "@/lib/panel-sesion";
 
 export const metadata: Metadata = {
   title: "Métricas · Panel de Paula Incardona",
@@ -25,13 +25,12 @@ export default function MetricasPage() {
 
 async function Contenido() {
   await io();
-  const quien = await quienEntro();
-  if (!quien) return <Entrada configurado={panelConfigurado()} />;
+  if (!(await haySesion())) return <Entrada configurado={panelConfigurado()} />;
   const [fichas, embudo, compras] = await Promise.all([leerFichas(), leerEmbudo(), leerCompras()]);
   const dia = hoy();
   return (
     <div className="min-h-dvh">
-      <Barra quien={quien} />
+      <Barra />
       {fichas ? (
         <Metricas leads={fichas.map((f) => armarLead(f, dia))} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
       ) : (

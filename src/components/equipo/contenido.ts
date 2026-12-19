@@ -9,10 +9,6 @@ import type { Camino, Temperatura } from "@/components/aplicar/preguntas";
 export const CLOSERS = { fran: "Fran", ismael: "Ismael", dani: "Dani", aldana: "Aldana" } as const;
 export type Closer = keyof typeof CLOSERS;
 
-/** Quienes pueden entrar al panel: los closers y quienes solo miran. */
-export const MIEMBROS = { ...CLOSERS, paula: "Paula", laureano: "Laureano" } as const;
-export type Miembro = keyof typeof MIEMBROS;
-
 /** En qué está cada lead. Los ids son los del control «estado» de supabase/aplicaciones.sql. */
 export const ESTADOS = {
   nueva: "Nuevo",
@@ -41,7 +37,6 @@ const es =
     typeof valor === "string" && Object.hasOwn(opciones, valor);
 
 export const esCloser = es(CLOSERS);
-export const esMiembro = es(MIEMBROS);
 export const esEstado = es(ESTADOS);
 export const esMotivo = es(MOTIVOS);
 
@@ -58,11 +53,9 @@ export const TEMPERATURAS: Record<Temperatura, string> = { caliente: "Caliente",
 export const ENTRADA = {
   titulo: "Panel del equipo",
   texto: "Los leads de Paula, con todo lo que contaron.",
-  quien: "¿Quién sos?",
   campo: "Clave del equipo",
   boton: "Entrar",
   entrando: "Entrando…",
   error: "La clave no es correcta.",
-  sinNombre: "Elegí quién sos.",
   sinConfigurar: "El panel todavía no está configurado: falta cargar la clave.",
 };

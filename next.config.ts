@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
       // El subdominio del equipo abre directo el panel. Va como redirección y no como rewrite para que la ruta
       // siga siendo /equipo: es la de la sesión, y así el panel no cuenta como visita a la landing del registro.
       { source: "/", has: [{ type: "host", value: "panel.paulaincardona.com" }], destination: "/equipo", permanent: false },
+      // Links cortos al formulario con su marca, para QR, chat y mails: /ir/webinar/qr-1. Cualquier nombre nuevo
+      // funciona sin tocar nada, y en Métricas se ve cuánta gente trajo cada uno.
+      { source: "/ir/:canal([\\w-]+)/:pieza([\\w-]+)", destination: "/aplicar?utm_source=:canal&utm_content=:pieza", permanent: false },
+      { source: "/ir/:canal([\\w-]+)", destination: "/aplicar?utm_source=:canal", permanent: false },
       { source: "/registro-webinar", destination: "/", permanent: false },
       { source: "/registro-webinar/gracias", destination: "/gracias", permanent: false },
     ];

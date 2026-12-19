@@ -2,11 +2,11 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { ENTRADA, LARGO_NOTA_EQUIPO, esCloser, esEstado, esMiembro, esMotivo } from "@/components/equipo/contenido";
+import { ENTRADA, LARGO_NOTA_EQUIPO, esCloser, esEstado, esMotivo } from "@/components/equipo/contenido";
 import { actualizarFicha, anotar, type Seguimiento } from "@/lib/panel";
-import { abrirSesion, cerrarSesion, quienEntro } from "@/lib/panel-sesion";
+import { abrirSesion, cerrarSesion, haySesion } from "@/lib/panel-sesion";
 
-export type EstadoEntrada = { error?: string; quien?: string };
+export type EstadoEntrada = { error?: string };
 
 /** What the panel can change of a lead. An empty text clears the field. */
 export type Cambios = { estado?: string; asignada?: string; proximo?: string; motivo?: string; venta?: string };
@@ -20,12 +20,10 @@ const VENTA_MAXIMA = 100_000;
 const CON_MILES = /^\d{1,3}([.,]\d{3})+$/;
 
 export async function entrar(_anterior: EstadoEntrada, datos: FormData): Promise<EstadoEntrada> {
-  const quien = String(datos.get("quien") ?? "");
-  if (!esMiembro(quien)) return { error: ENTRADA.sinNombre };
-  if (!(await abrirSesion(String(datos.get("clave") ?? "").slice(0, 200), quien))) {
+  if (!(await abrirSesion(String(datos.get("clave") ?? "").slice(0, 200)))) {
     // Slows down anyone trying passwords one after the other.
     await new Promise((seguir) => setTimeout(seguir, ESPERA_TRAS_ERROR_MS));
-    return { error: ENTRADA.error, quien };
+    return { error: ENTRADA.error };
   }
   redirect("/equipo");
 }
@@ -69,14 +67,13 @@ function validar(cambios: Cambios): Partial<Seguimiento> | null {
 
 /** Saves the follow-up of a lead and leaves it in her history. False if it could not be saved. */
 export async function guardarSeguimiento(id: string, cambios: Cambios): Promise<boolean> {
-  const quien = await quienEntro();
-  if (!quien || typeof id !== "string" || !UUID.test(id) || !cambios || typeof cambios !== "object") return false;
+  if (!(await haySesion()) || typeof id !== "string" || !UUID.test(id) || !cambios || typeof cambios !== "object") return false;
   if (Object.values(cambios).some((valor) => typeof valor !== "string")) return false;
   const validos = validar(cambios);
   if (!validos || !(await actualizarFicha(id, validos))) return false;
-  if (validos.estado) await anotar(id, "estado", validos.estado, quien);
-  if (validos.asignada !== undefined) await anotar(id, "asignada", validos.asignada ?? "", quien);
-  if (validos.proximo) await anotar(id, "proximo", validos.proximo, quien);
+  if (validos.estado) await anotar(id, "estado", validos.estado, "equipo");
+  if (validos.asignada !== undefined) await anotar(id, "asignada", validos.asignada ?? "", "equipo");
+  if (validos.proximo) await anotar(id, "proximo", validos.proximo, "equipo");
   // Brings the list again, with what the rest of the team changed in the meantime.
   refresh();
   return true;
@@ -84,10 +81,9 @@ export async function guardarSeguimiento(id: string, cambios: Cambios): Promise<
 
 /** Adds a note to the history. Notes are never erased nor replaced: two people can write at once. */
 export async function agregarNota(id: string, texto: string): Promise<boolean> {
-  const quien = await quienEntro();
-  if (!quien || typeof id !== "string" || !UUID.test(id) || typeof texto !== "string") return false;
+  if (!(await haySesion()) || typeof id !== "string" || !UUID.test(id) || typeof texto !== "string") return false;
   const nota = texto.trim().slice(0, LARGO_NOTA_EQUIPO);
-  if (!nota || (await anotar(id, "nota", nota, quien)) !== "nuevo") return false;
+  if (!nota || (await anotar(id, "nota", nota, "equipo")) !== "nuevo") return false;
   refresh();
   return true;
 }
@@ -97,9 +93,8 @@ export async function agregarNota(id: string, texto: string): Promise<boolean> {
  * only the closer can see. Either way the conversation has started, so a new lead moves on by itself.
  */
 export async function marcarContacto(id: string, tipo: "chat" | "escribio"): Promise<boolean> {
-  const quien = await quienEntro();
-  if (!quien || typeof id !== "string" || !UUID.test(id) || (tipo !== "chat" && tipo !== "escribio")) return false;
-  if ((await anotar(id, tipo, "", quien)) !== "nuevo") return false;
+  if (!(await haySesion()) || typeof id !== "string" || !UUID.test(id) || (tipo !== "chat" && tipo !== "escribio")) return false;
+  if ((await anotar(id, tipo, "", "equipo")) !== "nuevo") return false;
   await actualizarFicha(id, { estado: "contactada" }, ["nueva"]);
   refresh();
   return true;

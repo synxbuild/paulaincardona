@@ -1,7 +1,7 @@
 import { CAMINOS, CLOSERS, ESTADOS, MOTIVOS, TEMPERATURAS } from "@/components/equipo/contenido";
 import { armarLead, type Lead } from "@/components/equipo/lead";
 import { hoy, leerFichas } from "@/lib/panel";
-import { quienEntro } from "@/lib/panel-sesion";
+import { haySesion } from "@/lib/panel-sesion";
 
 const COLUMNAS: [string, (lead: Lead) => string | number | null][] = [
   ["Fecha", (l) => l.cuando],
@@ -29,7 +29,7 @@ const COLUMNAS: [string, (lead: Lead) => string | number | null][] = [
   ["Qué necesita", (l) => l.r.falta],
   ["Sigue a Paula", (l) => l.r.sigue],
   ["Origen", (l) => l.fuente],
-  ...["Primera visita", "Aplicó desde"].map((dato): [string, (lead: Lead) => string] => [dato, (l) => l.origen.find(([nombre]) => nombre === dato)?.[1] ?? ""]),
+  ...["Primera visita", "Aplicó desde", "Link"].map((dato): [string, (lead: Lead) => string] => [dato, (l) => l.origen.find(([nombre]) => nombre === dato)?.[1] ?? ""]),
   ["Dispositivo", (l) => l.dispositivo],
   ["Abrió WhatsApp", (l) => l.pasos.whatsapp],
   ["Escribió", (l) => l.pasos.escribio],
@@ -48,7 +48,7 @@ function celda(valor: string | number | null | undefined): string {
 
 /** Every lead in a spreadsheet, for Excel in Spanish (semicolons) and Google Sheets. */
 export async function GET(): Promise<Response> {
-  if (!(await quienEntro())) return new Response("Entrá al panel para descargarla.", { status: 401 });
+  if (!(await haySesion())) return new Response("Entrá al panel para descargarla.", { status: 401 });
   const fichas = await leerFichas();
   if (!fichas) return new Response("No se pudieron leer los leads. Probá de nuevo.", { status: 502 });
   const dia = hoy();

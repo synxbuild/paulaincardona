@@ -383,8 +383,6 @@ function Historial({ lead }: { lead: Lead }) {
           <li key={lead.historial.length - i} className="text-sm">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="text-slate-900">
-                {h.quien && <strong className="font-medium">{h.quien}</strong>}
-                {h.quien && " · "}
                 {h.texto}
               </span>
               <span className="text-xs tabular-nums text-slate-500">{h.cuando}</span>

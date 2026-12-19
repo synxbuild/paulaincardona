@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { PASO_ENVIADA, PREGUNTAS } from "@/components/aplicar/preguntas";
-import type { CompraGuardada } from "@/lib/panel";
+import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
 import { CLOSERS, MOTIVOS, TEMPERATURAS, type Closer } from "./contenido";
 import type { Lead } from "./lead";
 import { ALTO, Avatar, BOTON_CLARO, CAMPO, Vacio } from "./piezas";
@@ -66,7 +66,7 @@ const PASOS_FORMULARIO: Record<string, string> = {
 };
 
 /** People who reached each step: whoever got further also went through the ones before. */
-function armarEmbudo(embudo: { paso: number; personas: number }[]): Renglon[] {
+function armarEmbudo(embudo: TramoEmbudo[]): Renglon[] {
   const nombres = [
     "Vieron la página",
     "Abrieron el formulario",
@@ -80,6 +80,16 @@ function armarEmbudo(embudo: { paso: number; personas: number }[]): Renglon[] {
   }));
 }
 
+/** Each tagged link and how many people from it reached a step, the busiest first. */
+function enlaces(embudo: TramoEmbudo[]) {
+  return [...new Set(embudo.map((e) => e.link))]
+    .map((link) => ({
+      link,
+      llegaron: (paso: number) => embudo.filter((e) => e.link === link && e.paso >= paso).reduce((suma, e) => suma + e.personas, 0),
+    }))
+    .sort((a, b) => b.llegaron(0) - a.llegaron(0));
+}
+
 /** What the leads say and do, all together: for marketing (who comes and what hurts) and for sales (who closes). */
 export function Metricas({
   leads: todos,
@@ -87,7 +97,7 @@ export function Metricas({
   compras,
 }: {
   leads: Lead[];
-  embudo: { paso: number; personas: number }[] | null;
+  embudo: TramoEmbudo[] | null;
   /** Sales whose email did not match any application. */
   compras: CompraGuardada[];
 }) {
@@ -146,6 +156,23 @@ export function Metricas({
         <Numero nombre="Vendido" valor={dolares(vendido(leads) + sinAplicar)} detalle={conMonto > 0 ? `${dolares((vendido(leads) + sinAplicar) / conMonto)} por persona` : "Todavía sin ventas"} />
         <Numero nombre="Primer contacto" valor={espera(mediana(leads.flatMap((l) => l.respuesta ?? [])))} detalle="Tiempo típico del equipo" />
       </dl>
+
+      {embudo && embudo.some((e) => e.link) && (
+        <Tarjeta titulo="Links y QR" nota="Cuánta gente trajo cada link con marca y qué hizo después. Desde que se mide, sin los filtros de arriba.">
+          <Tabla columnas={["Link", "Entraron", "Abrieron el formulario", "Aplicaron", "Agendaron", "Compraron", "Vendido"]}>
+            {enlaces(embudo).map(({ link, llegaron }) => {
+              const suyos = todos.filter((l) => l.link === link);
+              return (
+                <Fila
+                  key={link}
+                  titulo={link || "Sin marca"}
+                  valores={[llegaron(0), llegaron(1), llegaron(PASO_ENVIADA), suyos.filter(agendo).length, suyos.filter(compro).length, dolares(vendido(suyos))]}
+                />
+              );
+            })}
+          </Tabla>
+        </Tarjeta>
+      )}
 
       {total === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white">

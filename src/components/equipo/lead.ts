@@ -4,9 +4,9 @@
 import { PREGUNTAS, type Camino, type Temperatura } from "@/components/aplicar/preguntas";
 import type { FichaGuardada, Movimiento, Origen, Utm } from "@/lib/panel";
 import { linkChat } from "@/lib/whatsapp";
-import { CLOSERS, ESTADOS, MIEMBROS, type Closer, type Estado, type Miembro, type Motivo } from "./contenido";
+import { CLOSERS, ESTADOS, type Closer, type Estado, type Motivo } from "./contenido";
 
-export type Hecho = { texto: string; cuando: string; quien: string; nota?: string };
+export type Hecho = { texto: string; cuando: string; nota?: string };
 
 export type Lead = {
   id: string;
@@ -40,6 +40,8 @@ export type Lead = {
   /** Respuestas de preguntas que ya no están en el formulario. */
   otras: { pregunta: string; respuesta: string }[];
   fuente: string;
+  /** El link con marca con el que abrió el formulario: «webinar/qr-1». */
+  link: string;
   origen: [string, string][];
   dispositivo: string;
   ciudad: string;
@@ -80,6 +82,7 @@ const CANALES: [RegExp, string][] = [
   [/^(tt|tiktok)/, "TikTok"],
   [/^(yt|youtu)/, "YouTube"],
   [/google|adwords/, "Google"],
+  [/^webinar/, "Webinar"],
   [/instagram\./, "Instagram"],
   [/facebook\./, "Facebook"],
 ];
@@ -141,10 +144,12 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
     detalle: { nivel: detalleDe("nivel", r.nivel), area: detalleDe("area", r.area) },
     otras: ficha.respuestas.filter((x) => !PREGUNTAS.some((p) => p.id === (x.id ?? idDe(x.pregunta)))),
     fuente: fuenteDe(origen),
+    link: origen?.link ?? "",
     origen: (
       [
         ["Primera visita", describir(origen?.primera) || (origen?.meta ? "Un link de Instagram o Facebook" : "")],
         ["Aplicó desde", describir(origen?.ultima)],
+        ["Link", origen?.link ?? ""],
         ["Venía de", origen?.referente ?? ""],
         ["Dispositivo", origen?.dispositivo ?? ""],
         ["Ciudad", [origen?.ciudad, ficha.pais].filter(Boolean).join(", ")],
@@ -167,7 +172,7 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
       compro: primero("compro"),
     },
     respuesta: contacto ? Math.max(0, Math.round((Date.parse(contacto.fecha) - Date.parse(ficha.fecha)) / 60_000)) : null,
-    historial: [...ficha.movimientos.flatMap((m) => hechoDe(m) ?? []), { texto: "Completó el formulario", cuando: escribir(ficha.fecha), quien: "" }],
+    historial: [...ficha.movimientos.flatMap((m) => hechoDe(m) ?? []), { texto: "Completó el formulario", cuando: escribir(ficha.fecha) }],
   };
 }
 
@@ -217,28 +222,24 @@ const DE_LA_PERSONA: Partial<Record<Movimiento["tipo"], string>> = {
 };
 
 /** Una línea del historial. Los capítulos no van: ya se ven como avance de lectura. */
-function hechoDe({ tipo, detalle, fecha, quien }: Movimiento): Hecho | null {
-  const base = { cuando: escribir(fecha), quien: quien ? nombreDe(quien) : "" };
+function hechoDe({ tipo, detalle, fecha }: Movimiento): Hecho | null {
+  const base = { cuando: escribir(fecha) };
   switch (tipo) {
     case "capitulo":
       return null;
     case "nota":
       return { ...base, texto: "Nota", nota: detalle };
     case "chat":
-      return { ...base, texto: "Le abrió el chat" };
+      return { ...base, texto: "El equipo le abrió el chat" };
     case "escribio":
-      return { ...base, texto: "Marcó que le escribió" };
+      return { ...base, texto: "Escribió por WhatsApp" };
     case "estado":
       return { ...base, texto: `Pasó a «${ESTADOS[detalle as Estado] ?? detalle}»` };
     case "asignada":
-      return { ...base, texto: detalle ? `Asignó el lead a ${CLOSERS[detalle as Closer] ?? detalle}` : "Dejó el lead sin asignar" };
+      return { ...base, texto: detalle ? `Asignado a ${CLOSERS[detalle as Closer] ?? detalle}` : "Quedó sin asignar" };
     case "proximo":
       return { ...base, texto: `Próximo contacto: ${escribir(detalle)}` };
     default:
       return { ...base, texto: DE_LA_PERSONA[tipo] ?? tipo };
   }
-}
-
-function nombreDe(quien: Miembro): string {
-  return MIEMBROS[quien] ?? quien;
 }

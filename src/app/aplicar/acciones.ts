@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { enlaceDe } from "@/lib/enlace";
 import { datosDeAtribucion } from "@/lib/ingesta";
 import { enviarRegistroAMeta } from "@/lib/meta-capi";
 import { sumarAlGrupo } from "@/lib/mailerlite";
@@ -80,6 +81,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   const codigo = eventId.replace(/-/g, "").slice(0, 6).toUpperCase();
   const occurredAt = new Date();
   const landingUrl = String(datos.get("landing_url") ?? "").slice(0, 2000) || undefined;
+  const enlace = enlaceDe(landingUrl ?? "");
   const atribucion = await datosDeAtribucion();
   const atribucionSierra = atribucionDe(datos);
 
@@ -106,7 +108,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
     // The same closer whose WhatsApp or calendar she is about to see.
     asignada: closerDe(destino, codigo),
-    origen: origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)),
+    origen: { ...origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)), link: enlace || undefined },
   };
   const sesion = String(datos.get("sesion") ?? "");
 
@@ -138,7 +140,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     });
     if (!mailerlite.ok) console.warn(`APLICACION_SIN_MAILERLITE ${codigo} ${mailerlite.motivo}`);
   });
-  if (UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA));
+  if (UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA, enlace));
   after(() =>
     registrarLead({ id: eventId, email: contacto.email, name: contacto.nombre, phone: contacto.telefono, ...atribucionSierra }),
   );
