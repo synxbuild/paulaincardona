@@ -7,6 +7,11 @@
 }
 
 @media print {
+  /* A slightly smaller base size on paper: every rem-based size and gap shrinks with it, so each section fits its sheet. */
+  html {
+    font-size: 14.5px;
+  }
+
   /* Scroll-driven animations would leave pieces half transparent on paper. */
   *,
   *::before,

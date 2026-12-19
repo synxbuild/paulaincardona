@@ -203,3 +203,89 @@
     content: none;
   }
 }
+
+/* ---------- Sheets: the structure of the reference roadmap, with the masterclass branding ----------
+   Every chapter is a framed sheet: Mist Green paper with a faint grid, a double navy frame, titles in
+   Archivo with the sky-blue shadow and burgundy for what to look at, as on the masterclass landing.
+   «oscuro» sheets (cover, mantra) are navy, like the landing's dark strip. */
+
+.pizarra {
+  --color-vino: #a12323;
+  color: var(--color-tinta);
+  background-color: var(--color-crema);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgb(183 204 227 / 0.35), transparent 60%),
+    linear-gradient(rgb(28 36 48 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(28 36 48 / 0.045) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+}
+.pizarra-oscura {
+  --color-vino: #e07a6f;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgb(183 204 227 / 0.12), transparent 60%),
+    linear-gradient(rgb(224 228 222 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(224 228 222 / 0.035) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+}
+
+/* The double frame of each sheet. */
+.marco {
+  position: absolute;
+  inset: 10px;
+  border: 1.5px solid rgb(28 36 48 / 0.55);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.marco::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(114 16 16 / 0.35);
+  border-radius: 3px;
+}
+.pizarra-oscura .marco {
+  border-color: rgb(183 204 227 / 0.5);
+}
+.pizarra-oscura .marco::after {
+  border-color: rgb(183 204 227 / 0.22);
+}
+
+/* Titles as on the landing: Archivo black, sky-blue shadow, burgundy for the highlight. */
+.pizarra h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-size: 1.6rem;
+  line-height: 1.08;
+  text-shadow: 3px 3px 0 var(--color-cielo);
+}
+@media (width >= 40rem) {
+  .pizarra h2 {
+    font-size: 2.1rem;
+  }
+}
+.pizarra-oscura h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-size: 1.6rem;
+  line-height: 1.08;
+}
+
+/* Pieces written for other backgrounds, on the green sheet. */
+.pizarra :is(.bg-white, .bg-white\/60) {
+  background-color: #fbfcfa;
+}
+/* A card that stands out from the sage sheet: near-white, a firm edge and the landing's sky-blue offset shadow. */
+.tarjeta {
+  background-color: #fbfcfa;
+  border: 1px solid rgb(28 36 48 / 0.3);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--color-cielo);
+}
+.tarjeta-activa {
+  background-color: #fbfcfa;
+  border: 2px solid var(--color-acento);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 rgb(114 16 16 / 0.22);
+}

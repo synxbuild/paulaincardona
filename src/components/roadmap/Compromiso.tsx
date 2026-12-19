@@ -26,9 +26,9 @@ export function Compromiso({ nombre, codigo }: { nombre: string; codigo: string 
           <button
             type="button"
             onClick={() => guardar({ firma: FECHA.format(new Date()) })}
-            className="inline-flex min-h-14 items-center gap-3 rounded-full bg-crema px-8 text-base font-semibold text-tinta print:hidden"
+            className="inline-flex min-h-14 items-center gap-3 rounded-[10px] bg-[linear-gradient(135deg,#a12323,#721010,#4a0909)] px-8 text-[13px] font-semibold uppercase tracking-[0.16em] text-crema shadow-[0_10px_24px_-12px_rgba(114,16,16,.7)] transition hover:brightness-110 print:hidden"
           >
-            <PenLine aria-hidden className="h-5 w-5 text-acento" strokeWidth={2.2} />
+            <PenLine aria-hidden className="h-5 w-5 text-crema" strokeWidth={2.2} />
             {boton}
           </button>
           <p className="hidden w-[24rem] border-b border-crema/50 pb-1 text-left text-sm text-linea print:block">{papel}</p>
