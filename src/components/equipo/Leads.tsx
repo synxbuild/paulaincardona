@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { BookOpen, CalendarCheck, CalendarClock, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import { PREGUNTAS } from "@/components/aplicar/preguntas";
 import type { CompraGuardada } from "@/lib/panel";
+import { cierreDe } from "./CerrarLead";
 import { CLOSERS, ESTADOS, TEMPERATURAS, type Estado } from "./contenido";
 import { FichaLead } from "./FichaLead";
 import type { Lead } from "./lead";
@@ -286,6 +287,7 @@ function Filtro({ nombre, valor, opciones, onCambio }: { nombre: string; valor: 
 /** One lead in the list: who, how much, what hurts and how far they got. */
 function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
   const { pasos, proximo } = lead;
+  const cierre = cierreDe(lead);
   return (
     <li className="[contain-intrinsic-size:auto_7.5rem] [content-visibility:auto]">
       <a
@@ -310,8 +312,15 @@ function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
         <span className="mt-0.5 line-clamp-1 text-sm text-slate-600">{lead.r.dolor}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600">
           <Pastilla estado={lead.estado} />
-          {lead.programa && <span>{lead.inversion}</span>}
-          {lead.programa ? <Interes temperatura={lead.temperatura} /> : <span>Pidió el roadmap</span>}
+          {/* Once closed, what she bought (or why not) matters more than what she said she would invest. */}
+          {cierre ? (
+            <span className="font-medium text-slate-900">{cierre}</span>
+          ) : (
+            <>
+              {lead.programa && <span>{lead.inversion}</span>}
+              {lead.programa ? <Interes temperatura={lead.temperatura} /> : <span>Pidió el roadmap</span>}
+            </>
+          )}
           <span className="ml-auto flex items-center gap-2 text-slate-500">
             {proximo && proximo.urgencia !== "despues" && <Senal Icono={CalendarClock} texto={proximo.urgencia === "hoy" ? "Contacto para hoy" : "Contacto vencido"} color="text-red-700" />}
             {pasos.whatsapp && <Senal Icono={MessageCircle} texto="Abrió WhatsApp" color="text-emerald-700" />}

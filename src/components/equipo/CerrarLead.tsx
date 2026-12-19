@@ -13,13 +13,17 @@ export type Cierre = "vendido" | "no-avanza";
 const NUMERO = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
 const DIA = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", timeZone: "America/Argentina/Buenos_Aires" });
 
+/** How it ended, in one line: «Escuela MAG ANUAL · USD 777», or why not. Empty while it is open or nobody noted it. */
+export function cierreDe({ estado, ticket, venta, motivo }: Lead): string {
+  if (estado === "compro") return [ticket && TICKETS[ticket].nombre, venta !== null && `USD ${NUMERO.format(venta)}`].filter(Boolean).join(" · ");
+  return estado === "descartada" && motivo ? MOTIVOS[motivo] : "";
+}
+
 /** How it ended, at the top of the sheet: what was sold and whether Whop saw the payment, or why not. */
 export function Resultado({ lead, onCorregir }: { lead: Lead; onCorregir: (como: Cierre) => void }) {
   if (lead.estado !== "compro" && lead.estado !== "descartada") return null;
   const vendido = lead.estado === "compro";
-  const titulo = vendido
-    ? ["Vendido", lead.ticket && TICKETS[lead.ticket].nombre, lead.venta !== null && `USD ${NUMERO.format(lead.venta)}`].filter(Boolean).join(" · ")
-    : ["No avanza", lead.motivo && MOTIVOS[lead.motivo]].filter(Boolean).join(" · ");
+  const titulo = [vendido ? "Vendido" : "No avanza", cierreDe(lead)].filter(Boolean).join(" · ");
   const detalle = !vendido
     ? ""
     : lead.pasos.compro
