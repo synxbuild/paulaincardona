@@ -19,7 +19,7 @@ import { PlanTresMeses } from "./PlanTresMeses";
 import { PracticaDiaria } from "./PracticaDiaria";
 import { CIERRE, PORTADA } from "./secciones";
 import { CAPITULOS, PAGINA as TEXTOS, PILARES, PROXIMO_PASO, personalizar, recortar } from "./contenido";
-import { BORRADOR, FALTA, MESES, SIGUE, fraseIntentos, type Respuestas, type Roadmap } from "./perfiles";
+import { FALTA, MESES, SIGUE, fraseIntentos, type Respuestas, type Roadmap } from "./perfiles";
 
 const ETIQUETA = "text-xs font-semibold uppercase tracking-[0.2em]";
 
@@ -82,7 +82,6 @@ export function RoadmapPersonal({
 
   return (
     <>
-      {BORRADOR && <p className="bg-amber-200 px-4 py-2 text-center text-xs font-semibold text-tinta print:hidden">{PAGINA.aviso}</p>}
 
       <main>
         {/* Cover */}

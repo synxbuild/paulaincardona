@@ -7,9 +7,8 @@
 //  · INTENTOS, SIGUE y FALTA: frases que aparecen según lo que marcó la persona.
 // Además, el roadmap cita textual lo que escribió en las preguntas abiertas.
 //
-// ⚠ BORRADOR: textos provisorios hasta tener el material de Paula. Lo que está entre [corchetes] es
-// parte de su método y lo completa Paula. Al terminar, pasar BORRADOR a false (saca el aviso de la
-// página y apaga /roadmap/muestra).
+// ⚠ BORRADOR: Paula todavía tiene que aprobar los textos. La persona no ve ningún aviso. Mientras sea
+// true se puede abrir /roadmap/muestra, para revisarlos; al terminar, pasarlo a false la apaga.
 // Lo que cambia según a quién le hablamos va como {femenino|masculino} (ver src/lib/trato.ts).
 // Nada de porcentajes, mediciones del cuerpo, precios ni promesas: solo lo que la persona respondió.
 

@@ -34,7 +34,6 @@ export const ACCESO = {
  * Las secciones se numeran solas (01, 02…).
  */
 export const PAGINA = {
-  aviso: "Borrador: textos provisorios hasta tener el material de Paula",
   salir: { pregunta: "¿No sos", boton: "Entrar con otro mail" },
   guardar: "Guardar como PDF",
   guardarAyuda: "En la pantalla que se abre, elegí «Guardar como PDF».",
