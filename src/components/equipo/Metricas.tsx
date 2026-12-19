@@ -6,6 +6,7 @@ import { PASO_ENVIADA, PREGUNTAS } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
 import { CLOSERS, MOTIVOS, TEMPERATURAS, type Closer } from "./contenido";
 import type { Lead } from "./lead";
+import { closerDelPerfil, usePerfil } from "./perfil";
 import { ALTO, Avatar, BOTON_CLARO, CAMPO, Vacio } from "./piezas";
 
 const DIA = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
@@ -102,7 +103,10 @@ export function Metricas({
   compras: CompraGuardada[];
 }) {
   const [dia, setDia] = useState("");
-  const [closer, setCloser] = useState<Closer | "">("");
+  // Starts with whoever is using the panel, until someone else is chosen.
+  const mio = closerDelPerfil(usePerfil());
+  const [elegido, setElegido] = useState<Closer | "" | null>(null);
+  const closer = elegido ?? mio ?? "";
   const dias = [...new Set(todos.map((l) => l.dia))].sort().reverse();
   const leads = todos.filter((l) => (!dia || l.dia === dia) && (!closer || l.asignada === closer));
   const total = leads.length;
@@ -133,7 +137,7 @@ export function Metricas({
         </label>
         <label className="min-w-0 grow sm:grow-0">
           <span className="sr-only">Closer</span>
-          <select value={closer} onChange={(e) => setCloser(e.target.value as Closer | "")} className={`${CAMPO} ${ALTO}`}>
+          <select value={closer} onChange={(e) => setElegido(e.target.value as Closer | "")} className={`${CAMPO} ${ALTO}`}>
             <option value="">Todo el equipo</option>
             {Object.entries(CLOSERS).map(([id, nombre]) => (
               <option key={id} value={id}>

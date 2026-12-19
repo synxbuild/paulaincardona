@@ -26,14 +26,18 @@ publicar: MailerLite ignora los campos que no existen, y el mail saldría con el
 - `Roadmap · Aplicaciones`
 - `Roadmap · Reenviar link`
 
-### 3. Dos automatizaciones, las dos con el email `docs/emails/roadmap.html`
+### 3. Dos automatizaciones, las dos con el email `docs/emails/roadmap.html` al final
 
 | | Entrega | Reenvío |
 |---|---|---|
 | Disparador: joins a group | `Roadmap · Aplicaciones` | `Roadmap · Reenviar link` |
 | Allow subscribers re-enter automation | no | **sí** |
-| Espera antes del mail (paso Delay) | **10 minutos** | ninguna |
-| Asunto | Tu roadmap 2027 ya está listo | Acá está el link de tu roadmap |
+| Mail al instante | `docs/emails/aplicacion-recibida.html` | ninguno |
+| Espera antes del roadmap (paso Delay) | **10 minutos** | ninguna |
+| Asunto del roadmap | Tu roadmap 2027 ya está listo | Acá está el link de tu roadmap |
+
+El orden de la entrega es: entra al grupo → mail al instante (asunto: *¡Gracias por aplicar! Tu roadmap llega en 10
+minutos*) → espera → mail del roadmap. El primero también nombra los 10 minutos.
 
 **Por qué 10 minutos y no al instante** (Laureano, 19/12): al terminar, la persona va directo a WhatsApp o
 a la agenda. Esos minutos alcanzan para que escriba o elija su horario antes de abrir el regalo, y el roadmap no

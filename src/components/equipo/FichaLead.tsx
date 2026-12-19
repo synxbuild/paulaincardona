@@ -1,36 +1,51 @@
 "use client";
 
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
-import { ArrowLeft, Check, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply, Sparkles } from "lucide-react";
 import { agregarNota, guardarSeguimiento, marcarContacto, type Cambios } from "@/app/equipo/acciones";
 import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO, MOTIVOS } from "./contenido";
 import type { Lead } from "./lead";
+import { promptDe } from "./prompt";
 import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Interes, Pastilla, Seccion } from "./piezas";
 
 /** Everything about one lead: what to know before talking on the left, and what to do next on the right. */
-export function FichaLead({ lead }: { lead: Lead }) {
+export function FichaLead({ lead, siguiente }: { lead: Lead; siguiente: { cuantos: number; abrir: () => void } | null }) {
   const porWhatsapp = lead.camino === "whatsapp";
+  const pasar = (cuando: string) =>
+    siguiente && (
+      <button type="button" onClick={siguiente.abrir} className={`${BOTON_CLARO} ml-auto ${cuando}`}>
+        Siguiente <span className="tabular-nums text-slate-500">{siguiente.cuantos}</span>
+        <span className="sr-only">sin atender</span>
+        <ArrowRight aria-hidden className="h-4 w-4" />
+      </button>
+    );
 
   return (
     <article className="@container relative min-h-0 overflow-y-auto overscroll-contain">
       <header className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
-        <button
-          type="button"
-          onClick={() => window.history.pushState(null, "", "/equipo")}
-          className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-slate-600 lg:hidden"
-        >
-          <ArrowLeft aria-hidden className="h-4 w-4" /> Todos los leads
-        </button>
+        <div className="mb-2 flex items-center lg:hidden">
+          <button
+            type="button"
+            onClick={() => window.history.pushState(null, "", "/equipo")}
+            className="-ml-2 inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-slate-600"
+          >
+            <ArrowLeft aria-hidden className="h-4 w-4" /> Todos los leads
+          </button>
+          {pasar("")}
+        </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{lead.nombre}</h2>
           <Pastilla estado={lead.estado} />
+          {pasar("max-lg:hidden")}
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-600">
           <span className="font-medium text-slate-900">{lead.inversion}</span>
           <Interes temperatura={lead.temperatura} />
           <span>{CAMINOS[lead.camino] ?? lead.camino}</span>
           <Avatar closer={lead.asignada} conNombre />
-          <span>Aplicó el {lead.cuando}</span>
+          <span>
+            Aplicó el {lead.cuando} ({lead.hace})
+          </span>
         </div>
         <Acciones lead={lead} />
       </header>
@@ -101,16 +116,8 @@ export function FichaLead({ lead }: { lead: Lead }) {
 }
 
 function Acciones({ lead }: { lead: Lead }) {
-  const [copiado, setCopiado] = useState(false);
   const [marcando, marcar] = useTransition();
   const [falla, setFalla] = useState(false);
-
-  async function copiar() {
-    if (!lead.roadmap) return;
-    await navigator.clipboard.writeText(lead.roadmap).catch(() => {});
-    setCopiado(true);
-    window.setTimeout(() => setCopiado(false), 2000);
-  }
 
   return (
     <div className="mt-4 flex flex-wrap gap-2">
@@ -137,22 +144,46 @@ function Acciones({ lead }: { lead: Lead }) {
           <MessageSquareReply aria-hidden className="h-4 w-4" /> {falla ? "No se guardó. Reintentar" : "Me escribió"}
         </button>
       )}
+      <Copiar texto={() => promptDe(lead)} Icono={Sparkles} title="Todo lo que contó, listo para pegar en ChatGPT, Claude o la que uses. Va sin apellido, teléfono ni mail.">
+        Copiar para mi IA
+      </Copiar>
       {lead.roadmap && (
         <>
           {/* «?equipo»: the team reading it does not count as the lead reading it. */}
           <a href={`${lead.roadmap}?equipo`} target="_blank" rel="noreferrer" className={BOTON_CLARO}>
-            <ExternalLink aria-hidden className="h-4 w-4" /> Ver su roadmap
+            <ExternalLink aria-hidden className="h-4 w-4" /> Ver roadmap
           </a>
-          <button type="button" onClick={copiar} className={BOTON_CLARO}>
-            {copiado ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
-            <span aria-live="polite">{copiado ? "Copiado" : "Copiar link para mandarle"}</span>
-          </button>
+          <Copiar texto={() => lead.roadmap ?? ""} Icono={Copy}>
+            Copiar link para mandarle
+          </Copiar>
         </>
       )}
       <a href={`mailto:${lead.email}`} className={BOTON_CLARO}>
         <Mail aria-hidden className="h-4 w-4" /> Mail
       </a>
     </div>
+  );
+}
+
+function Copiar({ texto, Icono, title, children }: { texto: () => string; Icono: typeof Copy; title?: string; children: ReactNode }) {
+  const [aviso, setAviso] = useState("");
+
+  async function copiar() {
+    let bien = true;
+    try {
+      await navigator.clipboard.writeText(texto());
+    } catch {
+      bien = false;
+    }
+    setAviso(bien ? "Copiado" : "No se pudo copiar");
+    window.setTimeout(() => setAviso(""), 2500);
+  }
+
+  return (
+    <button type="button" onClick={copiar} title={title} className={BOTON_CLARO}>
+      {aviso === "Copiado" ? <Check aria-hidden className="h-4 w-4 text-emerald-700" /> : <Icono aria-hidden className="h-4 w-4" />}
+      <span aria-live="polite">{aviso || children}</span>
+    </button>
   );
 }
 

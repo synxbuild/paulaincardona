@@ -44,11 +44,22 @@ Borrar la variable `APLICACION_WEBHOOK_URL` de Vercel: la web ya no la usa.
 Se entra con la clave del equipo, la misma para todos, y todos ven todo. Cada lead muestra la inicial del closer que
 tiene asignado.
 
+**El perfil.** La primera vez en cada navegador pregunta quién sos. Eso solo decide qué se ve primero: cada closer ve
+**Mis leads** y pasa a **Todo el equipo** cuando quiere. Se cambia tocando el nombre, abajo en el menú.
+
+**Atender.** Arriba de la lista dice cuántos leads nuevos esperan y hace cuánto. El botón abre el que sigue: primero los
+de más interés y, entre ellos, el que más espera. En la ficha, **Siguiente** pasa al próximo. El número también está en el
+menú y en la pestaña del navegador. Con **Activar avisos** (en la computadora) salta un aviso por cada lead nuevo, aunque
+se esté en otra pestaña.
+
 **La lista.** El buscador encuentra por nombre, mail, teléfono, código o por lo que la persona escribió («deudas»).
 **Para hoy** junta los que tienen el próximo contacto para hoy o vencido. En **Filtros** se elige por inversión,
 área, interés, closer y origen. Se actualiza sola cada 45 segundos.
 
-**La ficha.** Arriba, abrirle el WhatsApp, ver su roadmap o copiar el link para mandárselo. Después: lo que escribió
+**La ficha.** Arriba, abrirle el WhatsApp, ver su roadmap o copiar el link para mandárselo. **Copiar para mi IA** arma un
+texto con todo lo que contó, en qué está y qué ofrecemos, para pegar en ChatGPT, Claude o la que se use: pide el primer
+mensaje, las objeciones y qué opción le conviene. Va sin apellido, teléfono ni mail. La oferta y los precios de ese texto
+están en `OFERTAS` (`src/components/equipo/contenido.ts`). Después: lo que escribió
 con sus palabras, su perfil, el seguimiento, el recorrido, de dónde vino y el historial.
 
 | Estado | Cuándo se usa |
@@ -102,7 +113,7 @@ Por ejemplo `/ir/webinar/qr-1`, `/ir/webinar/chat`, `/ir/mail` o `/ir/whatsapp/g
 tocar la web: letras sin acento, números y guiones. **Métricas → Links y QR** muestra de cada uno cuántos entraron,
 abrieron el formulario, aplicaron, agendaron y compraron, y cuánto se vendió.
 
-Los QR del webinar están en `docs/qr/`. Para hacer otro sirve cualquier generador de QR, con el link nuevo.
+El QR del webinar está en `docs/qr/`. Para hacer otro sirve cualquier generador de QR, con el link nuevo.
 
 Los links con `utm_source`, `utm_campaign` y `utm_content`, como los de los anuncios, también aparecen en esa tabla.
 

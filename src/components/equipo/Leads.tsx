@@ -7,7 +7,8 @@ import { PREGUNTAS } from "@/components/aplicar/preguntas";
 import { CLOSERS, ESTADOS, TEMPERATURAS, type Estado } from "./contenido";
 import { FichaLead } from "./FichaLead";
 import type { Lead } from "./lead";
-import { ALTO, Avatar, CAMPO, Interes, Pastilla, Vacio } from "./piezas";
+import { closerDelPerfil, leToca, usePerfil } from "./perfil";
+import { ALTO, Avatar, BOTON, CAMPO, Interes, Pastilla, Vacio } from "./piezas";
 
 const SIN_CLOSER = "nadie";
 
@@ -20,6 +21,17 @@ const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ...(
 
 const paraHoy = (lead: Lead) => lead.proximo !== null && lead.proximo.urgencia !== "despues";
 const enVista = (lead: Lead, vista: Vista) => (vista === "todos" ? true : vista === "hoy" ? paraHoy(lead) : lead.estado === vista);
+
+/** After this many minutes without an answer, the waiting time turns red. */
+const ESPERA_LARGA = 30;
+const CALOR = { caliente: 0, tibia: 1, fria: 2 } as const;
+
+/** Who is still waiting for the team, in the order to answer: the most interested, and then whoever waited longest. */
+const porAtender = (leads: Lead[]) =>
+  leads.filter((l) => l.estado === "nueva").sort((a, b) => CALOR[a.temperatura] - CALOR[b.temperatura] || a.fecha.localeCompare(b.fecha));
+
+/** Without asking the server again: the lead is already here. */
+const abrirLead = (id: string) => window.history.pushState(null, "", `/equipo?lead=${id}`);
 
 /** Lower case and without accents, so «Maria» finds «María». */
 const plano = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -57,14 +69,23 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
   const [orden, setOrden] = useState<"nuevos" | "interes">("nuevos");
   const [verFiltros, setVerFiltros] = useState(false);
   const [texto, setTexto] = useState("");
+  // Closers see their own leads first; everyone can see all of them.
+  const mio = closerDelPerfil(usePerfil());
+  const [verTodos, setVerTodos] = useState(false);
+  const soloMios = mio !== null && !verTodos;
+  const alcance = soloMios ? leads.filter((l) => leToca(l, mio)) : leads;
+  const cola = porAtender(alcance);
+  // After the open one, so going through them without answering does not jump back and forth between two.
+  const lugar = abierto ? cola.indexOf(abierto) : -1;
+  const siguientes = [...cola.slice(lugar + 1), ...cola.slice(0, Math.max(lugar, 0))];
   const palabras = plano(useDeferredValue(texto)).split(/\s+/).filter(Boolean);
 
   const fuentes = useMemo(() => [...new Set(leads.map((l) => l.fuente))].sort(), [leads]);
-  const activos = Object.values(filtros).filter(Boolean).length;
+  const activos = Object.entries(filtros).filter(([cual, valor]) => valor && !(soloMios && cual === "closer")).length;
 
-  const base = leads.filter(
+  const base = alcance.filter(
     (l) =>
-      (!filtros.closer || (l.asignada ?? SIN_CLOSER) === filtros.closer) &&
+      (soloMios || !filtros.closer || (l.asignada ?? SIN_CLOSER) === filtros.closer) &&
       (!filtros.inversion || l.inversion === filtros.inversion) &&
       (!filtros.temperatura || l.temperatura === filtros.temperatura) &&
       (!filtros.area || l.r.area === filtros.area) &&
@@ -81,12 +102,46 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
   const limpiar = () => {
     setVista("todos");
     setFiltros(SIN_FILTROS);
+    setVerTodos(true);
   };
 
   return (
     <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] 2xl:grid-cols-[24rem_minmax(0,1fr)]">
       <div className={`min-h-0 flex-col border-r border-slate-200 bg-white ${abierto ? "hidden lg:flex" : "flex"}`}>
         <div className="space-y-2 p-3 pb-2">
+          {mio && (
+            <div role="group" aria-label="De quién" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+              {(
+                [
+                  [false, "Mis leads", leads.filter((l) => leToca(l, mio)).length],
+                  [true, "Todo el equipo", leads.length],
+                ] as const
+              ).map(([todos, nombre, cuantos]) => (
+                <button
+                  key={nombre}
+                  type="button"
+                  aria-pressed={verTodos === todos}
+                  onClick={() => setVerTodos(todos)}
+                  className="min-h-10 rounded-md text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm sm:min-h-8"
+                >
+                  {nombre} <span className="tabular-nums opacity-70">{cuantos}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {cola.length > 0 && (
+            <div className="flex items-center gap-3 rounded-lg bg-blue-50 py-2 pl-3 pr-2">
+              <p className="min-w-0 grow text-sm font-medium text-slate-900">
+                {cola.length} sin atender
+                <span className="block text-xs font-normal text-slate-600">El que más espera: {cola.reduce((a, b) => (b.fecha < a.fecha ? b : a)).hace}</span>
+              </p>
+              {siguientes.length > 0 && (
+                <button type="button" onClick={() => abrirLead(siguientes[0].id)} title="Primero los de más interés" className={`${BOTON} shrink-0 bg-blue-600 text-white hover:bg-blue-700`}>
+                  Atender
+                </button>
+              )}
+            </div>
+          )}
           <div className="flex gap-2">
             <label className="relative min-w-0 grow">
               <span className="sr-only">Buscar leads</span>
@@ -120,12 +175,14 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
                 opciones={Object.entries(TEMPERATURAS)}
                 onCambio={(temperatura) => setFiltros({ ...filtros, temperatura })}
               />
-              <Filtro
-                nombre="Closer"
-                valor={filtros.closer}
-                opciones={[...Object.entries(CLOSERS), [SIN_CLOSER, "Sin asignar"]]}
-                onCambio={(closer) => setFiltros({ ...filtros, closer })}
-              />
+              {!soloMios && (
+                <Filtro
+                  nombre="Closer"
+                  valor={filtros.closer}
+                  opciones={[...Object.entries(CLOSERS), [SIN_CLOSER, "Sin asignar"]]}
+                  onCambio={(closer) => setFiltros({ ...filtros, closer })}
+                />
+              )}
               <Filtro nombre="Origen" valor={filtros.fuente} opciones={fuentes} onCambio={(fuente) => setFiltros({ ...filtros, fuente })} />
             </div>
             <div className="flex items-center justify-between gap-3">
@@ -185,7 +242,7 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
               <Vacio titulo="Todavía no hay leads" texto="Cuando alguien complete el formulario, aparece acá solo." />
             ) : (
               <>
-                <Vacio titulo="No hay leads acá" texto={palabras.length > 0 ? "Nadie coincide con esa búsqueda." : "Probá con otro estado o sacá los filtros."} />
+                <Vacio titulo="No hay leads acá" texto={palabras.length > 0 ? "Nadie coincide con esa búsqueda." : soloMios && alcance.length === 0 ? "Todavía no tenés ninguno asignado." : "Probá con otro estado o sacá los filtros."} />
                 <button type="button" onClick={limpiar} className="mx-auto -mt-12 block min-h-11 px-4 text-sm font-medium text-blue-700">
                   Ver todos
                 </button>
@@ -196,7 +253,7 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
       </div>
 
       {abierto ? (
-        <FichaLead key={abierto.id} lead={abierto} />
+        <FichaLead key={abierto.id} lead={abierto} siguiente={siguientes.length > 0 ? { cuantos: siguientes.length, abrir: () => abrirLead(siguientes[0].id) } : null} />
       ) : (
         <div className="hidden items-center justify-center lg:flex">
           <Vacio titulo="Elegí un lead" texto="Acá vas a ver qué le duele, qué quiere, de dónde vino y en qué quedó." />
@@ -229,7 +286,7 @@ function Filtro({ nombre, valor, opciones, onCambio }: { nombre: string; valor: 
 function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
   const { pasos, proximo } = lead;
   return (
-    <li>
+    <li className="[contain-intrinsic-size:auto_7.5rem] [content-visibility:auto]">
       <a
         href={`/equipo?lead=${lead.id}`}
         aria-current={abierto ? "true" : undefined}
@@ -237,14 +294,17 @@ function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
           // Ctrl or the wheel still open another tab.
           if (e.metaKey || e.ctrlKey || e.shiftKey) return;
           e.preventDefault();
-          // Without asking the server again: the lead is already here.
-          window.history.pushState(null, "", `/equipo?lead=${lead.id}`);
+          abrirLead(lead.id);
         }}
         className="block border-l-2 border-transparent px-4 py-3 transition-colors hover:bg-slate-50 aria-[current]:border-blue-600 aria-[current]:bg-blue-50/60"
       >
         <span className="flex items-baseline justify-between gap-3">
           <span className="truncate font-medium text-slate-900">{lead.nombre}</span>
-          <span className="shrink-0 text-xs tabular-nums text-slate-500">{lead.cuando}</span>
+          {lead.estado === "nueva" ? (
+            <span className={`shrink-0 text-xs font-medium tabular-nums ${lead.minutos >= ESPERA_LARGA ? "text-red-700" : "text-slate-700"}`}>{lead.hace}</span>
+          ) : (
+            <span className="shrink-0 text-xs tabular-nums text-slate-500">{lead.cuando}</span>
+          )}
         </span>
         <span className="mt-0.5 line-clamp-1 text-sm text-slate-600">{lead.r.dolor}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600">

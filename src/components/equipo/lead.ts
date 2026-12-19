@@ -19,6 +19,10 @@ export type Lead = {
   /** Día en que aplicó, «2026-12-19», y la fecha escrita. */
   dia: string;
   cuando: string;
+  /** La fecha exacta, para ordenar, y cuánto hace que aplicó. */
+  fecha: string;
+  minutos: number;
+  hace: string;
   camino: Camino;
   temperatura: Temperatura;
   puntos: number;
@@ -116,6 +120,7 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
   const termino = primero("termino");
   const contacto = ficha.movimientos.findLast((m) => m.quien && (m.tipo === "chat" || m.tipo === "escribio" || m.tipo === "estado"));
   const { origen } = ficha;
+  const minutos = Math.max(0, Math.floor((Date.now() - Date.parse(ficha.fecha)) / 60_000));
 
   return {
     id: ficha.id,
@@ -127,6 +132,9 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
     trato: ficha.trato,
     dia: DIA.format(new Date(ficha.fecha)),
     cuando: escribir(ficha.fecha),
+    fecha: ficha.fecha,
+    minutos,
+    hace: haceDe(minutos),
     camino: ficha.camino,
     temperatura: ficha.temperatura,
     puntos: ficha.puntos,
@@ -179,6 +187,14 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
 /** Lo guardado antes de que cada respuesta llevara su id se reconoce por el texto de la pregunta. */
 function idDe(pregunta: string): string {
   return PREGUNTAS.find((p) => p.titulo === pregunta)?.id ?? pregunta;
+}
+
+function haceDe(minutos: number): string {
+  if (minutos < 1) return "recién";
+  if (minutos < 60) return `hace ${minutos} min`;
+  if (minutos < 24 * 60) return `hace ${Math.floor(minutos / 60)} h`;
+  const dias = Math.floor(minutos / 1440);
+  return `hace ${dias} ${dias === 1 ? "día" : "días"}`;
 }
 
 function detalleDe(id: string, respuesta: string | undefined): string {

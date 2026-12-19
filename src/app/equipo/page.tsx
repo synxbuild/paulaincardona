@@ -29,11 +29,12 @@ async function Contenido() {
   if (!(await haySesion())) return <Entrada configurado={panelConfigurado()} />;
   const fichas = await leerFichas();
   const dia = hoy();
+  const leads = fichas?.map((f) => armarLead(f, dia));
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <Barra />
-      {fichas ? (
-        <Leads leads={fichas.map((f) => armarLead(f, dia))} completo={fichas.length < TOPE} />
+      <Barra sinAtender={leads?.filter((l) => l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
+      {leads ? (
+        <Leads leads={leads} completo={leads.length < TOPE} />
       ) : (
         <Vacio titulo="No se pudieron leer los leads" texto="Probá de nuevo en unos segundos. No se perdió nada." />
       )}

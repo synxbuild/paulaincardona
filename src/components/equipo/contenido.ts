@@ -50,6 +50,19 @@ export const CAMINOS: Record<Camino, string> = {
 
 export const TEMPERATURAS: Record<Temperatura, string> = { caliente: "Caliente", tibia: "Tibio", fria: "Frío" };
 
+/** Lo que se vende, para el texto que el closer pega en su IA. Si cambia la oferta o un precio, cambiarlo acá. */
+export const OFERTAS = [
+  "Escuela de Magnetismo Avanzado (USD 247): 3 meses de acceso. Curso Magnética 1.0, la Escuela Magnética, Magnética 2.0 desde enero, llamadas en vivo con Paula todos los sábados y comunidad de WhatsApp.",
+  "Escuela de Magnetismo Avanzado VIP (USD 777): 12 meses de acceso. Todo lo anterior, más un grupo VIP donde responde Paula, una llamada extra por mes en grupo chico durante 3 meses, calendario lunar 2027, workbook, la IA de Paula y una hipnosis personalizada.",
+  "Mentoría 1 a 1 (USD 1.997): todo lo del VIP, más una llamada 1 a 1 por mes con Paula durante 3 meses.",
+];
+
+export const PERFIL = {
+  titulo: "¿Quién sos?",
+  texto: "Vas a ver primero tus leads. Cuando quieras, pasás a todo el equipo.",
+  todo: "Superviso a todo el equipo",
+};
+
 export const ENTRADA = {
   titulo: "Panel del equipo",
   texto: "Los leads de Paula, con todo lo que contaron.",

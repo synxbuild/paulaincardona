@@ -28,12 +28,13 @@ async function Contenido() {
   if (!(await haySesion())) return <Entrada configurado={panelConfigurado()} />;
   const [fichas, embudo, compras] = await Promise.all([leerFichas(), leerEmbudo(), leerCompras()]);
   const dia = hoy();
+  const leads = fichas?.map((f) => armarLead(f, dia));
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <Barra />
-      {fichas ? (
+      <Barra sinAtender={leads?.filter((l) => l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
+      {leads ? (
         <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
-          <Metricas leads={fichas.map((f) => armarLead(f, dia))} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
+          <Metricas leads={leads} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
         </div>
       ) : (
         <Vacio titulo="No se pudieron leer los datos" texto="Probá de nuevo en unos segundos. No se perdió nada." />
