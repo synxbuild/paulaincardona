@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   // masterclass.paulaincardona.com/ y /gracias. Las URLs viejas con /registro-webinar redirigen a las nuevas.
   async redirects() {
     return [
+      // El subdominio del equipo abre directo el panel. Va como redirección y no como rewrite para que la ruta
+      // siga siendo /equipo: es la de la sesión, y así el panel no cuenta como visita a la landing del registro.
+      { source: "/", has: [{ type: "host", value: "panel.paulaincardona.com" }], destination: "/equipo", permanent: false },
       { source: "/registro-webinar", destination: "/", permanent: false },
       { source: "/registro-webinar/gracias", destination: "/gracias", permanent: false },
     ];

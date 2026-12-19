@@ -1,7 +1,7 @@
 # Panel del equipo (/equipo)
 
 Cada aplicación de `/aplicar` se guarda en Supabase y el equipo la ve en
-<https://masterclass.paulaincardona.com/equipo>: quién es, cuánto puede invertir, qué respondió, su roadmap y un
+<https://panel.paulaincardona.com>: quién es, cuánto puede invertir, qué respondió, su roadmap y un
 botón para abrirle el WhatsApp. Ahí mismo se anota en qué quedó cada persona.
 
 No usa GoHighLevel. Supabase tiene un plan gratis que alcanza de sobra para esto.
@@ -25,10 +25,15 @@ No usa GoHighLevel. Supabase tiene un plan gratis que alcanza de sobra para esto
 
 Las variables se aplican recién en la próxima publicación.
 
-### 3. Probar
+### 3. Subdominio
+`panel.paulaincardona.com` está agregado al proyecto en Vercel. En el DNS de `paulaincardona.com` va un registro
+`CNAME` con nombre `panel` y el destino que muestra Vercel en *Settings → Domains*. El panel también abre en
+<https://masterclass.paulaincardona.com/equipo>.
+
+### 4. Probar
 Completar `/aplicar` con un mail propio, entrar a `/equipo` y confirmar que aparece con sus respuestas.
 
-### 4. Sacar lo de GHL
+### 5. Sacar lo de GHL
 Borrar la variable `APLICACION_WEBHOOK_URL` de Vercel: la web ya no la usa. El calendario de `/agenda` sigue
 siendo el de GHL hasta cargar el de Calendly (`docs/calendly-agenda.md`).
 
