@@ -6,7 +6,7 @@ import type { Camino, Temperatura } from "@/components/aplicar/preguntas";
  * Quienes atienden. A quién le toca cada lead sale de los números de WhatsApp (aplicar/contenido.ts) y de los
  * calendarios (agenda/contenido.ts). Los ids quedan guardados en cada lead: no cambiarlos.
  */
-export const CLOSERS = { fran: "Fran", ismael: "Ismael", dani: "Dani", aldana: "Aldana" } as const;
+export const CLOSERS = { fran: "Fran", ismael: "Ismael", dani: "Dani", aldana: "Aldana", santiago: "Santiago" } as const;
 export type Closer = keyof typeof CLOSERS;
 
 /** En qué está cada lead. Los ids son los del control «estado» de supabase/aplicaciones.sql. */

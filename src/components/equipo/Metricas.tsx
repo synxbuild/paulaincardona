@@ -117,7 +117,7 @@ export function Metricas({
   const campanias = contar(leads, (l) => l.origen.find(([dato]) => dato === "Primera visita")?.[1]).slice(0, 8);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 p-4 pb-16 sm:p-6">
+    <main className="@container mx-auto w-full min-w-0 max-w-7xl space-y-6 p-4 pb-16 sm:p-6">
       <div className="flex flex-wrap items-end gap-3">
         <h1 className="mr-auto w-full text-2xl font-semibold tracking-tight sm:w-auto">Métricas</h1>
         <label className="min-w-0 grow sm:grow-0">
@@ -148,7 +148,7 @@ export function Metricas({
         </a>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @min-[60rem]:grid-cols-6">
         <Numero nombre="Leads" valor={NUMERO.format(total)} detalle={`${leads.filter((l) => l.camino !== "whatsapp").length} de USD 500 o más`} />
         <Numero nombre="En contacto" valor={NUMERO.format(leads.filter(enContacto).length)} detalle={`${parte(leads.filter(enContacto).length, total)} de los leads`} />
         <Numero nombre="Agendaron" valor={NUMERO.format(leads.filter(agendo).length)} detalle={`${parte(leads.filter(agendo).length, total)} de los leads`} />
@@ -180,7 +180,7 @@ export function Metricas({
         </div>
       ) : (
         <>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-4 @min-[75rem]:grid-cols-2">
             <Tarjeta titulo="El equipo" nota="Cada lead cuenta para el closer que lo tiene asignado.">
               <Tabla columnas={["Closer", "Leads", "En contacto", "Agendaron", "Compraron", "Vendido", "Contacto en"]}>
                 {([...Object.keys(CLOSERS), null] as (Closer | null)[]).map((id) => {
@@ -218,7 +218,7 @@ export function Metricas({
             </Tarjeta>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 @2xl:grid-cols-2 @min-[60rem]:grid-cols-3">
             <Tarjeta titulo="Qué quieren cambiar">
               <Barras filas={contarOpciones(leads, "area")} total={total} />
             </Tarjeta>
@@ -413,7 +413,7 @@ function Palabras({ leads }: { leads: Lead[] }) {
           <span aria-live="polite">{copiado ? "Copiadas" : `Copiar las ${frases.length}`}</span>
         </button>
       </div>
-      <ul className="mt-4 columns-1 gap-4 md:columns-2 xl:columns-3">
+      <ul className="mt-4 columns-1 gap-4 @2xl:columns-2 @min-[60rem]:columns-3">
         {(todas ? frases : frases.slice(0, 9)).map((l) => (
           <li key={l.id} className="mb-4 break-inside-avoid rounded-lg bg-slate-50 p-4">
             <p className="leading-relaxed [overflow-wrap:anywhere]">{l.r[tema]}</p>

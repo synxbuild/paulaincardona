@@ -30,7 +30,7 @@ async function Contenido() {
   const fichas = await leerFichas();
   const dia = hoy();
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col md:flex-row">
       <Barra />
       {fichas ? (
         <Leads leads={fichas.map((f) => armarLead(f, dia))} completo={fichas.length < TOPE} />

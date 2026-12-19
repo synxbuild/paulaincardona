@@ -12,7 +12,7 @@ export function FichaLead({ lead }: { lead: Lead }) {
   const porWhatsapp = lead.camino === "whatsapp";
 
   return (
-    <article className="relative min-h-0 overflow-y-auto overscroll-contain">
+    <article className="@container relative min-h-0 overflow-y-auto overscroll-contain">
       <header className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
         <button
           type="button"
@@ -36,8 +36,8 @@ export function FichaLead({ lead }: { lead: Lead }) {
       </header>
 
       {/* Two columns on a wide screen. Below that, the order of a call: what they said, what to do, and then the detail. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-3 sm:p-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="contents xl:block xl:space-y-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-3 sm:p-6 @min-[50rem]:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="contents @min-[50rem]:block @min-[50rem]:space-y-4">
           <div className="order-1">
             <Seccion titulo="Con sus palabras">
               <div className="space-y-5">
@@ -67,7 +67,7 @@ export function FichaLead({ lead }: { lead: Lead }) {
           </div>
         </div>
 
-        <div className="contents xl:block xl:space-y-4">
+        <div className="contents @min-[50rem]:block @min-[50rem]:space-y-4">
           <div className="order-2">
             <Seguimiento lead={lead} />
           </div>

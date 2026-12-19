@@ -84,7 +84,7 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
   };
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[24rem_minmax(0,1fr)]">
+    <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] 2xl:grid-cols-[24rem_minmax(0,1fr)]">
       <div className={`min-h-0 flex-col border-r border-slate-200 bg-white ${abierto ? "hidden lg:flex" : "flex"}`}>
         <div className="space-y-2 p-3 pb-2">
           <div className="flex gap-2">
@@ -95,7 +95,7 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
                 type="search"
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
-                placeholder="Nombre, teléfono o palabra"
+                placeholder="Nombre o teléfono"
                 className={`${CAMPO} ${ALTO} pl-9`}
               />
             </label>

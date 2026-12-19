@@ -77,6 +77,8 @@ puede cambiar desde la ficha. Los nombres del equipo están en `src/components/e
 Al sumar o sacar a alguien de esas listas cambia el reparto de los que entran desde ese momento. Los que ya estaban
 siguen con su closer.
 
+Santiago está en `CLOSERS` sin número ni link: no recibe leads solos, se le asignan desde la ficha.
+
 ## Qué se mide solo y qué no
 
 | Solo | A mano |

@@ -35,6 +35,7 @@ const COLOR_CLOSER: Record<Closer, string> = {
   ismael: "bg-orange-700",
   dani: "bg-teal-700",
   aldana: "bg-violet-700",
+  santiago: "bg-rose-700",
 };
 
 /** The closer of a lead: the initial, and the name for whoever needs it. */
@@ -83,7 +84,7 @@ export function Seccion({ titulo, accion, children }: { titulo: string; accion?:
 
 export function Vacio({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <div role="status" className="px-6 py-16 text-center">
+    <div role="status" className="grow px-6 py-16 text-center">
       <p className="font-semibold text-slate-900">{titulo}</p>
       <p className="mx-auto mt-1 max-w-[36ch] text-sm text-slate-600">{texto}</p>
     </div>

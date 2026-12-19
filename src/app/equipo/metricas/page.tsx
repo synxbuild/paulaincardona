@@ -29,10 +29,12 @@ async function Contenido() {
   const [fichas, embudo, compras] = await Promise.all([leerFichas(), leerEmbudo(), leerCompras()]);
   const dia = hoy();
   return (
-    <div className="min-h-dvh">
+    <div className="flex h-dvh flex-col md:flex-row">
       <Barra />
       {fichas ? (
-        <Metricas leads={fichas.map((f) => armarLead(f, dia))} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
+        <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <Metricas leads={fichas.map((f) => armarLead(f, dia))} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
+        </div>
       ) : (
         <Vacio titulo="No se pudieron leer los datos" texto="Probá de nuevo en unos segundos. No se perdió nada." />
       )}
