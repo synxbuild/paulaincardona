@@ -74,9 +74,15 @@ con sus palabras, su perfil, el seguimiento, el recorrido, de dónde vino y el h
 
 Cada cambio queda en el historial con su fecha. Como la clave es una sola, no dice quién lo hizo.
 
-**Métricas.** Leads, agendados, ventas y plata vendida, por día y por closer; de qué origen y de qué campaña vienen;
-qué quieren, qué intentaron y cuánto invertirían; en qué pantalla abandonan el formulario, y lo que escribieron, para
-usar en anuncios y guiones. **Descargar planilla** baja todo para Excel o Google Sheets.
+**Métricas.** Tres vistas, una pregunta cada una:
+- **Ventas:** cuánto se vendió, cuántos aplicaron, agendaron y compraron, y cómo viene cada closer. Se filtra por día y
+  por closer.
+- **Las personas:** lo que más se repite en cada respuesta. Al tocar una pregunta se ven todas las opciones. Abajo, lo
+  que escribieron, para usar en anuncios y guiones.
+- **De dónde vienen:** cuántos entran, abren y envían el formulario, en qué pregunta se van, y qué trajo cada link.
+  Cuenta todo desde el primer día.
+
+**Descargar planilla** baja todo para Excel o Google Sheets.
 
 ## Cómo se asigna cada lead
 
@@ -110,8 +116,8 @@ Para saber cuánta gente trae cada link al formulario, usar uno distinto en cada
 `https://masterclass.paulaincardona.com/ir/<canal>/<pieza>`
 
 Por ejemplo `/ir/webinar/qr-1`, `/ir/webinar/chat`, `/ir/mail` o `/ir/whatsapp/grupo-vip`. Cualquier nombre funciona sin
-tocar la web: letras sin acento, números y guiones. **Métricas → Links y QR** muestra de cada uno cuántos entraron,
-abrieron el formulario, aplicaron, agendaron y compraron, y cuánto se vendió.
+tocar la web: letras sin acento, números y guiones. **Métricas → De dónde vienen → Links y QR** muestra de cada uno
+cuántos entraron, aplicaron y compraron, y cuánto se vendió.
 
 El QR del webinar está en `docs/qr/`. Para hacer otro sirve cualquier generador de QR, con el link nuevo.
 

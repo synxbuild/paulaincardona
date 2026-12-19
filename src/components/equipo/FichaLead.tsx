@@ -154,7 +154,7 @@ function Acciones({ lead }: { lead: Lead }) {
             <ExternalLink aria-hidden className="h-4 w-4" /> Ver roadmap
           </a>
           <Copiar texto={() => lead.roadmap ?? ""} Icono={Copy}>
-            Copiar link para mandarle
+            Copiar link del roadmap
           </Copiar>
         </>
       )}
