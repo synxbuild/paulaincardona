@@ -7,7 +7,7 @@ Cómo llega el roadmap a cada persona y qué hay que dejar armado en MailerLite.
 1. La persona completa el formulario de `/aplicar`.
 2. La web calcula su perfil y crea su **link personal** (`/r/<clave>`).
 3. Ese link sale por dos lados:
-   - **Equipo:** va en la ficha que recibe GHL (`roadmap_url`), para pegarlo en el chat o en la llamada.
+   - **Equipo:** va en su ficha del panel (`/equipo`), para pegarlo en el chat o en la llamada.
    - **Mail:** la web guarda la clave en el campo `roadmap` de MailerLite y suma a la persona al grupo.
      Entrar al grupo dispara la automatización.
 4. Al abrir el link, el roadmap queda guardado en ese dispositivo. Después alcanza con entrar a `/roadmap`.

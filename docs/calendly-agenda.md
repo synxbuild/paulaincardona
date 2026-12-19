@@ -20,7 +20,7 @@ Pegar el link del evento en `CALENDLY` (`src/components/agenda/contenido.ts`). E
 
 ## Cómo encontrar a la persona
 
-Cada reserva lleva el código de su aplicación en `utm_content`, el mismo que figura en GHL como `codigo`.
+Cada reserva lleva el código de su aplicación en `utm_content`, el mismo que figura en el panel del equipo (`/equipo`).
 
 ## Probar
 

@@ -12,6 +12,7 @@ import type { Trato } from "@/lib/trato";
 import { buscarPais } from "@/components/registro-webinar/paises";
 import { PREGUNTAS, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
 import { guardarRespuestas, nuevaClave } from "@/lib/aplicaciones";
+import { guardarFicha, type Ficha } from "@/lib/panel";
 import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { COOKIE_APLICACION, type DatosCookieAplicacion } from "@/components/aplicar/cookie";
 
@@ -23,16 +24,16 @@ export type EstadoAplicacion = {
 };
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const ESPERA_WEBHOOK_MS = 8000;
 const SITIO = "https://masterclass.paulaincardona.com";
 
 /**
- * Application form: validates, scores on the server (never trusts the browser) and sends the lead
- * with its qualification to the team. The answers are saved so the roadmap can quote them. Then the
- * person goes straight to her next step: the calendar, or /aplicar/enviada, which opens WhatsApp.
+ * Application form: validates, scores on the server (never trusts the browser) and saves the lead with
+ * its qualification for the team panel (/equipo). The answers are also saved apart, so the roadmap can
+ * quote them. Then the person goes straight to her next step: the calendar, or /aplicar/enviada, which
+ * opens WhatsApp.
  *
  * Env vars (Vercel, all optional: without them that step is skipped and logged):
- *   APLICACION_WEBHOOK_URL           where the full application goes (e.g. a GoHighLevel inbound webhook)
+ *   SUPABASE_URL, SUPABASE_SECRET_KEY   the team panel (see lib/panel.ts)
  *   MAILERLITE_GROUP_ID_APLICACION   MailerLite group for applicants: its automation emails the roadmap
  *   ROADMAP_SECRET                   encrypts the personal roadmap link (see lib/roadmap-token.ts)
  *   BLOB_STORE_ID                    set by the connected Blob store, where the answers are saved
@@ -86,26 +87,21 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
   const destino = DESTINO[calificacion.camino];
 
-  const aplicacion = {
+  const ficha: Ficha = {
+    id: eventId,
     codigo,
     fecha: occurredAt.toISOString(),
     ...contacto,
     ...calificacion,
-    destino,
     // How the person asked to be addressed, so the team writes and speaks the same way.
     trato: trato === "m" ? "masculino" : "femenino",
+    inversion: respuestasEnTexto(respuestas).inversion,
     // Ya invirtió en cursos, terapia o mentorías: le resulta más fácil volver a invertir.
-    compradora: /cursos|terapia/.test(respuestas.intentos) ? "si" : "no",
+    compradora: /cursos|terapia/.test(respuestas.intentos),
+    respuestas: respuestasLegibles(respuestas),
     // The team pastes this link in the WhatsApp chat or opens it before the call.
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
-    // One field per answer, in text, to map each one to a GHL custom field.
-    ...respuestasEnTexto(respuestas),
-    respuestas: respuestasLegibles(respuestas),
-    respuestas_ids: respuestas,
-    landing_url: landingUrl,
     utm: atribucionSierra.utm,
-    utm_primera: atribucion.utm_first,
-    fbclid: atribucion.fbclid,
   };
 
   const cookie: DatosCookieAplicacion = {
@@ -122,16 +118,11 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
 
   // Everything below runs after answering: a slow or failing service never blocks the applicant.
   after(async () => {
-    await guardarRespuestas(codigo, clave, respuestas);
-    const enviada = await enviarAWebhook(aplicacion);
-    // The webhook is the only place that gets the score: if it fails, the application stays in the
-    // Vercel logs to load it by hand. Her open answers are left out (they are personal): they stay in
-    // the Blob store, under aplicaciones/{codigo}-….
-    if (!enviada) {
-      const fuera = new Set(["respuestas", "respuestas_ids", ...PREGUNTAS.filter((p) => p.tipo === "abierta").map((p) => p.id)]);
-      const registro = Object.fromEntries(Object.entries(aplicacion).filter(([campo]) => !fuera.has(campo)));
-      console.error(`APLICACION_FALLBACK ${JSON.stringify(registro)}`);
-    }
+    const [guardada] = await Promise.all([guardarFicha(ficha), guardarRespuestas(codigo, clave, respuestas)]);
+    // The panel is the only place that gets the contact with its score: if it fails, they stay in the
+    // Vercel logs to load them by hand. Her answers are left out (they are personal): they stay in the
+    // Blob store, under aplicaciones/{codigo}-….
+    if (!guardada) console.error(`APLICACION_FALLBACK ${JSON.stringify({ ...ficha, respuestas: undefined })}`);
     const mailerlite = await sumarAlGrupo(contacto, process.env.MAILERLITE_GROUP_ID_APLICACION, {
       // The email builds its link with this field: https://…/r/{$roadmap}
       ...(token ? { roadmap: token } : {}),
@@ -160,26 +151,4 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   );
 
   redirect(destino === "agenda" ? "/agenda" : "/aplicar/enviada");
-}
-
-/** Posts the application to APLICACION_WEBHOOK_URL. Never throws; true if it was accepted. */
-async function enviarAWebhook(aplicacion: Record<string, unknown>): Promise<boolean> {
-  const url = process.env.APLICACION_WEBHOOK_URL;
-  if (!url) {
-    console.warn("APLICACION_SIN_WEBHOOK: falta APLICACION_WEBHOOK_URL");
-    return false;
-  }
-  try {
-    const respuesta = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(aplicacion),
-      signal: AbortSignal.timeout(ESPERA_WEBHOOK_MS),
-    });
-    if (!respuesta.ok) console.error(`APLICACION_WEBHOOK_FALLO ${respuesta.status} ${aplicacion.codigo}`);
-    return respuesta.ok;
-  } catch (error) {
-    console.error(`APLICACION_WEBHOOK_ERROR ${aplicacion.codigo} ${error instanceof Error ? error.message : String(error)}`);
-    return false;
-  }
 }

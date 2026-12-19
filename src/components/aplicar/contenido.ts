@@ -145,7 +145,7 @@ const MENSAJE: Record<Origen, string> = {
   roadmap: "Ya vi mi roadmap y quiero saber cómo seguir con mi 2027",
 };
 
-/** A dónde va cada camino. Llamada y alto ticket agendan igual: el equipo los distingue en GHL. */
+/** A dónde va cada camino. Llamada y alto ticket agendan igual: el equipo los distingue en el panel (/equipo). */
 export const DESTINO: Record<Camino, Destino> = {
   whatsapp: "whatsapp",
   llamada: "agenda",

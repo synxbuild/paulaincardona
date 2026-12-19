@@ -22,7 +22,7 @@ declare global {
 /**
  * Calendly's official embed: it adjusts its own height. It opens with the name and email from the
  * application (sent to the iframe, never in its address), and the code travels as utm_content, so the
- * team finds the same person in GHL.
+ * team finds the same person in the panel (/equipo).
  * After booking, Calendly tells this page and it goes to /agenda-confirmada (it works on any plan).
  */
 export function CalendarioCalendly({ url, aplicacion }: { url: string; aplicacion: Aplicacion | null }) {

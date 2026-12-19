@@ -131,7 +131,7 @@ export const PAGINA = {
     guardando: "Guardando…",
     guardado: "Guardado",
     sinGuardar: "Quedó guardado en este dispositivo. Lo volvemos a intentar cuando sigas escribiendo.",
-    // El equipo tiene el link (roadmap_url en GHL): no prometer que nadie más lo lee.
+    // El equipo tiene el link (en el panel, /equipo): no prometer que nadie más lo lee.
     quienLee: "Se guarda con tu link personal. Solo lo leen vos y el equipo de Paula.",
   },
   futuro: {
