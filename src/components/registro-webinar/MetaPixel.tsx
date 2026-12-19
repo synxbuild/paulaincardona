@@ -7,8 +7,7 @@ import { META_PIXEL_ID } from "./atribucion";
 
 declare global {
   interface Window {
-    /** «callMethod» appears when the pixel finishes loading: before that, events only wait in a queue. */
-    fbq?: ((...args: unknown[]) => void) & { callMethod?: unknown };
+    fbq?: (...args: unknown[]) => void;
   }
 }
 

@@ -82,7 +82,13 @@ export const MODAL = {
 };
 
 /** Cuánto tarda el mail del roadmap. Es la espera de la automatización: docs/mailerlite-roadmap.md. */
-const ESPERA_ROADMAP = "en unos 15 minutos";
+const ESPERA_ROADMAP = "en unos 10 minutos";
+
+/** Dónde está el roadmap: se lee en /aplicar/enviada y en /agenda, apenas termina el formulario. */
+export const AVISO_MAIL = {
+  titulo: `Tu roadmap 2027 te llega por mail ${ESPERA_ROADMAP}`,
+  texto: "Ahí está tu acceso personal. Si no lo ves en tu bandeja de entrada, revisá Promociones y Spam.",
+};
 
 /** Después de aplicar, para quien va a WhatsApp: se abre solo, y el botón queda por si no se abrió. */
 export const ENVIADA = {
@@ -90,11 +96,11 @@ export const ENVIADA = {
   antetitulo: "Aplicación recibida",
   titulo: "¡Gracias por aplicar!",
   manuscrita: "tu roadmap ya se está armando",
-  texto: `Te llevamos a WhatsApp para seguir con mi equipo. Tu roadmap 2027 te llega por mail ${ESPERA_ROADMAP}.`,
+  texto: "En unos segundos te llevamos a WhatsApp para seguir con mi equipo.",
   boton: "Abrir WhatsApp",
   bajada: "Si no se abrió solo, tocá acá",
   /** Si la página se abre sin venir del formulario. */
-  sinDatos: `Si ya completaste tu aplicación, tu roadmap 2027 te llega por mail ${ESPERA_ROADMAP}. Mirá también en Promociones y Spam.`,
+  sinDatos: "Si ya completaste tu aplicación, no tenés que hacer nada más.",
   /** Mientras falte el número (solo se ve si no está cargado). */
   falta: { whatsapp: "[Falta el número de WhatsApp del equipo]" },
 };
@@ -102,19 +108,32 @@ export const ENVIADA = {
 /** En /agenda, para quien llega directo del formulario. */
 export const AVISO_AGENDA = {
   titulo: "¡Gracias por aplicar! Falta un paso",
-  texto: `Tu roadmap 2027 te llega por mail ${ESPERA_ROADMAP}. Ahora elegí el día y el horario para verlo con mi equipo.`,
+  texto: "Elegí el día y el horario para ver tu roadmap con mi equipo.",
 };
 
 /**
  * WhatsApp del equipo (solo números, con código de país, sin +). Ejemplo: "5491112345678".
- * Con más de un número, las aplicaciones se reparten entre todos: así ninguna línea recibe todos los
- * mensajes juntos. Cada persona cae siempre en el mismo, porque el número sale de su código.
+ * Las aplicaciones se reparten parejo entre todos, y cada persona cae siempre en el mismo número, también
+ * desde el final de su roadmap. Si WhatsApp bloquea una línea, borrarla de acá: solo su gente pasa a otro
+ * número. Al sumar uno nuevo pasa lo mismo: nadie cambia entre los que ya estaban.
  */
-export const WHATSAPP_EQUIPO: string[] = [];
+export const WHATSAPP_EQUIPO: string[] = [
+  "5493472498287", // Fran
+  "34653234641", // Isma
+];
 
-/** El número del equipo que le toca a un código, o "" si todavía no hay ninguno. */
+/** El número del equipo que le toca a un código, o "" si no hay ninguno: gana el de mayor peso para ese código. */
 function numeroWhatsapp(codigo: string): string {
-  return WHATSAPP_EQUIPO[parseInt(codigo, 36) % WHATSAPP_EQUIPO.length] ?? "";
+  return WHATSAPP_EQUIPO.reduce((mejor, numero) => (mejor && peso(codigo + mejor) >= peso(codigo + numero) ? mejor : numero), "");
+}
+
+/** Un número al azar, pero siempre el mismo para el mismo texto (FNV-1a con mezcla final). */
+function peso(texto: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
 }
 
 /** De dónde sale el mensaje: al terminar el formulario, o al final del roadmap. */
