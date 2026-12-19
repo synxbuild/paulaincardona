@@ -124,8 +124,9 @@ function peso(texto: string): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** Mensaje que la persona le manda al equipo, después de «Soy Ana». El código une el chat con su aplicación. */
-const MENSAJE = "y me gustaría saber cómo puedo acceder a la Escuela MAG";
+/** Mensaje con el que la persona llega al WhatsApp del equipo. Su aplicación se busca en el panel por nombre o teléfono. */
+const mensajeDe = (nombre: string) =>
+  `Hola! Soy ${nombre}, acabo de rellenar el formulario y me gustaría saber cómo puedo acceder a la Escuela MAG 🤍`;
 
 /** A dónde va cada camino. Llamada y alto ticket agendan igual: el equipo los distingue en el panel (/equipo). */
 export const DESTINO: Record<Camino, Destino> = {
@@ -138,6 +139,5 @@ export const DESTINO: Record<Camino, Destino> = {
 export function linkDestino(destino: Destino, nombre: string, codigo: string): string {
   if (destino === "agenda") return "/agenda";
   const numero = repartir(WHATSAPP_EQUIPO.map((c) => c.numero), codigo);
-  const mensaje = `¡Hola! Soy ${nombre} ${MENSAJE} 🤍 (código ${codigo})`;
-  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}` : "";
+  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensajeDe(nombre))}` : "";
 }

@@ -91,7 +91,7 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
   };
 
   const eventId = crypto.randomUUID();
-  // Short code the person sends in the WhatsApp message: ties the chat to this application.
+  // Short code of this application: picks the closer, travels with the Calendly booking and shows in the panel.
   const codigo = eventId.replace(/-/g, "").slice(0, 6).toUpperCase();
   const occurredAt = new Date();
   const landingUrl = String(datos.get("landing_url") ?? "").slice(0, 2000) || undefined;
