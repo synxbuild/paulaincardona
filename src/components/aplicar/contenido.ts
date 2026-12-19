@@ -141,10 +141,10 @@ function peso(texto: string): number {
 /** De dónde sale el mensaje: al terminar el formulario, o al final del roadmap. */
 type Origen = "aplicacion" | "roadmap";
 
-/** Mensaje que la persona le manda al equipo. El código une el chat con su aplicación. */
+/** Mensaje que la persona le manda al equipo, después de «Soy Ana». El código une el chat con su aplicación. */
 const MENSAJE: Record<Origen, string> = {
-  aplicacion: "Completé mi aplicación y vengo a buscar mi roadmap 2027",
-  roadmap: "Ya vi mi roadmap y quiero saber cómo seguir con mi 2027",
+  aplicacion: "y me gustaría saber cómo puedo acceder a la Escuela MAG",
+  roadmap: "y ya vi mi roadmap. Quiero saber cómo seguir con mi 2027",
 };
 
 /** A dónde va cada camino. Llamada y alto ticket agendan igual: el equipo los distingue en el panel (/equipo). */
@@ -158,6 +158,6 @@ export const DESTINO: Record<Camino, Destino> = {
 export function linkDestino(destino: Destino, nombre: string, codigo: string, origen: Origen): string {
   if (destino === "agenda") return "/agenda";
   const numero = repartir(WHATSAPP_EQUIPO.map((c) => c.numero), codigo);
-  const mensaje = `¡Hola! Soy ${nombre}. ${MENSAJE[origen]} 🤍 (código ${codigo})`;
+  const mensaje = `¡Hola! Soy ${nombre} ${MENSAJE[origen]} 🤍 (código ${codigo})`;
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}` : "";
 }
