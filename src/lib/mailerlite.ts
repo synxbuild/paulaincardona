@@ -9,6 +9,7 @@
 //   MAILERLITE_GROUP_ID_WEBINAR   ID del grupo del webinar
 //   MAILERLITE_GROUP_ID_APLICACION       ID del grupo de quienes aplican (manda el roadmap)
 //   MAILERLITE_GROUP_ID_ROADMAP_REENVIO  ID del grupo que reenvía el link del roadmap
+//   MAILERLITE_GROUP_ID_COMPRA_247, _777 y _1997  IDs de los grupos de compra (src/app/api/whop)
 
 export type Contacto = {
   nombre: string;
@@ -23,6 +24,7 @@ export type ResultadoMailerLite =
 
 /**
  * Agrega o actualiza el contacto y lo suma al grupo. Nunca lanza.
+ * Un nombre o un teléfono vacío no se manda, para no borrar el que ya tenía.
  * «campos»: campos propios de la cuenta, por su clave. MailerLite ignora los que no existen.
  */
 export async function sumarAlGrupo(
@@ -45,8 +47,8 @@ export async function sumarAlGrupo(
         email: contacto.email,
         // name, phone y country son campos que ya trae toda cuenta de MailerLite.
         fields: {
-          name: contacto.nombre,
-          phone: contacto.telefono,
+          ...(contacto.nombre ? { name: contacto.nombre } : {}),
+          ...(contacto.telefono ? { phone: contacto.telefono } : {}),
           ...(contacto.pais ? { country: contacto.pais } : {}),
           ...campos,
         },

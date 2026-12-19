@@ -1,0 +1,54 @@
+import { sumarAlGrupo } from "@/lib/mailerlite";
+import { firmaValida, leerCompra } from "@/lib/whop";
+
+/**
+ * Whop webhook, event `payment.succeeded`: adds the buyer to the MailerLite group of her tier, and the
+ * group's automation sends the purchase mail. Setup: docs/whop-compras.md.
+ *
+ * Env vars (Vercel): WHOP_WEBHOOK_SECRET and MAILERLITE_GROUP_ID_COMPRA_247, _777 and _1997.
+ *
+ * Any answer other than 2xx makes Whop retry for about 3 days, so a passing failure never loses a mail.
+ * Receiving the same sale twice is harmless: she is already in the group. The logs carry the payment id,
+ * never the buyer's details.
+ */
+export async function POST(request: Request): Promise<Response> {
+  const secreto = process.env.WHOP_WEBHOOK_SECRET;
+  if (!secreto) {
+    console.error("COMPRA_SIN_CONFIGURAR falta WHOP_WEBHOOK_SECRET");
+    return new Response("Not configured", { status: 503 });
+  }
+
+  // The signature covers the raw body: it is read as text, before any parsing.
+  const cuerpo = await request.text();
+  if (!firmaValida(request.headers, cuerpo, secreto)) return new Response("Invalid signature", { status: 401 });
+
+  let evento: { type?: string; data?: unknown };
+  try {
+    evento = JSON.parse(cuerpo);
+  } catch {
+    return new Response("Invalid body", { status: 400 });
+  }
+  if (evento.type !== "payment.succeeded") return new Response("Ignored");
+
+  const { pago, email, nivel } = leerCompra(evento.data);
+  if (!nivel || !email) {
+    console.error(`COMPRA_SIN_MAIL ${pago} ${nivel ? "sin email" : "variante desconocida"}`);
+    return new Response("Ignored");
+  }
+
+  const grupoId = {
+    "247": process.env.MAILERLITE_GROUP_ID_COMPRA_247,
+    "777": process.env.MAILERLITE_GROUP_ID_COMPRA_777,
+    "1997": process.env.MAILERLITE_GROUP_ID_COMPRA_1997,
+  }[nivel];
+  // Without name or phone: whoever applied already has hers in MailerLite.
+  const alta = await sumarAlGrupo({ nombre: "", email, telefono: "" }, grupoId);
+  if (alta.ok) {
+    console.info(`COMPRA_OK ${pago} ${nivel}`);
+    return new Response("OK");
+  }
+
+  console.error(`COMPRA_SIN_MAIL ${pago} ${nivel} ${alta.motivo} ${alta.detalle?.slice(0, 3) ?? ""}`);
+  // 422: MailerLite will never take this address (she unsubscribed, or it bounced). Retrying does not help.
+  return alta.detalle?.startsWith("422") ? new Response("Ignored") : new Response("Retry", { status: 502 });
+}
