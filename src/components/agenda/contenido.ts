@@ -1,10 +1,16 @@
 // Textos de la agenda post-webinar (/agenda) y de su confirmación (/agenda-confirmada).
 
 /**
- * Link del evento de Calendly (por ejemplo, "https://calendly.com/usuario/llamada-de-claridad").
- * Mientras esté vacío, /agenda muestra el calendario de GoHighLevel. Cómo armarlo: docs/calendly-agenda.md.
+ * Links de los eventos de Calendly, uno por closer. Las personas se reparten parejo entre todos, y cada una ve
+ * siempre el mismo calendario. Para sacar a alguien, borrar su línea. Si no queda ninguno, /agenda muestra el
+ * calendario de GoHighLevel. Cómo tiene que estar armado el evento: docs/calendly-agenda.md.
  */
-export const CALENDLY: string = "";
+export const CALENDLY: string[] = [
+  "https://calendly.com/aldanamera1/escuelamag", // Aldana
+];
+
+/** Cuánto dura la llamada. Tiene que ser la misma en todos los eventos de Calendly. */
+export const DURACION = "45 minutos";
 
 /** Calendario de GoHighLevel. El id del iframe es el que espera form_embed.js para ajustar el alto. */
 export const CALENDARIO = {
@@ -15,11 +21,11 @@ export const CALENDARIO = {
 
 export const AGENDA = {
   franja: "Solo para quienes estuvieron en la masterclass ✦ Cupos limitados",
-  antetitulo: "Llamada de claridad · 20 minutos",
+  antetitulo: `Llamada de claridad · ${DURACION}`,
   titulo: "Agendá tu llamada de claridad",
   bajada: "Un encuentro a solas con el equipo de Paula para mirar dónde estás hoy y cuál es tu próximo paso.",
   notaFoto: "te espero",
-  tituloPuntos: "En estos 20 minutos vamos a",
+  tituloPuntos: "En esta llamada vamos a",
   puntos: [
     { titulo: "Mirar dónde estás hoy", texto: "Qué querés manifestar en 2027 y qué venís intentando hasta ahora." },
     { titulo: "Encontrar lo que te frena", texto: "Las creencias y los hábitos que hoy te alejan de eso que deseás." },
@@ -40,7 +46,7 @@ export const CONFIRMADA = {
       texto: "En breve recibirás un correo con los detalles de tu encuentro y el enlace para acceder a la videollamada.",
     },
     {
-      titulo: "Reservate estos 20 minutos",
+      titulo: `Reservate estos ${DURACION}`,
       texto: "En un lugar tranquilo, sin distracciones, para que podamos aprovechar al máximo este encuentro.",
     },
   ],

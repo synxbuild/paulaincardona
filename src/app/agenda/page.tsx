@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AGENDA } from "@/components/agenda/contenido";
+import { AGENDA, DURACION } from "@/components/agenda/contenido";
 import { AvisoAplicacion } from "@/components/agenda/AvisoAplicacion";
 import { Calendario } from "@/components/agenda/Calendario";
 import { Franja, MarcoAgenda } from "@/components/agenda/MarcoAgenda";
@@ -9,7 +9,7 @@ import { Antetitulo, Bajada, Destello, Destellos, Estrella, Logo, Polaroid } fro
 
 export const metadata: Metadata = {
   title: "Agendá tu llamada de claridad · Paula Incardona",
-  description: "Llamada de claridad de 20 minutos con el equipo de Paula Incardona, para quienes estuvieron en la masterclass.",
+  description: `Llamada de claridad de ${DURACION} con el equipo de Paula Incardona, para quienes estuvieron en la masterclass.`,
   robots: { index: false, follow: false },
 };
 
@@ -98,7 +98,7 @@ export default function AgendaPage() {
         </div>
       </main>
 
-      <Pie despedida="Te espero del otro lado" sello="Llamada de claridad · 20 minutos" />
+      <Pie despedida="Te espero del otro lado" sello={`Llamada de claridad · ${DURACION}`} />
     </MarcoAgenda>
   );
 }

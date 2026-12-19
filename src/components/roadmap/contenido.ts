@@ -239,12 +239,12 @@ export const PROXIMO_PASO: Record<Camino, { titulo: string; texto: string; boton
   },
   llamada: {
     titulo: "{nombre}, ya tenés el mapa. Hagámoslo {juntas|juntos}.",
-    texto: "Conversemos 20 minutos sobre tu roadmap y sobre cómo acompañarte desde enero.",
+    texto: "Conversemos sobre tu roadmap y sobre cómo acompañarte desde enero.",
     boton: "Elegir el día de mi llamada",
   },
   "alto-ticket": {
     titulo: "{nombre}, tu próximo nivel pide otra cercanía",
-    texto: "Por lo que nos contaste, hay una forma más personal de acompañarte en tu 2027. Conversemos 20 minutos sobre tu roadmap.",
+    texto: "Por lo que nos contaste, hay una forma más personal de acompañarte en tu 2027. Conversemos sobre tu roadmap.",
     boton: "Elegir el día de mi llamada",
   },
 };

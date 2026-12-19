@@ -34,8 +34,7 @@ Las variables se aplican recién en la próxima publicación.
 Completar `/aplicar` con un mail propio, entrar a `/equipo` y confirmar que aparece con sus respuestas.
 
 ### 5. Sacar lo de GHL
-Borrar la variable `APLICACION_WEBHOOK_URL` de Vercel: la web ya no la usa. El calendario de `/agenda` sigue
-siendo el de GHL hasta cargar el de Calendly (`docs/calendly-agenda.md`).
+Borrar la variable `APLICACION_WEBHOOK_URL` de Vercel: la web ya no la usa.
 
 ## Cómo se usa
 

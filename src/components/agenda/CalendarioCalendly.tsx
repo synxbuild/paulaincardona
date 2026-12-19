@@ -51,16 +51,24 @@ export function CalendarioCalendly({ url, aplicacion }: { url: string; aplicacio
   useEffect(() => {
     const alRecibir = (mensaje: MessageEvent) => {
       if (mensaje.origin !== "https://calendly.com") return;
-      if ((mensaje.data as { event?: string } | null)?.event === "calendly.event_scheduled") router.push("/agenda-confirmada");
+      const evento = (mensaje.data as { event?: string } | null)?.event;
+      if (evento === "calendly.event_scheduled") router.push("/agenda-confirmada");
+      // Its script sends the name and email only once, before the calendar is listening, so they get lost:
+      // they go again when the calendar says it is ready.
+      if (evento === "calendly.event_type_viewed" && aplicacion) {
+        const payload = { name: aplicacion.nombre, email: aplicacion.email };
+        mensaje.source?.postMessage({ event: "calendly.prefill", payload }, { targetOrigin: mensaje.origin });
+      }
     };
     window.addEventListener("message", alRecibir);
     return () => window.removeEventListener("message", alRecibir);
-  }, [router]);
+  }, [router, aplicacion]);
 
   return (
     <>
-      {/* A real height, not a minimum: the iframe is 100% of it until Calendly sends its own. */}
-      <div ref={contenedor} className="h-[700px] min-w-[300px]" />
+      {/* The iframe is 100% of this height until Calendly sends its own. The first one it sends on phones is 2px,
+          while it is still empty: the minimums keep the page from collapsing and jumping. */}
+      <div ref={contenedor} className="h-[700px] min-h-[700px] min-w-[300px] [&>iframe]:min-h-[700px]" />
       <Script src="https://assets.calendly.com/assets/external/widget.js" strategy="afterInteractive" onReady={() => setListo(true)} />
     </>
   );

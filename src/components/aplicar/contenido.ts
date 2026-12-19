@@ -120,11 +120,12 @@ export const AVISO_AGENDA = {
 export const WHATSAPP_EQUIPO: string[] = [
   "5493472498287", // Fran
   "34653234641", // Isma
+  "5493416945202", // Dani
 ];
 
-/** El número del equipo que le toca a un código, o "" si no hay ninguno: gana el de mayor peso para ese código. */
-function numeroWhatsapp(codigo: string): string {
-  return WHATSAPP_EQUIPO.reduce((mejor, numero) => (mejor && peso(codigo + mejor) >= peso(codigo + numero) ? mejor : numero), "");
+/** La opción que le toca a un código, o "" si no hay ninguna: gana la de mayor peso para ese código. Reparte parejo. */
+export function repartir(opciones: string[], codigo: string): string {
+  return opciones.reduce((mejor, opcion) => (mejor && peso(codigo + mejor) >= peso(codigo + opcion) ? mejor : opcion), "");
 }
 
 /** Un número al azar, pero siempre el mismo para el mismo texto (FNV-1a con mezcla final). */
@@ -155,7 +156,7 @@ export const DESTINO: Record<Camino, Destino> = {
 /** El link del próximo paso, o "" si todavía falta el número de WhatsApp. */
 export function linkDestino(destino: Destino, nombre: string, codigo: string, origen: Origen): string {
   if (destino === "agenda") return "/agenda";
-  const numero = numeroWhatsapp(codigo);
+  const numero = repartir(WHATSAPP_EQUIPO, codigo);
   const mensaje = `¡Hola! Soy ${nombre}. ${MENSAJE[origen]} 🤍 (código ${codigo})`;
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}` : "";
 }

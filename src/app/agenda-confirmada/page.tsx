@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AgendaRegistrada } from "@/components/agenda/AgendaRegistrada";
-import { CONFIRMADA } from "@/components/agenda/contenido";
+import { CONFIRMADA, DURACION } from "@/components/agenda/contenido";
 import { Franja, MarcoAgenda } from "@/components/agenda/MarcoAgenda";
 import { FOTOS } from "@/components/registro-webinar/fotos";
 import { Pie } from "@/components/registro-webinar/Pie";
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Confirmation page after booking the clarity call (GHL redirects here).
+// Confirmation page after booking the clarity call (/agenda comes here).
 export default function AgendaConfirmadaPage() {
   return (
     <MarcoAgenda>
@@ -53,7 +53,7 @@ export default function AgendaConfirmadaPage() {
         </div>
       </main>
 
-      <Pie despedida="Nos vemos pronto" sello="Llamada de claridad · 20 minutos" />
+      <Pie despedida="Nos vemos pronto" sello={`Llamada de claridad · ${DURACION}`} />
     </MarcoAgenda>
   );
 }
