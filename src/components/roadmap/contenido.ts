@@ -143,7 +143,6 @@ export const PAGINA = {
     nueva: "lo nuevo",
     hoy: "hoy",
     despues: "marzo",
-    nota: "Dibujo ilustrativo: cada proceso tiene su tiempo.",
     deslizar: "Deslizá de hoy a marzo",
     /** Lo que se lee al mover el dibujo: al principio, a mitad de camino y al final. */
     etapas: ["Al principio, lo de siempre pesa más.", "A mitad de camino, los dos pesan parecido.", "Lo nuevo ya pesa más que lo de siempre."],

@@ -49,7 +49,7 @@ const suave = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
  * there, and then she moves the time with her finger, from today to March. Illustrative on purpose: no figures. On paper, the whole drawing.
  */
 export function Curvas({ className = "" }: { className?: string }) {
-  const { vieja, nueva, hoy, despues, nota, deslizar, etapas } = PAGINA.futuro;
+  const { vieja, nueva, hoy, despues, deslizar, etapas } = PAGINA.futuro;
   const [avance, setAvance] = useState(0);
   const figura = useRef<HTMLElement>(null);
   const cuadro = useRef(0);
@@ -121,7 +121,6 @@ export function Curvas({ className = "" }: { className?: string }) {
         <p className="mt-1 text-center text-[13px] text-gris">{deslizar}</p>
         <p className="mt-3 min-h-12 text-balance text-center font-semibold leading-snug">{etapa}</p>
       </div>
-      <figcaption className="mt-2 text-center text-xs text-gris">{nota}</figcaption>
     </figure>
   );
 }
