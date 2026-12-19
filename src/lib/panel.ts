@@ -193,7 +193,9 @@ export function hoy(): string {
 
 /** A sale in Whop: goes to the lead with that email, if there is one. The same sale twice counts once. */
 export async function guardarCompra(compra: { pago: string; email: string; nivel: string; monto: number | null }): Promise<void> {
-  const [lead] = (await leer<{ id: string }>(`aplicaciones?select=id&email=eq.${encodeURIComponent(compra.email)}&order=fecha.desc&limit=1`)) ?? [];
+  const suyos = (await leer<{ id: string; inversion: string }>(`aplicaciones?select=id,inversion&email=eq.${encodeURIComponent(compra.email)}&order=fecha.desc&limit=20`)) ?? [];
+  // Her application goes before the gift she may have asked for later, which does not ask the investment.
+  const lead = suyos.find((l) => l.inversion) ?? suyos.at(0);
   const { respuesta: guardada } = await pedir("compras?on_conflict=pago", {
     method: "POST",
     headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },

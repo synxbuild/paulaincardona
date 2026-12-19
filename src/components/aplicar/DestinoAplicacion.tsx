@@ -3,14 +3,13 @@
 import { useEffect } from "react";
 import { sierraEvento } from "@/components/sierra-tracking";
 import { medir } from "@/lib/medir";
-import { AvisoMail } from "./AvisoMail";
 import { BotonDestino } from "./BotonDestino";
-import { ENVIADA } from "./contenido";
+import { ENVIADA } from "@/components/aplicar/venta";
 import { useAplicacion } from "./useAplicacion";
 
 const ORIGEN = "aplicacion-enviada";
-/** Time to read where the roadmap arrives, and for the pixel Lead to leave: going to WhatsApp cancels it. */
-const ESPERA_MS = 4000;
+/** Time for the pixel Lead to leave: going to WhatsApp cancels it. */
+const ESPERA_MS = 2500;
 
 /** The link already opened by itself: coming back to this page does not open WhatsApp again. */
 let abierto = "";
@@ -41,7 +40,6 @@ export function DestinoAplicacion() {
   return (
     <div className="flex w-full flex-col items-center">
       <p className="mt-4 max-w-[32rem] text-[17px] leading-relaxed text-texto">{porWhatsapp ? ENVIADA.texto : ENVIADA.sinDatos}</p>
-      <AvisoMail className="mt-6" />
       {porWhatsapp && (
         <div className="mt-8 flex w-full justify-center" onClick={() => medir({ lead, tipo: "whatsapp", detalle: "aplicacion" })}>
           <BotonDestino destino="whatsapp" link={link} boton={ENVIADA.boton} bajada={ENVIADA.bajada} origen={ORIGEN} />

@@ -2,7 +2,6 @@ import { ArrowDown } from "lucide-react";
 import { salir } from "@/app/roadmap/acciones";
 import { FOTOS } from "@/components/registro-webinar/fotos";
 import { BotonDestino } from "@/components/aplicar/BotonDestino";
-import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { Antetitulo, Bajada, Destellos, FasesLunares, Logo, Manuscrita, Polaroid, Texto } from "@/components/registro-webinar/ui";
 import type { DatosRoadmap } from "@/lib/roadmap-token";
 import { conTrato } from "@/lib/trato";
@@ -65,9 +64,7 @@ export function RoadmapPersonal({
   const nombre = completo.split(/\s+/)[0];
   const t = (texto: string) => personalizar(texto, { nombre, area: area.enFrase, nivel: nivel.nombre.toLowerCase() });
 
-  const paso = enTrato(PROXIMO_PASO[datos.camino]);
-  const destino = DESTINO[datos.camino];
-  const link = linkDestino(destino, completo, datos.codigo, "roadmap");
+  const paso = enTrato(PROXIMO_PASO);
   const meses = MESES.map((m, i) => ({
     ...m,
     foco: nivel.meses[i].foco,
@@ -374,7 +371,7 @@ export function RoadmapPersonal({
               ))}
             </ul>
             <div className="mt-10 flex w-full justify-center">
-              <BotonDestino destino={destino} link={link} boton={paso.boton} origen="roadmap" />
+              <BotonDestino destino="agenda" link={paso.link} boton={paso.boton} origen="roadmap" />
             </div>
             {/* For a shared device. Down here, away from the first tap: it closes the roadmap on this phone. */}
             <form action={salir} className="mt-12 text-sm text-gris print:hidden">

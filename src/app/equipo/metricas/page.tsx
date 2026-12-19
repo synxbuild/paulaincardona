@@ -31,10 +31,10 @@ async function Contenido() {
   const leads = fichas?.map((f) => armarLead(f, dia));
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <Barra sinAtender={leads?.filter((l) => l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
+      <Barra sinAtender={leads?.filter((l) => l.programa && l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
       {leads ? (
         <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
-          <Metricas leads={leads} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
+          <Metricas leads={leads.filter((l) => l.programa)} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
         </div>
       ) : (
         <Vacio titulo="No se pudieron leer los datos" texto="Probá de nuevo en unos segundos. No se perdió nada." />

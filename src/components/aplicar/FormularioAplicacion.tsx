@@ -3,13 +3,13 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Globe } from "lucide-react";
 import { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE } from "country-flag-icons/react/3x2";
-import { enviarAplicacion, type EstadoAplicacion } from "@/app/aplicar/acciones";
+import type { EstadoAplicacion } from "@/app/aplicar/acciones";
 import { SierraCampos, recordarPersona } from "@/components/sierra-tracking";
 import { OTRO, PAISES, PAIS_INICIAL, bandera, buscarPais } from "@/components/registro-webinar/paises";
 import { sugerirTrato, type Trato } from "@/lib/trato";
-import { MODAL } from "./contenido";
+import type { TextosFormulario } from "./contenido";
 import { medirPaso, sesionDelRecorrido } from "./embudo";
-import { PREGUNTAS, SEPARADOR, type Pregunta } from "./preguntas";
+import { SEPARADOR, type Pregunta } from "./preguntas";
 
 // Drawn flags (SVG): they look the same everywhere, Windows included, which has no emoji flags.
 const BANDERAS: Record<string, typeof AR> = { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE };
@@ -19,15 +19,27 @@ const campoBase =
 const campo = `${campoBase} w-full`;
 
 const inicial: EstadoAplicacion = { error: "" };
-const TOTAL = PREGUNTAS.length + 1; // the questions + the contact step
+const TRATOS = { f: "Femenino", m: "Masculino" };
 
 /**
  * Step-by-step application: one question per screen, then the contact details. A single-choice
  * question moves on by itself; multiple-choice and open ones have a «Siguiente» button. Answers
  * travel as hidden fields (several options joined by commas); the server checks and scores them.
+ * `mide`: the team panel counts how far people get. Only the sales form does it.
  */
-export function FormularioAplicacion() {
-  const [estado, enviar, enviando] = useActionState(enviarAplicacion, inicial);
+export function FormularioAplicacion({
+  preguntas,
+  textos,
+  accion,
+  mide = false,
+}: {
+  preguntas: Pregunta[];
+  textos: TextosFormulario;
+  accion: (anterior: EstadoAplicacion, datos: FormData) => Promise<EstadoAplicacion>;
+  mide?: boolean;
+}) {
+  const [estado, enviar, enviando] = useActionState(accion, inicial);
+  const total = preguntas.length + 1; // the questions + the contact step
   const [paso, setPaso] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, string>>({});
   const v = estado.valores;
@@ -46,10 +58,11 @@ export function FormularioAplicacion() {
   useEffect(() => {
     if (urlLanding.current) urlLanding.current.value = window.location.href;
     if (referente.current) referente.current.value = document.referrer;
+    if (!mide) return;
     if (sesion.current) sesion.current.value = sesionDelRecorrido();
     medirPaso(0);
     // React empties them after a rejected submit: they are filled in again.
-  }, [estado.intento]);
+  }, [estado.intento, mide]);
 
   // Moves focus to the new step's title, so screen readers and keyboards follow along.
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -60,24 +73,26 @@ export function FormularioAplicacion() {
       return;
     }
     titulo.current?.focus();
-    medirPaso(paso + 1);
-  }, [paso]);
+    if (mide) medirPaso(paso + 1);
+  }, [paso, mide]);
 
   const avance = useRef(0);
   useEffect(() => () => window.clearTimeout(avance.current), []);
 
   function anotar(preguntaId: string, valor: string) {
+    // The first answer is what tells who started from who only looked.
+    if (mide) medirPaso(1);
     setRespuestas((r) => ({ ...r, [preguntaId]: valor }));
   }
 
   function siguiente(pausa = 0) {
     // With a single choice, a short pause so the chosen option is seen marked before moving on.
     window.clearTimeout(avance.current);
-    avance.current = window.setTimeout(() => setPaso((p) => Math.min(p + 1, PREGUNTAS.length)), pausa);
+    avance.current = window.setTimeout(() => setPaso((p) => Math.min(p + 1, preguntas.length)), pausa);
   }
 
-  const pregunta = PREGUNTAS[paso];
-  const enDatos = paso === PREGUNTAS.length;
+  const pregunta = preguntas[paso];
+  const enDatos = paso === preguntas.length;
 
   return (
     <form
@@ -91,18 +106,18 @@ export function FormularioAplicacion() {
       {/* React resets the form after each submit: the key refills path and UTMs after an error. */}
       <SierraCampos key={estado.intento ?? 0} />
       <input type="hidden" name="trato" value={trato} />
-      {PREGUNTAS.map((p) => (
+      {preguntas.map((p) => (
         <input key={p.id} type="hidden" name={`r_${p.id}`} value={respuestas[p.id] ?? ""} />
       ))}
 
       {/* Progress: one segment per step */}
       <div aria-hidden className="flex gap-1.5">
-        {Array.from({ length: TOTAL }, (_, i) => (
+        {Array.from({ length: total }, (_, i) => (
           <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i <= paso ? "bg-acento" : "bg-linea"}`} />
         ))}
       </div>
       <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-gris">
-        {enDatos ? "Último paso" : `${MODAL.progreso} ${paso + 1} de ${PREGUNTAS.length}`}
+        {enDatos ? "Último paso" : `${textos.progreso} ${paso + 1} de ${preguntas.length}`}
       </p>
 
       {pregunta && (
@@ -125,9 +140,9 @@ export function FormularioAplicacion() {
         <div className="paso-aplicacion mt-3 flex flex-col gap-3.5">
           <div>
             <h3 ref={titulo} tabIndex={-1} className="font-display text-[1.3rem] font-bold leading-snug outline-none sm:text-[1.4rem]">
-              {MODAL.tituloDatos}
+              {textos.tituloDatos}
             </h3>
-            <p className="mt-1.5 text-[14px] leading-snug text-gris">{MODAL.ayudaDatos}</p>
+            <p className="mt-1.5 text-[14px] leading-snug text-gris">{textos.ayudaDatos}</p>
           </div>
 
           <label className="block">
@@ -143,8 +158,9 @@ export function FormularioAplicacion() {
             />
           </label>
 
+          {textos.trato && (
           <div role="group" aria-labelledby="trato-titulo" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span id="trato-titulo" className="text-[14px] text-gris">{MODAL.trato}</span>
+            <span id="trato-titulo" className="text-[14px] text-gris">{textos.trato}</span>
             <div className="flex rounded-full border border-tinta bg-white p-1">
               {(["f", "m"] as const).map((opcion) => (
                 <button
@@ -154,11 +170,12 @@ export function FormularioAplicacion() {
                   onClick={() => setTratoElegido(opcion)}
                   className={`min-h-11 rounded-full px-4 text-[14px] font-semibold transition-colors ${trato === opcion ? "bg-tinta text-white" : "text-gris"}`}
                 >
-                  {MODAL.tratos[opcion]}
+                  {TRATOS[opcion]}
                 </button>
               ))}
             </div>
           </div>
+          )}
 
           <label className="block">
             <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Email</span>
@@ -219,7 +236,7 @@ export function FormularioAplicacion() {
           >
             <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />
             {!enviando && <span aria-hidden className="reflejo" />}
-            <span className="relative">{enviando ? MODAL.enviando : MODAL.enviar}</span>
+            <span className="relative">{enviando ? textos.enviando : textos.enviar}</span>
             {!enviando && (
               <ArrowRight aria-hidden className="empuja relative h-5 w-5 shrink-0 transition group-hover:translate-x-1" strokeWidth={2.2} />
             )}
@@ -235,7 +252,7 @@ export function FormularioAplicacion() {
           className="mt-4 inline-flex items-center gap-1.5 self-start text-[13px] font-semibold uppercase tracking-[0.1em] text-gris transition hover:text-tinta disabled:opacity-50"
         >
           <ArrowLeft aria-hidden className="h-4 w-4" strokeWidth={2} />
-          {MODAL.atras}
+          Atrás
         </button>
       )}
     </form>
@@ -336,7 +353,7 @@ function BotonSiguiente({ activo, onClick }: { activo: boolean; onClick: () => v
       onClick={onClick}
       className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-tinta px-5 py-3.5 text-[14px] font-semibold uppercase tracking-[0.1em] text-white transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40"
     >
-      {MODAL.siguiente}
+      Siguiente
       <ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2.2} />
     </button>
   );

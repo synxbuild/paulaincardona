@@ -1,8 +1,11 @@
 # Panel del equipo (/equipo)
 
-El CRM de las ventas: <https://panel.paulaincardona.com>. Cada aplicación de `/aplicar` se guarda en Supabase con
+El CRM de las ventas: <https://panel.paulaincardona.com>. Cada aplicación de `/aplicar`, el formulario de venta, se guarda en Supabase con
 sus respuestas, de dónde vino, a qué closer le tocó y todo lo que hizo después. Los closers siguen ahí cada lead y
 la pestaña **Métricas** junta todo para decidir.
+
+Quien solo pidió el roadmap de regalo (`/aplicar-roadmap`) queda aparte, en la pestaña **Solo roadmap**: no está en la cola,
+no avisa y no cuenta en Métricas. Si un closer la contacta o la persona compra, pasa a la lista con las demás.
 
 No usa GoHighLevel. Supabase tiene un plan gratis que alcanza de sobra para esto.
 

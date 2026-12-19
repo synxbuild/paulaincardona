@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { IconoWhatsApp } from "@/components/registro-webinar/IconoWhatsApp";
-import { ENVIADA } from "./contenido";
+import { ENVIADA } from "@/components/aplicar/venta";
 import type { Destino } from "./cookie";
 
 const BORDO =
@@ -40,7 +40,7 @@ export function BotonDestino({
   if (!link) {
     return (
       <p className="rounded-[10px] border-2 border-dashed border-amber-500 bg-amber-200 px-6 py-4 text-sm font-semibold text-tinta">
-        {ENVIADA.falta.whatsapp}
+        {ENVIADA.falta}
       </p>
     );
   }

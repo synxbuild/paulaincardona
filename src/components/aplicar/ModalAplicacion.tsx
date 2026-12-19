@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { pedirRoadmap } from "@/app/aplicar/acciones";
 import { MODAL } from "./contenido";
-import { medirPaso } from "./embudo";
 import { FormularioAplicacion } from "./FormularioAplicacion";
+import { PREGUNTAS_ROADMAP } from "./preguntas";
 
 /** Event any «apply» button sends to open the pop-up. */
 export const ABRIR_APLICACION = "abrir-aplicacion";
@@ -14,7 +15,7 @@ export function abrirAplicacion() {
 }
 
 /**
- * Pop-up with the step-by-step application. Native <dialog>: closes with Esc, the X or a tap outside,
+ * Pop-up with the form of the roadmap, step by step. Native <dialog>: closes with Esc, the X or a tap outside,
  * and the page behind does not scroll. Closing keeps the answers: reopening resumes where it was.
  */
 export function ModalAplicacion() {
@@ -26,7 +27,6 @@ export function ModalAplicacion() {
     const abrir = () => {
       if (dialogo.open) return;
       dialogo.showModal();
-      medirPaso(1);
       document.documentElement.style.overflow = "hidden";
     };
     const alCerrar = () => {
@@ -68,7 +68,7 @@ export function ModalAplicacion() {
         </h2>
 
         <div className="mt-5">
-          <FormularioAplicacion />
+          <FormularioAplicacion preguntas={PREGUNTAS_ROADMAP} textos={MODAL} accion={pedirRoadmap} />
         </div>
       </div>
     </dialog>

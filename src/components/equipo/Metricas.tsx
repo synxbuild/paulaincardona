@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, Download } from "lucide-react";
-import { PASO_ENVIADA, PREGUNTAS } from "@/components/aplicar/preguntas";
+import { PASO_ENVIADA, PREGUNTAS, PREGUNTAS_PROGRAMA } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
 import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, type Closer } from "./contenido";
 import type { Lead } from "./lead";
@@ -80,7 +80,7 @@ const llegaron = (embudo: TramoEmbudo[], paso: number) => embudo.filter((e) => e
 
 /** The form question by question: how many saw each one and how many left there. */
 function porPregunta(embudo: TramoEmbudo[]) {
-  return [...PREGUNTAS.map((p) => PASOS_FORMULARIO[p.id] ?? p.titulo), "Sus datos"].map((nombre, i) => {
+  return [...PREGUNTAS_PROGRAMA.map((p) => PASOS_FORMULARIO[p.id] ?? p.titulo), "Sus datos"].map((nombre, i) => {
     const valor = llegaron(embudo, i + 1);
     return { nombre, valor, seFueron: valor - llegaron(embudo, i + 2) };
   });

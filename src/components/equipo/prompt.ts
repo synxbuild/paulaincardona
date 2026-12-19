@@ -62,13 +62,15 @@ export function promptDe(lead: Lead): string {
     ...renglon("Escribió", pasos.escribio),
     ...renglon("Agendó la llamada", pasos.agendo),
     ...renglon("Próximo contacto", lead.proximo?.cuando),
-    `- Su roadmap personalizado (regalo por aplicar): ${pasos.roadmap ? `lo abrió y leyó el ${pasos.leido} %` : "todavía no lo abrió"}`,
+    lead.roadmap && `- Su roadmap personalizado (un regalo): ${pasos.roadmap ? `lo abrió y leyó el ${pasos.leido} %` : "todavía no lo abrió"}`,
     ...(notas.length > 0 ? ["", "## Notas del equipo", ...notas] : []),
     "",
     "## Qué necesito",
     ...pedido.map((p, i) => `${i + 1}. ${p}`),
     "",
     "Reglas: español rioplatense con voseo, tono cercano y simple. Usá sus palabras. No inventes datos, precios, descuentos, cuotas ni resultados: si te falta algo, preguntame. No prometas curas ni ganancias.",
-  ].join("\n");
+  ]
+    .filter((linea) => linea !== null)
+    .join("\n");
   return sinContacto(texto);
 }

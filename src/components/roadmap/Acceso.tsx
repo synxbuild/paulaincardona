@@ -13,7 +13,7 @@ const FASES = ["creciente", "cuarto", "llena"] as const;
 export function Acceso() {
   return (
     <main className="min-h-screen lg:grid lg:grid-cols-2">
-      {/* The roadmap, drawn as paper sheets on a dark band (like the gift in /aplicar) */}
+      {/* The roadmap, drawn as paper sheets on a dark band (like the gift in /aplicar-roadmap) */}
       <section className="relative bg-oscuro grano px-6 pb-9 pt-6 text-crema sm:pb-14 sm:pt-7 lg:flex lg:flex-col lg:items-center lg:justify-center lg:px-12 lg:py-16">
         <div className="lg:hidden">
           <BordeRasgado lado="abajo" color="var(--color-oscuro)" semilla={37} />
@@ -49,7 +49,7 @@ export function Acceso() {
           </ul>
           <p className="mt-8 border-t border-linea pt-6 text-sm text-gris">
             {ACCESO.sinRoadmap}{" "}
-            <Link href="/aplicar" className="font-semibold text-acento underline underline-offset-4 transition-colors hover:text-tinta">
+            <Link href="/aplicar-roadmap" className="font-semibold text-acento underline underline-offset-4 transition-colors hover:text-tinta">
               {ACCESO.aplicar}
             </Link>
           </p>

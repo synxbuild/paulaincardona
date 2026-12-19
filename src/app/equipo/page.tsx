@@ -32,7 +32,7 @@ async function Contenido() {
   const leads = fichas?.map((f) => armarLead(f, dia));
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <Barra sinAtender={leads?.filter((l) => l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
+      <Barra sinAtender={leads?.filter((l) => l.programa && l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
       {leads ? (
         <Leads leads={leads} sueltas={(compras ?? []).filter((c) => !c.aplicacion)} completo={leads.length < TOPE} />
       ) : (

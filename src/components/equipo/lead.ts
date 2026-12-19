@@ -24,6 +24,11 @@ export type Lead = {
   minutos: number;
   hace: string;
   camino: Camino;
+  /**
+   * Aplicó al programa. False: solo pidió el roadmap de regalo, que no pregunta la inversión. Si el equipo la
+   * contacta o compra, pasa a ser un lead como los demás.
+   */
+  programa: boolean;
   temperatura: Temperatura;
   puntos: number;
   maximo: number;
@@ -138,6 +143,7 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
     minutos,
     hace: haceDe(minutos),
     camino: ficha.camino,
+    programa: ficha.inversion !== "" || ficha.estado !== "nueva",
     temperatura: ficha.temperatura,
     puntos: ficha.puntos,
     maximo: ficha.maximo,

@@ -1,4 +1,4 @@
-// Preguntas de la aplicación y cómo se califica a cada persona.
+// Preguntas de los dos formularios, el de venta (/aplicar) y el del regalo (/aplicar-roadmap), y cómo se califica a cada persona.
 // Lo usan el formulario (navegador) y la acción del servidor: el puntaje SIEMPRE se calcula
 // en el servidor con esta misma lista, así nadie puede mandarse un puntaje inventado.
 //
@@ -40,7 +40,81 @@ export type Pregunta =
   | (Base & { tipo: "unica" | "multiple"; opciones: Opcion[] })
   | (Base & { tipo: "abierta"; ejemplo: string; minimo: number; maximo: number });
 
-export const PREGUNTAS: Pregunta[] = [
+/** El formulario de venta (/aplicar): califica a la persona y la manda a WhatsApp o a la agenda. */
+export const PREGUNTAS_PROGRAMA: Pregunta[] = [
+  {
+    id: "area",
+    tipo: "unica",
+    titulo: "¿Qué área querés transformar primero en tu 2027?",
+    opciones: [
+      { id: "dinero", texto: "Dinero y vocación", detalle: "Tus ingresos, tu trabajo o tu emprendimiento" },
+      { id: "amor", texto: "Amor y vínculos", detalle: "Tu pareja, tu familia y cómo te tratás a vos" },
+      { id: "salud", texto: "Salud interna y externa", detalle: "Tu mentalidad, tu energía y tu cuerpo" },
+    ],
+  },
+  {
+    id: "dolor",
+    tipo: "abierta",
+    titulo: "¿Qué querés cambiar en tu vida y qué sentís que te está frenando?",
+    ayuda: "Contame con tus palabras, en un par de líneas.",
+    ejemplo: "Hoy me pasa que…",
+    minimo: 10,
+    maximo: 600,
+  },
+  {
+    id: "intentos",
+    tipo: "multiple",
+    titulo: "¿Qué intentaste hasta ahora para cambiarlo?",
+    ayuda: "Podés marcar varias.",
+    opciones: [
+      { id: "gratis", texto: "Contenido gratis (redes, YouTube)" },
+      { id: "libros", texto: "Libros" },
+      // Ya invirtió en sí misma: le resulta más fácil volver a hacerlo.
+      { id: "cursos", texto: "Cursos o programas pagos", puntos: 2 },
+      { id: "terapia", texto: "Terapia o mentorías", puntos: 2 },
+      { id: "nada", texto: "Todavía nada", sola: true },
+    ],
+  },
+  {
+    id: "falta",
+    tipo: "unica",
+    titulo: "¿Qué creés que necesitás para obtener el resultado que deseás?",
+    opciones: [
+      { id: "pasos", texto: "Saber exactamente qué hacer, paso a paso" },
+      { id: "persona", texto: "Convertirme en la persona que ya lo tiene" },
+      { id: "sosten", texto: "Constancia y alguien que me sostenga" },
+      { id: "comunidad", texto: "Una comunidad en el mismo camino" },
+      { id: "paula", texto: "Acompañamiento personalizado de Paula" },
+    ],
+  },
+  {
+    id: "sigue",
+    tipo: "unica",
+    titulo: "¿Hace cuánto me conocés?",
+    opciones: [
+      { id: "menos-3m", texto: "Menos de 3 meses", puntos: 1 },
+      { id: "3m-1a", texto: "Entre 3 meses y 1 año", puntos: 2 },
+      { id: "mas-1a", texto: "Más de 1 año", puntos: 3 },
+      { id: "alumna", texto: "Ya fui o soy alumna", puntos: 3 },
+    ],
+  },
+  {
+    id: "inversion",
+    tipo: "unica",
+    titulo: "¿Cuánto estás dispuesta a invertir en vos durante este año, para que en 2027 te vuelvas magnética y manifiestes todo lo que deseás?",
+    ayuda: "No hay respuesta correcta: es para recomendarte el camino que va con vos.",
+    opciones: [
+      { id: "menos-250", texto: "Menos de USD 250", puntos: 1, camino: "whatsapp" },
+      { id: "250-500", texto: "Entre USD 250 y USD 500", puntos: 2, camino: "whatsapp" },
+      { id: "500-1000", texto: "Entre USD 500 y USD 1.000", puntos: 3, camino: "llamada" },
+      { id: "1000-2000", texto: "Entre USD 1.000 y USD 2.000", puntos: 3, camino: "llamada" },
+      { id: "mas-2000", texto: "Más de USD 2.000", puntos: 3, camino: "alto-ticket" },
+    ],
+  },
+];
+
+/** El formulario del regalo (/aplicar-roadmap): lo que el roadmap necesita para armarse. No califica ni filtra. */
+export const PREGUNTAS_ROADMAP: Pregunta[] = [
   {
     id: "nivel",
     tipo: "unica",
@@ -115,36 +189,19 @@ export const PREGUNTAS: Pregunta[] = [
     minimo: 5,
     maximo: 300,
   },
-  {
-    id: "sigue",
-    tipo: "unica",
-    titulo: "¿Hace cuánto seguís a Paula?",
-    opciones: [
-      { id: "menos-3m", texto: "Menos de 3 meses", puntos: 1 },
-      { id: "3m-1a", texto: "Entre 3 meses y 1 año", puntos: 2 },
-      { id: "mas-1a", texto: "Más de 1 año", puntos: 3 },
-      { id: "alumna", texto: "Ya fui o soy alumna", puntos: 3 },
-    ],
-  },
-  {
-    id: "inversion",
-    tipo: "unica",
-    titulo: "¿Cuánto estás dispuesta a invertir en vos en 1 año entero, para que 2027 sea el año que cambie tu vida?",
-    ayuda: "No hay respuesta correcta: es para recomendarte el camino que va con vos.",
-    opciones: [
-      { id: "menos-250", texto: "Menos de USD 250", puntos: 1, camino: "whatsapp" },
-      { id: "250-500", texto: "Entre USD 250 y USD 500", puntos: 2, camino: "whatsapp" },
-      { id: "500-2000", texto: "Entre USD 500 y USD 2.000", puntos: 3, camino: "llamada" },
-      { id: "mas-2000", texto: "Más de USD 2.000", puntos: 3, camino: "alto-ticket" },
-    ],
-  },
+];
+
+/** Todas, sin repetir: para que el panel pueda leer las respuestas de los dos formularios. */
+export const PREGUNTAS: Pregunta[] = [
+  ...PREGUNTAS_PROGRAMA,
+  ...PREGUNTAS_ROADMAP.filter((p) => !PREGUNTAS_PROGRAMA.some((q) => q.id === p.id)),
 ];
 
 /**
- * Pasos que cuenta el panel del equipo: 0 es ver la página, de ahí uno por pregunta, después los datos de contacto
- * y este último, la aplicación enviada.
+ * Pasos del formulario de venta que cuenta el panel: 0 es ver la página, de ahí uno por pregunta, después los datos
+ * de contacto y este último, la aplicación enviada.
  */
-export const PASO_ENVIADA = PREGUNTAS.length + 2;
+export const PASO_ENVIADA = PREGUNTAS_PROGRAMA.length + 2;
 
 /** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 8). */
 export const UMBRAL = { caliente: 7, tibia: 4 };
@@ -175,12 +232,12 @@ export function normalizar(pregunta: Pregunta, valor: string): string | null {
 }
 
 /** Calcula la calificación con respuestas ya normalizadas. */
-export function calificar(respuestas: Record<string, string>): Calificacion | null {
+export function calificar(respuestas: Record<string, string>, preguntas: Pregunta[]): Calificacion | null {
   let puntos = 0;
   let maximo = 0;
   let camino: Camino | undefined;
 
-  for (const pregunta of PREGUNTAS) {
+  for (const pregunta of preguntas) {
     if (pregunta.tipo === "abierta") continue;
     const ids = (respuestas[pregunta.id] ?? "").split(SEPARADOR);
     const elegidas = pregunta.opciones.filter((o) => ids.includes(o.id));
@@ -190,16 +247,17 @@ export function calificar(respuestas: Record<string, string>): Calificacion | nu
     maximo += Math.max(...pregunta.opciones.map((o) => o.puntos ?? 0));
     camino = elegidas.find((o) => o.camino)?.camino ?? camino;
   }
-  if (!camino) return null;
+  // El regalo no pregunta la inversión: si después escribe, la atiende el equipo por WhatsApp.
+  camino ??= "whatsapp";
 
   const temperatura: Temperatura = puntos >= UMBRAL.caliente ? "caliente" : puntos >= UMBRAL.tibia ? "tibia" : "fria";
-  return { puntos, maximo, temperatura, camino, perfil: `${respuestas.area}-${respuestas.nivel}` };
+  return { puntos, maximo, temperatura, camino, perfil: [respuestas.area, respuestas.nivel].filter(Boolean).join("-") };
 }
 
 /** Cada respuesta en texto, con el id de su pregunta: para que el equipo la lea sin traducir ids. */
-export function respuestasEnTexto(respuestas: Record<string, string>): Record<string, string> {
+export function respuestasEnTexto(respuestas: Record<string, string>, preguntas: Pregunta[]): Record<string, string> {
   return Object.fromEntries(
-    PREGUNTAS.map((p) => {
+    preguntas.map((p) => {
       const valor = respuestas[p.id] ?? "";
       if (p.tipo === "abierta") return [p.id, valor];
       const ids = valor.split(SEPARADOR);
@@ -209,7 +267,7 @@ export function respuestasEnTexto(respuestas: Record<string, string>): Record<st
 }
 
 /** Pregunta y respuesta en texto, en orden. */
-export function respuestasLegibles(respuestas: Record<string, string>) {
-  const texto = respuestasEnTexto(respuestas);
-  return PREGUNTAS.map((p) => ({ id: p.id, pregunta: p.titulo, respuesta: texto[p.id] }));
+export function respuestasLegibles(respuestas: Record<string, string>, preguntas: Pregunta[]) {
+  const texto = respuestasEnTexto(respuestas, preguntas);
+  return preguntas.map((p) => ({ id: p.id, pregunta: p.titulo, respuesta: texto[p.id] }));
 }

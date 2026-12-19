@@ -1,20 +1,18 @@
 // Textos fijos de la mini app del roadmap (/roadmap). El contenido de cada perfil está en perfiles.ts.
 
-import type { Camino } from "@/components/aplicar/preguntas";
-
 export const ACCESO = {
   antetitulo: "Roadmap 2027",
   titulo: "Entrá a tu roadmap",
-  texto: "Poné el mail con el que hiciste tu aplicación y te mandamos tu link personal. Es solo tuyo y no necesitás contraseña.",
+  texto: "Poné el mail con el que lo pediste y te mandamos tu link personal. Es solo tuyo y no necesitás contraseña.",
   campo: "Tu email",
   boton: "Mandame mi link",
   enviando: "Enviando…",
   enviadoTitulo: "Revisá tu correo",
-  // No dice si el mail existe o no: así nadie puede averiguar quién hizo la aplicación.
+  // No dice si el mail existe o no: así nadie puede averiguar quién lo pidió.
   enviado:
-    "Si ese mail hizo la aplicación, en unos minutos le llega el link. Mirá también en Promociones y Spam. Si ya lo pediste hoy, usá el mail que te llegó antes.",
+    "Si ese mail pidió su roadmap, en unos minutos le llega el link. Mirá también en Promociones y Spam. Si ya lo pediste hoy, usá el mail que te llegó antes.",
   sinRoadmap: "¿Todavía no tenés el tuyo?",
-  aplicar: "Hacé tu aplicación",
+  aplicar: "Pedí el tuyo",
   /** Debajo del botón: por qué es simple y seguro. */
   confianza: ["Sin contraseña", "Tu link es solo tuyo", "Llega en unos minutos"],
   /** La hoja de papel dibujada al lado del formulario. */
@@ -230,21 +228,10 @@ export const PILARES = [
   },
 ];
 
-/** El cierre cambia según el camino de cada persona, sin nombrarlo nunca y sin precios. */
-export const PROXIMO_PASO: Record<Camino, { titulo: string; texto: string; boton: string }> = {
-  whatsapp: {
-    titulo: "{nombre}, ya tenés el mapa. Hagámoslo {juntas|juntos}.",
-    texto: "Escribinos por WhatsApp y te contamos cómo seguir con tu 2027.",
-    boton: "Escribir por WhatsApp",
-  },
-  llamada: {
-    titulo: "{nombre}, ya tenés el mapa. Hagámoslo {juntas|juntos}.",
-    texto: "Conversemos sobre tu roadmap y sobre cómo acompañarte desde enero.",
-    boton: "Elegir el día de mi llamada",
-  },
-  "alto-ticket": {
-    titulo: "{nombre}, tu próximo nivel pide otra cercanía",
-    texto: "Por lo que nos contaste, hay una forma más personal de acompañarte en tu 2027. Conversemos sobre tu roadmap.",
-    boton: "Elegir el día de mi llamada",
-  },
+/** El cierre: la invitación a aplicar al programa, sin precios. Quien aplica en /aplicar es a quien atiende el equipo. */
+export const PROXIMO_PASO = {
+  titulo: "{nombre}, ya tenés el mapa. Hagámoslo {juntas|juntos}.",
+  texto: "Si querés que te acompañemos desde enero, contestá unas preguntas y mi equipo te cuenta cómo.",
+  boton: "Quiero aplicar",
+  link: "/aplicar?utm_source=roadmap",
 };

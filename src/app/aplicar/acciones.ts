@@ -11,7 +11,7 @@ import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import type { Trato } from "@/lib/trato";
 import { buscarPais } from "@/components/registro-webinar/paises";
-import { PASO_ENVIADA, PREGUNTAS, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
+import { PASO_ENVIADA, PREGUNTAS_PROGRAMA, PREGUNTAS_ROADMAP, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
 import { guardarRespuestas, nuevaClave } from "@/lib/aplicaciones";
 import { origenDe } from "@/lib/origen";
 import { guardarFicha, guardarPaso, type Ficha } from "@/lib/panel";
@@ -31,18 +31,32 @@ const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SITIO = "https://masterclass.paulaincardona.com";
 
 /**
- * Application form: validates, scores on the server (never trusts the browser) and saves the lead with
- * its qualification for the team panel (/equipo). The answers are also saved apart, so the roadmap can
- * quote them. Then the person goes straight to her next step: the calendar, or /aplicar/enviada, which
- * opens WhatsApp.
+ * Sales form (/aplicar): the person applies to the program. It is scored here (never trusting the browser)
+ * and she goes straight to her next step: the calendar, or /aplicar/enviada, which opens WhatsApp.
+ */
+export async function aplicarAlPrograma(_anterior: EstadoAplicacion, datos: FormData): Promise<EstadoAplicacion> {
+  return recibir("programa", datos);
+}
+
+/** Gift form (/aplicar-roadmap): the person only gets her roadmap by mail. Nobody is filtered nor sent anywhere else. */
+export async function pedirRoadmap(_anterior: EstadoAplicacion, datos: FormData): Promise<EstadoAplicacion> {
+  return recibir("roadmap", datos);
+}
+
+/**
+ * What both forms share: validates and saves the lead for the team panel (/equipo). The answers of the gift
+ * are also saved apart, so the roadmap can quote them.
  *
  * Env vars (Vercel, all optional: without them that step is skipped and logged):
  *   SUPABASE_URL, SUPABASE_SECRET_KEY   the team panel (see lib/panel.ts)
- *   MAILERLITE_GROUP_ID_APLICACION   MailerLite group for applicants: its automation emails the roadmap
+ *   MAILERLITE_GROUP_ID_APLICACION   MailerLite group of the gift: its automation emails the roadmap
+ *   MAILERLITE_GROUP_ID_PROGRAMA     MailerLite group for who applies to the program
  *   ROADMAP_SECRET                   encrypts the personal roadmap link (see lib/roadmap-token.ts)
  *   BLOB_STORE_ID                    set by the connected Blob store, where the answers are saved
  */
-export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormData): Promise<EstadoAplicacion> {
+async function recibir(formulario: "programa" | "roadmap", datos: FormData): Promise<EstadoAplicacion> {
+  const esRoadmap = formulario === "roadmap";
+  const preguntas = esRoadmap ? PREGUNTAS_ROADMAP : PREGUNTAS_PROGRAMA;
   const valores = {
     nombre: String(datos.get("nombre") ?? "").trim().slice(0, 100),
     email: String(datos.get("email") ?? "").trim().toLowerCase().slice(0, 200),
@@ -56,14 +70,14 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   if (soloNumeros.length < 6) return { error: "Revisá tu número de WhatsApp.", valores, intento: Date.now() };
 
   const respuestas: Record<string, string> = {};
-  for (const pregunta of PREGUNTAS) {
+  for (const pregunta of preguntas) {
     const valor = normalizar(pregunta, String(datos.get(`r_${pregunta.id}`) ?? "").slice(0, 2000));
     if (valor === null) {
       return { error: "Falta responder alguna pregunta. Volvé atrás y completala.", valores, intento: Date.now() };
     }
     respuestas[pregunta.id] = valor;
   }
-  const calificacion = calificar(respuestas);
+  const calificacion = calificar(respuestas, preguntas);
   if (!calificacion) {
     return { error: "Falta responder alguna pregunta. Volvé atrás y completala.", valores, intento: Date.now() };
   }
@@ -88,7 +102,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   const cabeceras = await headers();
   const clave = nuevaClave();
   const trato: Trato = datos.get("trato") === "m" ? "m" : "f";
-  const token = crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave, trato });
+  const token = esRoadmap ? crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave, trato }) : null;
   const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
   const destino = DESTINO[calificacion.camino];
 
@@ -100,22 +114,23 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     ...calificacion,
     // How the person asked to be addressed, so the team writes and speaks the same way.
     trato: trato === "m" ? "masculino" : "femenino",
-    inversion: respuestasEnTexto(respuestas).inversion,
+    // Empty for the gift, which does not ask: the panel tells both forms apart by this (see lead.ts).
+    inversion: respuestasEnTexto(respuestas, preguntas).inversion ?? "",
     // Ya invirtió en cursos, terapia o mentorías: le resulta más fácil volver a invertir.
     compradora: /cursos|terapia/.test(respuestas.intentos),
-    respuestas: respuestasLegibles(respuestas),
+    respuestas: respuestasLegibles(respuestas, preguntas),
     // The team pastes this link in the WhatsApp chat or opens it before the call.
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
     // The same closer whose WhatsApp or calendar she is about to see.
-    asignada: closerDe(destino, codigo),
+    asignada: esRoadmap ? null : closerDe(destino, codigo),
     origen: { ...origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)), link: enlace || undefined },
   };
   const sesion = String(datos.get("sesion") ?? "");
 
   const cookie: DatosCookieAplicacion = {
     evento: eventId,
-    destino,
-    link: destino === "whatsapp" ? linkDestino(destino, contacto.nombre, codigo, "aplicacion") : "",
+    destino: esRoadmap ? "roadmap" : destino,
+    link: !esRoadmap && destino === "whatsapp" ? linkDestino(destino, contacto.nombre, codigo) : "",
     nombre: contacto.nombre,
     email: contacto.email,
     codigo,
@@ -126,12 +141,15 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
 
   // Everything below runs after answering: a slow or failing service never blocks the applicant.
   after(async () => {
-    const [guardada] = await Promise.all([guardarFicha(ficha), guardarRespuestas(codigo, clave, respuestas)]);
+    const [guardada] = await Promise.all([guardarFicha(ficha), esRoadmap && guardarRespuestas(codigo, clave, respuestas)]);
     // The panel is the only place that gets the contact with its score: if it fails, they stay in the
     // Vercel logs to load them by hand. Her answers are left out (they are personal): they stay in the
     // Blob store, under aplicaciones/{codigo}-….
     if (!guardada) console.error(`APLICACION_FALLBACK ${JSON.stringify({ ...ficha, respuestas: undefined })}`);
-    const mailerlite = await sumarAlGrupo(contacto, process.env.MAILERLITE_GROUP_ID_APLICACION, {
+    const grupo = esRoadmap ? process.env.MAILERLITE_GROUP_ID_APLICACION : process.env.MAILERLITE_GROUP_ID_PROGRAMA;
+    // Only the gift depends on a mail: without a group of their own, applicants are just not added to one.
+    if (!esRoadmap && !grupo) return;
+    const mailerlite = await sumarAlGrupo(contacto, grupo, {
       // The email builds its link with this field: https://…/r/{$roadmap}
       ...(token ? { roadmap: token } : {}),
       perfil: calificacion.perfil,
@@ -140,7 +158,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     });
     if (!mailerlite.ok) console.warn(`APLICACION_SIN_MAILERLITE ${codigo} ${mailerlite.motivo}`);
   });
-  if (UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA, enlace));
+  if (!esRoadmap && UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA, enlace));
   after(() =>
     registrarLead({ id: eventId, email: contacto.email, name: contacto.nombre, phone: contacto.telefono, ...atribucionSierra }),
   );
@@ -159,5 +177,5 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     }),
   );
 
-  redirect(destino === "agenda" ? "/agenda" : "/aplicar/enviada");
+  redirect(esRoadmap ? "/aplicar-roadmap/enviada" : destino === "agenda" ? "/agenda" : "/aplicar/enviada");
 }

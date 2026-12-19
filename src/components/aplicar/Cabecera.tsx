@@ -16,14 +16,14 @@ export function Cabecera() {
             <Monograma className="h-9 w-9 sm:h-11 sm:w-11" />
             <span className="leading-none">
               <span className="block text-[9px] font-semibold uppercase tracking-[0.2em] text-acento sm:text-[10px]">
-                Implementación
+                Un regalo
               </span>
               <span className="mt-1 block font-display text-[12px] font-bold uppercase tracking-[0.08em] sm:text-[15px] sm:tracking-[0.1em]">
-                Tu 2027 con Paula
+                Tu roadmap 2027
               </span>
             </span>
           </a>
-          <BotonAplicar chico>Aplicar</BotonAplicar>
+          <BotonAplicar chico>Quiero el mío</BotonAplicar>
         </nav>
       </MenuAlScrollear>
     </>

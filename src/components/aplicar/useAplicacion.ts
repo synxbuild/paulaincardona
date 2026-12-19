@@ -45,7 +45,7 @@ function leer(): Aplicacion | null {
 function validar(datos: unknown): DatosCookieAplicacion | null {
   if (!datos || typeof datos !== "object") return null;
   const d = datos as Record<string, unknown>;
-  if (d.destino !== "whatsapp" && d.destino !== "agenda") return null;
+  if (d.destino !== "whatsapp" && d.destino !== "agenda" && d.destino !== "roadmap") return null;
   const texto = (clave: string) => (typeof d[clave] === "string" ? d[clave] : "");
   // The page opens this link by itself: only WhatsApp, whatever a tampered cookie says.
   const link = texto("link").startsWith("https://wa.me/") ? texto("link") : "";

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DestinoAplicacion } from "@/components/aplicar/DestinoAplicacion";
-import { CIERRE_APLICACIONES, ENVIADA } from "@/components/aplicar/contenido";
+import { CIERRE_APLICACIONES } from "@/components/aplicar/contenido";
+import { ENVIADA } from "@/components/aplicar/venta";
 import { Franja } from "@/components/agenda/MarcoAgenda";
 import { FOTOS } from "@/components/registro-webinar/fotos";
 import { Pie } from "@/components/registro-webinar/Pie";

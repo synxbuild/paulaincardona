@@ -1,6 +1,6 @@
 /**
  * Short-lived cookie the server action leaves for the page the person lands on after applying
- * (/aplicar/enviada or /agenda): the Meta event id (to deduplicate the pixel Lead against the server
+ * (/aplicar/enviada, /aplicar-roadmap/enviada or /agenda): the Meta event id (to deduplicate the pixel Lead against the server
  * one), where she goes next, and her details to fill in the calendar for her. Not httpOnly on purpose:
  * that page reads it in her own browser and deletes it (see useAplicacion.ts). It names a destination,
  * never the internal path.
@@ -11,7 +11,8 @@ export type Destino = "whatsapp" | "agenda";
 
 export type DatosCookieAplicacion = {
   evento: string;
-  destino: Destino;
+  /** «roadmap»: she only asked for the gift, there is no next step. */
+  destino: Destino | "roadmap";
   /** WhatsApp link, or "" while the team's numbers are missing. */
   link: string;
   nombre: string;

@@ -433,9 +433,14 @@ function Recorrido({ lead, porWhatsapp }: { lead: Lead; porWhatsapp: boolean }) 
         ]
       : [["Vio el calendario", pasos.calendario]]) as [string, string, string?][]),
     ...((!porWhatsapp || pasos.agendo ? [["Agendó la llamada", pasos.agendo]] : []) as [string, string][]),
-    ["Abrió su roadmap", pasos.roadmap && (pasos.visitas > 1 ? `${pasos.visitas} días` : pasos.roadmap)],
-    ["Terminó de leerlo", pasos.termino],
-    ["Escribió en su práctica", pasos.practica > 0 ? `${pasos.practica} ${pasos.practica === 1 ? "día" : "días"}` : ""],
+    // Only who asked for the gift has a roadmap.
+    ...((lead.roadmap
+      ? [
+          ["Abrió su roadmap", pasos.roadmap && (pasos.visitas > 1 ? `${pasos.visitas} días` : pasos.roadmap)],
+          ["Terminó de leerlo", pasos.termino],
+          ["Escribió en su práctica", pasos.practica > 0 ? `${pasos.practica} ${pasos.practica === 1 ? "día" : "días"}` : ""],
+        ]
+      : []) as [string, string][]),
     ...((pasos.firma ? [["Firmó su decisión", pasos.firma]] : []) as [string, string][]),
     ...((pasos.pdf ? [["Guardó el PDF", pasos.pdf]] : []) as [string, string][]),
     ["Compró", pasos.compro || (lead.estado === "compro" ? "Sí" : "")],

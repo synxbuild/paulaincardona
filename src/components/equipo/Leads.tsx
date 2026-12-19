@@ -13,15 +13,17 @@ import { ALTO, Avatar, BOTON, CAMPO, Interes, Pastilla, Vacio } from "./piezas";
 
 const SIN_CLOSER = "nadie";
 
-type Vista = "todos" | "hoy" | Estado;
+type Vista = "todos" | "hoy" | "roadmap" | Estado;
 type Filtros = { closer: string; inversion: string; temperatura: string; area: string; fuente: string };
 const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", area: "", fuente: "" };
 
 /** In the order they are worked. */
-const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ...(Object.entries(ESTADOS) as [Estado, string][])];
+const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ...(Object.entries(ESTADOS) as [Estado, string][]), ["roadmap", "Solo roadmap"]];
 
 const paraHoy = (lead: Lead) => lead.proximo !== null && lead.proximo.urgencia !== "despues";
-const enVista = (lead: Lead, vista: Vista) => (vista === "todos" ? true : vista === "hoy" ? paraHoy(lead) : lead.estado === vista);
+/** Who only asked for the gift has a tab of her own: the others are for who applied. */
+const enVista = (lead: Lead, vista: Vista) =>
+  !lead.programa || vista === "roadmap" ? !lead.programa && vista === "roadmap" : vista === "todos" ? true : vista === "hoy" ? paraHoy(lead) : lead.estado === vista;
 
 /** After this many minutes without an answer, the waiting time turns red. */
 const ESPERA_LARGA = 30;
@@ -29,7 +31,7 @@ const CALOR = { caliente: 0, tibia: 1, fria: 2 } as const;
 
 /** Who is still waiting for the team, in the order to answer: the most interested, and then whoever waited longest. */
 const porAtender = (leads: Lead[]) =>
-  leads.filter((l) => l.estado === "nueva").sort((a, b) => CALOR[a.temperatura] - CALOR[b.temperatura] || a.fecha.localeCompare(b.fecha));
+  leads.filter((l) => l.programa && l.estado === "nueva").sort((a, b) => CALOR[a.temperatura] - CALOR[b.temperatura] || a.fecha.localeCompare(b.fecha));
 
 /** Without asking the server again: the lead is already here. */
 const abrirLead = (id: string) => window.history.pushState(null, "", `/equipo?lead=${id}`);
@@ -114,8 +116,8 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
             <div role="group" aria-label="De quién" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
               {(
                 [
-                  [false, "Mis leads", leads.filter((l) => leToca(l, mio)).length],
-                  [true, "Todo el equipo", leads.length],
+                  [false, "Mis leads", leads.filter((l) => l.programa && leToca(l, mio)).length],
+                  [true, "Todo el equipo", leads.filter((l) => l.programa).length],
                 ] as const
               ).map(([todos, nombre, cuantos]) => (
                 <button
@@ -310,8 +312,8 @@ function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
         <span className="mt-0.5 line-clamp-1 text-sm text-slate-600">{lead.r.dolor}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600">
           <Pastilla estado={lead.estado} />
-          <span>{lead.inversion}</span>
-          <Interes temperatura={lead.temperatura} />
+          {lead.programa && <span>{lead.inversion}</span>}
+          {lead.programa ? <Interes temperatura={lead.temperatura} /> : <span>Pidió el roadmap</span>}
           <span className="ml-auto flex items-center gap-2 text-slate-500">
             {proximo && proximo.urgencia !== "despues" && <Senal Icono={CalendarClock} texto={proximo.urgencia === "hoy" ? "Contacto para hoy" : "Contacto vencido"} color="text-red-700" />}
             {pasos.whatsapp && <Senal Icono={MessageCircle} texto="Abrió WhatsApp" color="text-emerald-700" />}

@@ -4,7 +4,7 @@ Cómo llega el roadmap a cada persona y qué hay que dejar armado en MailerLite.
 
 ## Cómo funciona
 
-1. La persona completa el formulario de `/aplicar`.
+1. La persona completa el formulario del regalo, `/aplicar-roadmap`. El de venta (`/aplicar`) no manda el roadmap.
 2. La web calcula su perfil y crea su **link personal** (`/r/<clave>`).
 3. Ese link sale por dos lados:
    - **Equipo:** va en su ficha del panel (`/equipo`), para pegarlo en el chat o en la llamada.
@@ -36,12 +36,10 @@ publicar: MailerLite ignora los campos que no existen, y el mail saldría con el
 | Espera antes del roadmap (paso Delay) | **10 minutos** | ninguna |
 | Asunto del roadmap | Tu roadmap 2027 ya está listo | Acá está el link de tu roadmap |
 
-El orden de la entrega es: entra al grupo → mail al instante (asunto: *¡Gracias por aplicar! Tu roadmap llega en 10
+El orden de la entrega es: entra al grupo → mail al instante (asunto: *Tu roadmap 2027 llega en 10
 minutos*) → espera → mail del roadmap. El primero también nombra los 10 minutos.
 
-**Por qué 10 minutos y no al instante** (Laureano, 19/12): al terminar, la persona va directo a WhatsApp o
-a la agenda. Esos minutos alcanzan para que escriba o elija su horario antes de abrir el regalo, y el roadmap no
-parece armado al instante.
+**Por qué 10 minutos y no al instante** (Laureano, 19/12): así el roadmap no parece armado al instante.
 
 La web dice «en unos 10 minutos». Si se cambia la espera, cambiar también `ESPERA_ROADMAP`
 (`src/components/aplicar/contenido.ts`).
