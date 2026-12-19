@@ -31,6 +31,7 @@ export async function sumarAlGrupo(
   contacto: Contacto,
   grupoId: string | undefined,
   campos: Record<string, string> = {},
+  esperaMs = 8000,
 ): Promise<ResultadoMailerLite> {
   const clave = process.env.MAILERLITE_API_KEY;
   if (!clave || !grupoId) return { ok: false, motivo: "sin-configurar" };
@@ -54,7 +55,7 @@ export async function sumarAlGrupo(
         },
         groups: [grupoId],
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(esperaMs),
     });
 
     // 201 = contacto nuevo, 200 = ya existía y se actualizó.

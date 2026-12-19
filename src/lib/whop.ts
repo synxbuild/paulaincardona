@@ -1,17 +1,17 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Whop sales (the three tickets of the launch). The variant the person paid for says her tier, and the
+ * Whop sales (the three tickets of the launch). The product the person paid for says her tier, and the
  * tier says which MailerLite group she joins: that group's automation sends her purchase mail.
  */
 
 export type Nivel = "247" | "777" | "1997";
 
-/** Variant ids: https://whop.com/checkout/<id>. A new price in Whop is a new id to add here. */
-const NIVEL_POR_VARIANTE: Record<string, Nivel> = {
-  plan_XV7RncXalHZoq: "247",
-  plan_apMRMry2GXmoE: "777",
-  plan_AWQMmlGTMMtBV: "1997",
+/** By product and not by price: a new price in Whop (the USD 530 upgrade, a discount) needs no change here. */
+const NIVEL_POR_PRODUCTO: Record<string, Nivel> = {
+  prod_O5gvg0WNfSPKN: "247",
+  prod_2rSmdXMJqkFxW: "777",
+  prod_AmTGOrOH5RlVd: "1997",
 };
 
 const TOLERANCIA_S = 5 * 60;
@@ -38,17 +38,16 @@ export function firmaValida(cabeceras: Headers, cuerpo: string, secreto: string,
 
 export type Compra = { pago: string; email: string; nivel: Nivel | null };
 
-/** The payment inside a `payment.succeeded` event. Older API versions name the variant «plan» and nest the email. */
+/** The payment inside a `payment.succeeded` event. Older API versions nest the product and the email. */
 export function leerCompra(datos: unknown): Compra {
   const pago = (datos ?? {}) as {
     id?: string;
     customer_email?: string | null;
     user?: { email?: string | null } | null;
-    line_items?: { variant_id?: string | null }[] | null;
-    variant?: { id?: string } | null;
-    plan?: { id?: string } | null;
+    line_items?: { product_id?: string | null }[] | null;
+    product?: { id?: string } | null;
   };
-  const variantes = [...(pago.line_items ?? []).map((item) => item.variant_id), pago.variant?.id, pago.plan?.id];
-  const nivel = variantes.map((id) => (id ? NIVEL_POR_VARIANTE[id] : undefined)).find(Boolean) ?? null;
+  const productos = [...(pago.line_items ?? []).map((item) => item.product_id), pago.product?.id];
+  const nivel = productos.map((id) => (id ? NIVEL_POR_PRODUCTO[id] : undefined)).find(Boolean) ?? null;
   return { pago: pago.id ?? "", email: (pago.customer_email ?? pago.user?.email ?? "").trim().toLowerCase(), nivel };
 }

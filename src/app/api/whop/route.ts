@@ -1,6 +1,9 @@
 import { sumarAlGrupo } from "@/lib/mailerlite";
 import { firmaValida, leerCompra } from "@/lib/whop";
 
+/** Whop gives up at 5 seconds. */
+const ESPERA_MS = 4000;
+
 /**
  * Whop webhook, event `payment.succeeded`: adds the buyer to the MailerLite group of her tier, and the
  * group's automation sends the purchase mail. Setup: docs/whop-compras.md.
@@ -32,7 +35,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const { pago, email, nivel } = leerCompra(evento.data);
   if (!nivel || !email) {
-    console.error(`COMPRA_SIN_MAIL ${pago} ${nivel ? "sin email" : "variante desconocida"}`);
+    console.error(`COMPRA_SIN_MAIL ${pago} ${nivel ? "sin email" : "producto desconocido"}`);
     return new Response("Ignored");
   }
 
@@ -42,7 +45,7 @@ export async function POST(request: Request): Promise<Response> {
     "1997": process.env.MAILERLITE_GROUP_ID_COMPRA_1997,
   }[nivel];
   // Without name or phone: whoever applied already has hers in MailerLite.
-  const alta = await sumarAlGrupo({ nombre: "", email, telefono: "" }, grupoId);
+  const alta = await sumarAlGrupo({ nombre: "", email, telefono: "" }, grupoId, {}, ESPERA_MS);
   if (alta.ok) {
     console.info(`COMPRA_OK ${pago} ${nivel}`);
     return new Response("OK");

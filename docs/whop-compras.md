@@ -22,7 +22,8 @@ El acceso a Tiendup lo da la conexión de Whop con Tiendup, aparte (ver el final
 | `Compra · 777` | Joins a group: `Compra · 777` | `docs/emails/compra-777.html` |
 | `Compra · 1997` | Joins a group: `Compra · 1997` | `docs/emails/compra-1997.html` |
 
-Las tres sin espera. Asunto: «Ya estás adentro». **No activarlas** mientras en el mail quede algo entre [corchetes].
+Las tres sin espera. Asunto: «Ya estás adentro». Antes de activarlas, reemplazar `[LINK-COMUNIDAD]` por el link del grupo
+de WhatsApp: en el repo no va, porque es público.
 
 ### 2. Whop: crear el webhook
 
@@ -43,13 +44,13 @@ inventada, así que no manda ningún mail. Para ver el mail, sumar a mano un con
 
 ## Si se cambia un precio o un producto en Whop
 
-Cada precio tiene su código (`plan_…`, el final del link de pago). Si se crea uno nuevo, hay que sumarlo en
-`src/lib/whop.ts`: si no está ahí, la compra entra pero el mail no sale.
+El mail sale según el **producto**. Un precio nuevo dentro del mismo producto (un descuento, o los USD 530 de quien ya
+tenía el de 247) anda solo, sin tocar la web. Un producto nuevo sí hay que sumarlo en `src/lib/whop.ts`.
 
 ## Si un mail no salió
 
 Buscar `COMPRA_SIN_MAIL` en los logs de Vercel. Trae el código del pago (`pay_…`) para encontrarlo en Whop.
-- `variante desconocida`: es el caso de arriba.
+- `producto desconocido`: se vendió un producto que no es de estos tres.
 - `422`: la persona se había dado de baja de los mails, o su dirección rebota. Escribirle por WhatsApp.
 
 ## El acceso al curso en Tiendup
