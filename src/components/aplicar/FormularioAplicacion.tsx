@@ -9,7 +9,7 @@ import { OTRO, PAISES, PAIS_INICIAL, bandera, buscarPais } from "@/components/re
 import { sugerirTrato, type Trato } from "@/lib/trato";
 import type { TextosFormulario } from "./contenido";
 import { medirPaso, sesionDelRecorrido } from "./embudo";
-import { SEPARADOR, type Pregunta } from "./preguntas";
+import { SEPARADOR, pasoDe, type Pregunta } from "./preguntas";
 
 // Drawn flags (SVG): they look the same everywhere, Windows included, which has no emoji flags.
 const BANDERAS: Record<string, typeof AR> = { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE };
@@ -73,7 +73,7 @@ export function FormularioAplicacion({
       return;
     }
     titulo.current?.focus();
-    if (mide) medirPaso(paso + 1);
+    if (mide) medirPaso(pasoDe(paso));
   }, [paso, mide]);
 
   const avance = useRef(0);
@@ -81,7 +81,7 @@ export function FormularioAplicacion({
 
   function anotar(preguntaId: string, valor: string) {
     // The first answer is what tells who started from who only looked.
-    if (mide) medirPaso(1);
+    if (mide) medirPaso(pasoDe(0));
     setRespuestas((r) => ({ ...r, [preguntaId]: valor }));
   }
 

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, Download } from "lucide-react";
-import { PASO_ENVIADA, PREGUNTAS, PREGUNTAS_PROGRAMA } from "@/components/aplicar/preguntas";
+import { PASO_ENVIADA, PREGUNTAS, PREGUNTAS_PROGRAMA, pasoDe } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
 import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, type Closer } from "./contenido";
 import type { Lead } from "./lead";
@@ -67,7 +67,7 @@ const PASOS_FORMULARIO: Record<string, string> = {
   nivel: "En qué nivel está",
   area: "Qué área quiere cambiar",
   deseo: "Qué quiere para 2027",
-  dolor: "Qué le pasa hoy",
+  dolor: "Qué quiere y qué le frena",
   intentos: "Qué intentó",
   falta: "Qué necesita",
   diciembre: "Si todo sigue igual",
@@ -81,8 +81,8 @@ const llegaron = (embudo: TramoEmbudo[], paso: number) => embudo.filter((e) => e
 /** The form question by question: how many saw each one and how many left there. */
 function porPregunta(embudo: TramoEmbudo[]) {
   return [...PREGUNTAS_PROGRAMA.map((p) => PASOS_FORMULARIO[p.id] ?? p.titulo), "Sus datos"].map((nombre, i) => {
-    const valor = llegaron(embudo, i + 1);
-    return { nombre, valor, seFueron: valor - llegaron(embudo, i + 2) };
+    const valor = llegaron(embudo, pasoDe(i));
+    return { nombre, valor, seFueron: valor - llegaron(embudo, pasoDe(i + 1)) };
   });
 }
 
@@ -298,7 +298,6 @@ const porCantidad = (filas: Renglon[]) => [...filas].sort((a, b) => b.valor - a.
 function Personas({ leads }: { leads: Lead[] }) {
   // Where the options go from less to more they keep that order; the rest, the most chosen first.
   const preguntas: [string, Renglon[]][] = [
-    ["Qué quieren cambiar", porCantidad(contarOpciones(leads, "area"))],
     ["Cuánto invertirían", contarOpciones(leads, "inversion")],
     ["Qué creen que necesitan", porCantidad(contarOpciones(leads, "falta"))],
     ["Qué intentaron antes", porCantidad(contarOpciones(leads, "intentos"))],
@@ -499,16 +498,14 @@ function Fila({ titulo, valores }: { titulo: ReactNode; valores: ReactNode[] }) 
   );
 }
 
-const TEMAS = { dolor: "Qué les pasa y qué los frena", deseo: "Qué quieren para 2027", diciembre: "Si todo sigue igual" } as const;
+const TEMAS = { dolor: "Qué quieren y qué los frena", deseo: "Qué quieren para 2027", diciembre: "Si todo sigue igual" } as const;
 
 /** Their own words, to write ads and emails with them. */
 function Palabras({ leads }: { leads: Lead[] }) {
   const [tema, setTema] = useState<keyof typeof TEMAS>("dolor");
-  const [area, setArea] = useState("");
   const [todas, setTodas] = useState(false);
   const [copiado, setCopiado] = useState(false);
-  const areas = contarOpciones(leads, "area").filter((a) => a.valor > 0);
-  const frases = leads.filter((l) => l.r[tema] && (!area || l.r.area === area));
+  const frases = leads.filter((l) => l.r[tema]);
 
   async function copiar() {
     await navigator.clipboard.writeText(frases.map((l) => `- ${l.r[tema]}`).join("\n")).catch(() => {});
@@ -529,15 +526,6 @@ function Palabras({ leads }: { leads: Lead[] }) {
             ))}
           </select>
         </label>
-        <label className="grow sm:grow-0">
-          <span className="sr-only">Área</span>
-          <select value={area} onChange={(e) => setArea(e.target.value)} className={`${CAMPO} ${ALTO}`}>
-            <option value="">Todas las áreas</option>
-            {areas.map(({ nombre }) => (
-              <option key={nombre}>{nombre}</option>
-            ))}
-          </select>
-        </label>
         <button type="button" onClick={copiar} className={BOTON_CLARO}>
           {copiado ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
           <span aria-live="polite">{copiado ? "Copiadas" : frases.length === 1 ? "Copiar" : `Copiar las ${frases.length}`}</span>
@@ -547,9 +535,7 @@ function Palabras({ leads }: { leads: Lead[] }) {
         {(todas ? frases : frases.slice(0, 6)).map((l) => (
           <li key={l.id} className="mb-4 break-inside-avoid rounded-lg bg-slate-50 p-4">
             <p className="leading-relaxed [overflow-wrap:anywhere]">{l.r[tema]}</p>
-            <p className="mt-2 text-xs text-slate-600">
-              {l.r.area} · {l.inversion}
-            </p>
+            {l.inversion && <p className="mt-2 text-xs text-slate-600">{l.inversion}</p>}
           </li>
         ))}
       </ul>

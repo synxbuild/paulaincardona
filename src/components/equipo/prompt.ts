@@ -51,7 +51,7 @@ export function promptDe(lead: Lead): string {
     ...PREGUNTAS.flatMap((p) => {
       const respuesta = lead.r[p.id];
       const detalle = p.id === "nivel" ? lead.detalle.nivel : p.id === "area" ? lead.detalle.area : "";
-      return respuesta ? [`- ${p.titulo}`, `  «${respuesta}»${detalle ? ` (${detalle})` : ""}`] : [];
+      return respuesta ? [`- ${lead.preguntas[p.id] || p.titulo}`, `  «${respuesta}»${detalle ? ` (${detalle})` : ""}`] : [];
     }),
     "",
     "## En qué está",

@@ -23,7 +23,7 @@ export function sesionDelRecorrido(): string {
   return leer().sesion;
 }
 
-/** Counts how far this visit gets in the form (see PASOS in preguntas.ts). Going back does not count. */
+/** Counts how far this visit gets in the form (see pasoDe in preguntas.ts). Going back does not count. */
 export function medirPaso(paso: number): void {
   try {
     const recorrido = leer();

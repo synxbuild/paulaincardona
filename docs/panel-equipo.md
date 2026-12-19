@@ -57,7 +57,7 @@ se esté en otra pestaña.
 
 **La lista.** El buscador encuentra por nombre, mail, teléfono, código o por lo que la persona escribió («deudas»).
 **Para hoy** junta los que tienen el próximo contacto para hoy o vencido. En **Filtros** se elige por inversión,
-área, interés, closer y origen. Se actualiza sola cada 45 segundos.
+interés, closer y origen. Se actualiza sola cada 45 segundos.
 
 **La ficha.** Arriba, abrirle el WhatsApp, ver su roadmap o copiar el link para mandárselo. **Copiar para mi IA** arma un
 texto con todo lo que contó, en qué está y qué ofrecemos, para pegar en ChatGPT, Claude o la que se use: pide el primer

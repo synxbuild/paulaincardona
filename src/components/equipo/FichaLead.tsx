@@ -70,7 +70,8 @@ export function FichaLead({
           <div className="order-1">
             <Seccion titulo="Con sus palabras">
               <div className="space-y-5">
-                <Cita titulo="Qué le pasa hoy y qué le impide avanzar" texto={lead.r.dolor} fuerte />
+                {/* The gift asks what she wants apart, so there this answer is only about today. */}
+                <Cita titulo={lead.r.deseo ? "Qué le pasa hoy y qué le impide avanzar" : "Qué quiere concretar y qué le frena"} texto={lead.r.dolor} fuerte />
                 <Cita titulo="Qué quiere para su 2027" texto={lead.r.deseo} />
                 <Cita titulo="Si en diciembre de 2027 todo sigue igual, se sentiría…" texto={lead.r.diciembre} />
               </div>

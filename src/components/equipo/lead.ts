@@ -48,6 +48,8 @@ export type Lead = {
   r: Record<string, string>;
   /** Detalle de las opciones elegidas en nivel y área. */
   detalle: { nivel: string; area: string };
+  /** Cada pregunta tal como la leyó: los dos formularios no preguntan igual, y los textos cambian. */
+  preguntas: Record<string, string>;
   /** Respuestas de preguntas que ya no están en el formulario. */
   otras: { pregunta: string; respuesta: string }[];
   fuente: string;
@@ -159,6 +161,7 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
     roadmap: ficha.roadmap_url ?? null,
     r,
     detalle: { nivel: detalleDe("nivel", r.nivel), area: detalleDe("area", r.area) },
+    preguntas: Object.fromEntries(ficha.respuestas.map((x) => [x.id ?? idDe(x.pregunta), x.pregunta])),
     otras: ficha.respuestas.filter((x) => !PREGUNTAS.some((p) => p.id === (x.id ?? idDe(x.pregunta)))),
     fuente: fuenteDe(origen),
     link: origen?.link ?? "",

@@ -14,8 +14,8 @@ import { ALTO, Avatar, BOTON, CAMPO, Interes, Pastilla, Vacio } from "./piezas";
 const SIN_CLOSER = "nadie";
 
 type Vista = "todos" | "hoy" | "roadmap" | Estado;
-type Filtros = { closer: string; inversion: string; temperatura: string; area: string; fuente: string };
-const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", area: "", fuente: "" };
+type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string };
+const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "" };
 
 /** In the order they are worked. */
 const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ...(Object.entries(ESTADOS) as [Estado, string][]), ["roadmap", "Solo roadmap"]];
@@ -91,7 +91,6 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
       (soloMios || !filtros.closer || (l.asignada ?? SIN_CLOSER) === filtros.closer) &&
       (!filtros.inversion || l.inversion === filtros.inversion) &&
       (!filtros.temperatura || l.temperatura === filtros.temperatura) &&
-      (!filtros.area || l.r.area === filtros.area) &&
       (!filtros.fuente || l.fuente === filtros.fuente) &&
       coincide(l, palabras),
   );
@@ -171,7 +170,6 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
           <div id="mas-filtros" hidden={!verFiltros} className="space-y-2 rounded-lg bg-slate-50 p-3">
             <div className="grid grid-cols-2 gap-2">
               <Filtro nombre="Inversión" valor={filtros.inversion} opciones={opcionesDe("inversion")} onCambio={(inversion) => setFiltros({ ...filtros, inversion })} />
-              <Filtro nombre="Área" valor={filtros.area} opciones={opcionesDe("area")} onCambio={(area) => setFiltros({ ...filtros, area })} />
               <Filtro
                 nombre="Interés"
                 valor={filtros.temperatura}

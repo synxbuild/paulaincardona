@@ -16,7 +16,7 @@
 //                     (menos de USD 250 y de 250 a 500: el equipo las distingue por «inversion»)
 //      llamada      → agenda la llamada directo
 //      alto-ticket  → agenda la llamada, marcada como perfil alto
-//  · Las preguntas de nivel y de área definen el roadmap (3 × 3 = 9). Sus ids son los de
+//  · Las preguntas de nivel y de área, que son solo del regalo, definen el roadmap (3 × 3 = 9). Sus ids son los de
 //    src/components/roadmap/perfiles.ts: los textos se cambian libremente, los ids no.
 
 export type Camino = "whatsapp" | "llamada" | "alto-ticket";
@@ -43,21 +43,11 @@ export type Pregunta =
 /** El formulario de venta (/aplicar): califica a la persona y la manda a WhatsApp o a la agenda. */
 export const PREGUNTAS_PROGRAMA: Pregunta[] = [
   {
-    id: "area",
-    tipo: "unica",
-    titulo: "¿Qué área querés transformar primero en tu 2027?",
-    opciones: [
-      { id: "dinero", texto: "Dinero y vocación", detalle: "Tus ingresos, tu trabajo o tu emprendimiento" },
-      { id: "amor", texto: "Amor y vínculos", detalle: "Tu pareja, tu familia y cómo te tratás a vos" },
-      { id: "salud", texto: "Salud interna y externa", detalle: "Tu mentalidad, tu energía y tu cuerpo" },
-    ],
-  },
-  {
     id: "dolor",
     tipo: "abierta",
-    titulo: "¿Qué querés cambiar en tu vida y qué sentís que te está frenando?",
+    titulo: "¿Qué es lo que te gustaría concretar en este 2027 y qué sentís que este tiempo te estuvo frenando?",
     ayuda: "Contame con tus palabras, en un par de líneas.",
-    ejemplo: "Hoy me pasa que…",
+    ejemplo: "En 2027 me gustaría… y siento que me frenó…",
     minimo: 10,
     maximo: 600,
   },
@@ -198,10 +188,14 @@ export const PREGUNTAS: Pregunta[] = [
 ];
 
 /**
- * Pasos del formulario de venta que cuenta el panel: 0 es ver la página, de ahí uno por pregunta, después los datos
- * de contacto y este último, la aplicación enviada.
+ * Con qué número cuenta el panel cada pantalla del formulario de venta: 0 es ver la página, 1 empezar a contestar la
+ * primera pregunta, y de ahí uno por pantalla. El 2 no se usa: era de una pregunta que se quitó con el formulario ya
+ * en marcha, y los demás no se corren para que las visitas guardadas sigan contando bien.
  */
-export const PASO_ENVIADA = PREGUNTAS_PROGRAMA.length + 2;
+export const pasoDe = (pantalla: number) => (pantalla === 0 ? 1 : pantalla + 2);
+
+/** La última, después de las preguntas y de los datos de contacto: la aplicación enviada. */
+export const PASO_ENVIADA = pasoDe(PREGUNTAS_PROGRAMA.length + 1);
 
 /** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 8). */
 export const UMBRAL = { caliente: 7, tibia: 4 };
