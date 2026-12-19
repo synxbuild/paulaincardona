@@ -140,6 +140,12 @@ export const PREGUNTAS: Pregunta[] = [
   },
 ];
 
+/**
+ * Pasos que cuenta el panel del equipo: 0 es ver la página, de ahí uno por pregunta, después los datos de contacto
+ * y este último, la aplicación enviada.
+ */
+export const PASO_ENVIADA = PREGUNTAS.length + 2;
+
 /** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 8). */
 export const UMBRAL = { caliente: 7, tibia: 4 };
 
@@ -205,5 +211,5 @@ export function respuestasEnTexto(respuestas: Record<string, string>): Record<st
 /** Pregunta y respuesta en texto, en orden. */
 export function respuestasLegibles(respuestas: Record<string, string>) {
   const texto = respuestasEnTexto(respuestas);
-  return PREGUNTAS.map((p) => ({ pregunta: p.titulo, respuesta: texto[p.id] }));
+  return PREGUNTAS.map((p) => ({ id: p.id, pregunta: p.titulo, respuesta: texto[p.id] }));
 }

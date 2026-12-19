@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, Check, List, PenLine, X } from "lucide-react";
+import { medir } from "@/lib/medir";
 import { PAGINA } from "./contenido";
 import { CIERRE, PORTADA } from "./secciones";
 import { useLocal } from "./useLocal";
@@ -15,6 +16,8 @@ const esLectura = (dato: unknown): dato is Lectura =>
   Boolean(dato) && typeof (dato as Lectura).ultimo === "number" && typeof (dato as Lectura).lejos === "number";
 
 const PRACTICA = "dia";
+/** Staying this long on a section counts as reading it: passing by on the way to another one does not. */
+const LECTURA_MS = 2500;
 
 function irA(id: string) {
   document.getElementById(id)?.scrollIntoView({ block: "start" });
@@ -54,6 +57,20 @@ export function BarraCapitulos({ capitulos, codigo }: { capitulos: Capitulo[]; c
     if (actual >= 0 && actual !== ultimo) guardar({ ultimo: actual, lejos: Math.max(lejos, actual) });
     else if (actual > lejos) guardar({ ultimo: actual, lejos: actual });
   }, [actual, ultimo, lejos, guardar]);
+
+  // For the team panel: how far she read.
+  const contado = useRef(-1);
+  useEffect(() => {
+    if (donde === PORTADA) return;
+    const espera = window.setTimeout(() => {
+      if (donde === CIERRE) medir({ codigo, tipo: "termino" });
+      else if (actual > contado.current) {
+        contado.current = actual;
+        medir({ codigo, tipo: "capitulo", detalle: `${actual + 1}-${capitulos.length}` });
+      }
+    }, LECTURA_MS);
+    return () => window.clearTimeout(espera);
+  }, [donde, actual, codigo, capitulos.length]);
 
   const elegir = useCallback((id: string) => {
     indice.current?.close();

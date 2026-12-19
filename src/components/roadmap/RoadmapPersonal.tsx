@@ -15,6 +15,7 @@ import { Curvas } from "./Curvas";
 import { AlAlcance, Estrella5, Cabecera, Clave, Frecuencia, Lista, Puente, TresCapas } from "./Graficos";
 import { Disposicion, Entrenar, Familiaridad, Filtro, Incoherencia, Metodo, MiDeseo, Ordenes, Quizas, TreceArchivos, TresPlanos } from "./Masterclass";
 import { Hoja } from "./Hoja";
+import { MedirRoadmap } from "./MedirRoadmap";
 import { PlanTresMeses } from "./PlanTresMeses";
 import { PracticaDiaria } from "./PracticaDiaria";
 import { CIERRE, PORTADA } from "./secciones";
@@ -385,6 +386,7 @@ export function RoadmapPersonal({
         </Hoja>
       </main>
       <BarraCapitulos capitulos={capitulos} codigo={datos.codigo} />
+      <MedirRoadmap codigo={datos.codigo} />
     </>
   );
 }

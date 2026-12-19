@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { sierraEvento } from "@/components/sierra-tracking";
+import { medir } from "@/lib/medir";
 import { AvisoMail } from "./AvisoMail";
 import { BotonDestino } from "./BotonDestino";
 import { ENVIADA } from "./contenido";
@@ -21,16 +22,18 @@ export function DestinoAplicacion() {
   const porWhatsapp = aplicacion?.destino === "whatsapp";
   const link = aplicacion?.link ?? "";
   const abrir = Boolean(aplicacion?.recien && link);
+  const lead = aplicacion?.evento;
 
   useEffect(() => {
     if (!abrir || abierto === link) return;
     const espera = window.setTimeout(() => {
       abierto = link;
       sierraEvento("whatsapp_click", ORIGEN);
+      medir({ lead, tipo: "whatsapp", detalle: "aplicacion" });
       window.location.assign(link);
     }, ESPERA_MS);
     return () => window.clearTimeout(espera);
-  }, [abrir, link]);
+  }, [abrir, link, lead]);
 
   // While it reads the cookie: similar height, so the page barely moves.
   if (aplicacion === undefined) return <div aria-hidden className="h-80 w-full" />;
@@ -40,7 +43,7 @@ export function DestinoAplicacion() {
       <p className="mt-4 max-w-[32rem] text-[17px] leading-relaxed text-texto">{porWhatsapp ? ENVIADA.texto : ENVIADA.sinDatos}</p>
       <AvisoMail className="mt-6" />
       {porWhatsapp && (
-        <div className="mt-8 flex w-full justify-center">
+        <div className="mt-8 flex w-full justify-center" onClick={() => medir({ lead, tipo: "whatsapp", detalle: "aplicacion" })}>
           <BotonDestino destino="whatsapp" link={link} boton={ENVIADA.boton} bajada={ENVIADA.bajada} origen={ORIGEN} />
         </div>
       )}

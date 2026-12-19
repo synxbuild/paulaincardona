@@ -27,6 +27,8 @@ export type DatosRoadmap = {
 const CAMINOS: readonly Camino[] = ["whatsapp", "llamada", "alto-ticket"];
 
 export const COOKIE_ROADMAP = "roadmap";
+/** The roadmap on this device was opened from the team panel: what happens there is not hers. */
+export const COOKIE_ROADMAP_EQUIPO = "roadmap_equipo";
 
 const ALGORITMO = "aes-256-gcm";
 const LARGO_IV = 12;

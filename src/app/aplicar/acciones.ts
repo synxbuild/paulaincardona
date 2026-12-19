@@ -10,9 +10,11 @@ import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import type { Trato } from "@/lib/trato";
 import { buscarPais } from "@/components/registro-webinar/paises";
-import { PREGUNTAS, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
+import { PASO_ENVIADA, PREGUNTAS, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
 import { guardarRespuestas, nuevaClave } from "@/lib/aplicaciones";
-import { guardarFicha, type Ficha } from "@/lib/panel";
+import { origenDe } from "@/lib/origen";
+import { guardarFicha, guardarPaso, type Ficha } from "@/lib/panel";
+import { closerDe } from "@/lib/reparto";
 import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { COOKIE_APLICACION, type DatosCookieAplicacion } from "@/components/aplicar/cookie";
 
@@ -23,6 +25,7 @@ export type EstadoAplicacion = {
   valores?: { nombre: string; email: string; pais: string; whatsapp: string };
 };
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SITIO = "https://masterclass.paulaincardona.com";
 
@@ -101,8 +104,11 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     respuestas: respuestasLegibles(respuestas),
     // The team pastes this link in the WhatsApp chat or opens it before the call.
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
-    utm: atribucionSierra.utm,
+    // The same closer whose WhatsApp or calendar she is about to see.
+    asignada: closerDe(destino, codigo),
+    origen: origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)),
   };
+  const sesion = String(datos.get("sesion") ?? "");
 
   const cookie: DatosCookieAplicacion = {
     evento: eventId,
@@ -132,6 +138,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     });
     if (!mailerlite.ok) console.warn(`APLICACION_SIN_MAILERLITE ${codigo} ${mailerlite.motivo}`);
   });
+  if (UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA));
   after(() =>
     registrarLead({ id: eventId, email: contacto.email, name: contacto.nombre, phone: contacto.telefono, ...atribucionSierra }),
   );

@@ -8,6 +8,7 @@ import { SierraCampos, recordarPersona } from "@/components/sierra-tracking";
 import { OTRO, PAISES, PAIS_INICIAL, bandera, buscarPais } from "@/components/registro-webinar/paises";
 import { sugerirTrato, type Trato } from "@/lib/trato";
 import { MODAL } from "./contenido";
+import { medirPaso, sesionDelRecorrido } from "./embudo";
 import { PREGUNTAS, SEPARADOR, type Pregunta } from "./preguntas";
 
 // Drawn flags (SVG): they look the same everywhere, Windows included, which has no emoji flags.
@@ -40,9 +41,15 @@ export function FormularioAplicacion() {
   const trato = tratoElegido ?? sugerirTrato(nombre);
 
   const urlLanding = useRef<HTMLInputElement>(null);
+  const referente = useRef<HTMLInputElement>(null);
+  const sesion = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (urlLanding.current) urlLanding.current.value = window.location.href;
-  }, []);
+    if (referente.current) referente.current.value = document.referrer;
+    if (sesion.current) sesion.current.value = sesionDelRecorrido();
+    medirPaso(0);
+    // React empties them after a rejected submit: they are filled in again.
+  }, [estado.intento]);
 
   // Moves focus to the new step's title, so screen readers and keyboards follow along.
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -53,6 +60,7 @@ export function FormularioAplicacion() {
       return;
     }
     titulo.current?.focus();
+    medirPaso(paso + 1);
   }, [paso]);
 
   const avance = useRef(0);
@@ -78,6 +86,8 @@ export function FormularioAplicacion() {
       className="flex flex-col"
     >
       <input ref={urlLanding} type="hidden" name="landing_url" />
+      <input ref={referente} type="hidden" name="referente" />
+      <input ref={sesion} type="hidden" name="sesion" />
       {/* React resets the form after each submit: the key refills path and UTMs after an error. */}
       <SierraCampos key={estado.intento ?? 0} />
       <input type="hidden" name="trato" value={trato} />

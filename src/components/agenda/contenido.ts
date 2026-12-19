@@ -1,12 +1,14 @@
 // Textos de la agenda post-webinar (/agenda) y de su confirmación (/agenda-confirmada).
 
+import type { Closer } from "@/components/equipo/contenido";
+
 /**
  * Links de los eventos de Calendly, uno por closer. Las personas se reparten parejo entre todos, y cada una ve
  * siempre el mismo calendario. Para sacar a alguien, borrar su línea. Si no queda ninguno, /agenda muestra el
  * calendario de GoHighLevel. Cómo tiene que estar armado el evento: docs/calendly-agenda.md.
  */
-export const CALENDLY: string[] = [
-  "https://calendly.com/aldanamera1/escuelamag", // Aldana
+export const CALENDLY: { closer: Closer; link: string }[] = [
+  { closer: "aldana", link: "https://calendly.com/aldanamera1/escuelamag" },
 ];
 
 /** Cuánto dura la llamada. Tiene que ser la misma en todos los eventos de Calendly. */

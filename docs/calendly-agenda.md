@@ -17,8 +17,9 @@ En cada cuenta:
 
 ## Lo que hay que cambiar en la web
 
-Sumar el link del evento a `CALENDLY` (`src/components/agenda/contenido.ts`), uno por closer. Es el link del evento, no
-el del perfil. Para sacar a alguien, borrar su línea. Si la lista queda vacía, `/agenda` muestra el calendario de GHL.
+Sumar a `CALENDLY` (`src/components/agenda/contenido.ts`) una línea por closer, `{ closer: "aldana", link: "https://…" }`.
+Es el link del evento, no el del perfil. El `closer` es su id en `src/components/equipo/contenido.ts`: así el panel sabe
+a quién le tocó cada persona. Para sacar a alguien, borrar su línea. Si la lista queda vacía, `/agenda` muestra el calendario de GHL.
 
 ## Cómo encontrar a la persona
 

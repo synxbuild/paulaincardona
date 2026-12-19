@@ -1,0 +1,244 @@
+// Arma cada lead para el panel: pasa lo guardado a textos listos para leer. Corre en el servidor, así las fechas
+// salen siempre en hora de Argentina y el navegador no tiene que calcular nada.
+
+import { PREGUNTAS, type Camino, type Temperatura } from "@/components/aplicar/preguntas";
+import type { FichaGuardada, Movimiento, Origen, Utm } from "@/lib/panel";
+import { linkChat } from "@/lib/whatsapp";
+import { CLOSERS, ESTADOS, MIEMBROS, type Closer, type Estado, type Miembro, type Motivo } from "./contenido";
+
+export type Hecho = { texto: string; cuando: string; quien: string; nota?: string };
+
+export type Lead = {
+  id: string;
+  codigo: string;
+  nombre: string;
+  email: string;
+  telefono: string;
+  pais: string;
+  trato: string;
+  /** Día en que aplicó, «2026-12-19», y la fecha escrita. */
+  dia: string;
+  cuando: string;
+  camino: Camino;
+  temperatura: Temperatura;
+  puntos: number;
+  maximo: number;
+  inversion: string;
+  compradora: boolean;
+  estado: Estado;
+  asignada: Closer | null;
+  motivo: Motivo | null;
+  venta: number | null;
+  /** Próximo contacto: para el campo de fecha, escrito, y si ya hay que hacerlo. */
+  proximo: { campo: string; cuando: string; urgencia: "vencido" | "hoy" | "despues" } | null;
+  chat: string;
+  roadmap: string | null;
+  /** Respuestas por id de pregunta, en texto. */
+  r: Record<string, string>;
+  /** Detalle de las opciones elegidas en nivel y área. */
+  detalle: { nivel: string; area: string };
+  /** Respuestas de preguntas que ya no están en el formulario. */
+  otras: { pregunta: string; respuesta: string }[];
+  fuente: string;
+  origen: [string, string][];
+  dispositivo: string;
+  ciudad: string;
+  pasos: {
+    whatsapp: string;
+    escribio: string;
+    calendario: string;
+    agendo: string;
+    roadmap: string;
+    /** Días distintos en que lo abrió. */
+    visitas: number;
+    /** Cuánto leyó, de 0 a 100. */
+    leido: number;
+    termino: string;
+    practica: number;
+    firma: string;
+    pdf: string;
+    compro: string;
+  };
+  /** Minutos entre la aplicación y el primer contacto del equipo. */
+  respuesta: number | null;
+  historial: Hecho[];
+};
+
+const ZONA = "America/Argentina/Buenos_Aires";
+const CUANDO = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const DIA = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA });
+/** «2026-12-19 18:30»: el formato del campo de fecha, con un espacio en vez de la T. */
+const CAMPO = new Intl.DateTimeFormat("sv-SE", { timeZone: ZONA, dateStyle: "short", timeStyle: "short" });
+
+const escribir = (fecha: string) => CUANDO.format(new Date(fecha));
+
+const CANALES: [RegExp, string][] = [
+  [/^(ig|insta)/, "Instagram"],
+  [/^(fb|face|meta)/, "Facebook"],
+  [/mail|newsletter/, "Mail"],
+  [/^(wa|whats)/, "WhatsApp"],
+  [/^(tt|tiktok)/, "TikTok"],
+  [/^(yt|youtu)/, "YouTube"],
+  [/google|adwords/, "Google"],
+  [/instagram\./, "Instagram"],
+  [/facebook\./, "Facebook"],
+];
+
+function canal(texto: string): string {
+  const limpio = texto.toLowerCase();
+  return CANALES.find(([patron]) => patron.test(limpio))?.[1] ?? texto;
+}
+
+/** De dónde vino, en una palabra. Vale lo primero que la trajo: el link con el que aplicó suele ser el del mail. */
+function fuenteDe(origen: Origen | null | undefined): string {
+  if (origen?.primera?.source) return canal(origen.primera.source);
+  if (origen?.ultima?.source) return canal(origen.ultima.source);
+  if (origen?.meta) return "Instagram o Facebook";
+  if (origen?.referente) return canal(origen.referente);
+  return "Directo o sin datos";
+}
+
+function describir(utm: Utm | undefined): string {
+  if (!utm) return "";
+  return [utm.source && canal(utm.source), utm.medium, utm.campaign, utm.content, utm.term].filter(Boolean).join(" · ");
+}
+
+export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
+  const r = Object.fromEntries(ficha.respuestas.map((x) => [x.id ?? idDe(x.pregunta), x.respuesta]));
+  const primero = (tipo: Movimiento["tipo"]) => {
+    const hechos = ficha.movimientos.filter((m) => m.tipo === tipo);
+    return hechos.length > 0 ? escribir(hechos[hechos.length - 1].fecha) : "";
+  };
+  const cuantos = (tipo: Movimiento["tipo"]) => ficha.movimientos.filter((m) => m.tipo === tipo).length;
+  const termino = primero("termino");
+  const contacto = ficha.movimientos.findLast((m) => m.quien && (m.tipo === "chat" || m.tipo === "escribio" || m.tipo === "estado"));
+  const { origen } = ficha;
+
+  return {
+    id: ficha.id,
+    codigo: ficha.codigo,
+    nombre: ficha.nombre,
+    email: ficha.email,
+    telefono: ficha.telefono,
+    pais: ficha.pais ?? "",
+    trato: ficha.trato,
+    dia: DIA.format(new Date(ficha.fecha)),
+    cuando: escribir(ficha.fecha),
+    camino: ficha.camino,
+    temperatura: ficha.temperatura,
+    puntos: ficha.puntos,
+    maximo: ficha.maximo,
+    inversion: ficha.inversion,
+    compradora: ficha.compradora,
+    estado: ficha.estado,
+    asignada: ficha.asignada,
+    motivo: ficha.motivo,
+    venta: ficha.venta === null ? null : Number(ficha.venta),
+    proximo: ficha.proximo ? proximoDe(ficha.proximo, ficha.estado, hoy) : null,
+    chat: linkChat(ficha.telefono),
+    roadmap: ficha.roadmap_url ?? null,
+    r,
+    detalle: { nivel: detalleDe("nivel", r.nivel), area: detalleDe("area", r.area) },
+    otras: ficha.respuestas.filter((x) => !PREGUNTAS.some((p) => p.id === (x.id ?? idDe(x.pregunta)))),
+    fuente: fuenteDe(origen),
+    origen: (
+      [
+        ["Primera visita", describir(origen?.primera) || (origen?.meta ? "Un link de Instagram o Facebook" : "")],
+        ["Aplicó desde", describir(origen?.ultima)],
+        ["Venía de", origen?.referente ?? ""],
+        ["Dispositivo", origen?.dispositivo ?? ""],
+        ["Ciudad", [origen?.ciudad, ficha.pais].filter(Boolean).join(", ")],
+      ] as [string, string][]
+    ).filter(([, valor]) => valor),
+    dispositivo: origen?.dispositivo ?? "Sin datos",
+    ciudad: origen?.ciudad ?? "",
+    pasos: {
+      whatsapp: primero("whatsapp"),
+      escribio: primero("escribio"),
+      calendario: primero("calendario"),
+      agendo: primero("agendo"),
+      roadmap: primero("roadmap"),
+      visitas: cuantos("roadmap"),
+      leido: termino ? 100 : leidoDe(ficha.movimientos),
+      termino,
+      practica: cuantos("practica"),
+      firma: primero("firma"),
+      pdf: primero("pdf"),
+      compro: primero("compro"),
+    },
+    respuesta: contacto ? Math.max(0, Math.round((Date.parse(contacto.fecha) - Date.parse(ficha.fecha)) / 60_000)) : null,
+    historial: [...ficha.movimientos.flatMap((m) => hechoDe(m) ?? []), { texto: "Completó el formulario", cuando: escribir(ficha.fecha), quien: "" }],
+  };
+}
+
+/** Lo guardado antes de que cada respuesta llevara su id se reconoce por el texto de la pregunta. */
+function idDe(pregunta: string): string {
+  return PREGUNTAS.find((p) => p.titulo === pregunta)?.id ?? pregunta;
+}
+
+function detalleDe(id: string, respuesta: string | undefined): string {
+  const pregunta = PREGUNTAS.find((p) => p.id === id);
+  if (!pregunta || pregunta.tipo === "abierta") return "";
+  return pregunta.opciones.find((o) => o.texto === respuesta)?.detalle ?? "";
+}
+
+function proximoDe(fecha: string, estado: Estado, hoy: string): Lead["proximo"] {
+  const dia = DIA.format(new Date(fecha));
+  // Con quien compró o no avanza ya no queda nada pendiente.
+  const cerrado = estado === "compro" || estado === "descartada";
+  return {
+    campo: CAMPO.format(new Date(fecha)).replace(" ", "T"),
+    cuando: escribir(fecha),
+    urgencia: cerrado ? "despues" : dia < hoy ? "vencido" : dia === hoy ? "hoy" : "despues",
+  };
+}
+
+/** Cada capítulo que leyó se guarda como «5-20»: vale el más lejano. */
+function leidoDe(movimientos: Movimiento[]): number {
+  const avances = movimientos
+    .filter((m) => m.tipo === "capitulo")
+    .map((m) => {
+      const [capitulo, total] = m.detalle.split("-").map(Number);
+      return total > 0 ? (capitulo / total) * 100 : 0;
+    });
+  return Math.min(100, Math.round(Math.max(0, ...avances)));
+}
+
+const DE_LA_PERSONA: Partial<Record<Movimiento["tipo"], string>> = {
+  whatsapp: "Abrió WhatsApp para escribirnos",
+  calendario: "Vio el calendario",
+  agendo: "Agendó la llamada",
+  roadmap: "Abrió su roadmap",
+  termino: "Terminó de leer su roadmap",
+  firma: "Firmó su decisión en el roadmap",
+  pdf: "Guardó su roadmap en PDF",
+  practica: "Escribió en su práctica diaria",
+  compro: "Compró en Whop",
+};
+
+/** Una línea del historial. Los capítulos no van: ya se ven como avance de lectura. */
+function hechoDe({ tipo, detalle, fecha, quien }: Movimiento): Hecho | null {
+  const base = { cuando: escribir(fecha), quien: quien ? nombreDe(quien) : "" };
+  switch (tipo) {
+    case "capitulo":
+      return null;
+    case "nota":
+      return { ...base, texto: "Nota", nota: detalle };
+    case "chat":
+      return { ...base, texto: "Le abrió el chat" };
+    case "escribio":
+      return { ...base, texto: "Marcó que le escribió" };
+    case "estado":
+      return { ...base, texto: `Pasó a «${ESTADOS[detalle as Estado] ?? detalle}»` };
+    case "asignada":
+      return { ...base, texto: detalle ? `Asignó el lead a ${CLOSERS[detalle as Closer] ?? detalle}` : "Dejó el lead sin asignar" };
+    case "proximo":
+      return { ...base, texto: `Próximo contacto: ${escribir(detalle)}` };
+    default:
+      return { ...base, texto: DE_LA_PERSONA[tipo] ?? tipo };
+  }
+}
+
+function nombreDe(quien: Miembro): string {
+  return MIEMBROS[quien] ?? quien;
+}

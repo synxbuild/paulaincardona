@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { io } from "next/cache";
+import { Barra } from "@/components/equipo/Barra";
 import { Entrada } from "@/components/equipo/Entrada";
-import { Tablero, type FichaVisible } from "@/components/equipo/Tablero";
-import { TOPE, leerFichas } from "@/lib/panel";
-import { haySesion, panelConfigurado } from "@/lib/panel-sesion";
-import { linkChat } from "@/lib/whatsapp";
+import { Leads } from "@/components/equipo/Leads";
+import { armarLead } from "@/components/equipo/lead";
+import { Vacio } from "@/components/equipo/piezas";
+import { TOPE, hoy, leerFichas } from "@/lib/panel";
+import { panelConfigurado, quienEntro } from "@/lib/panel-sesion";
 
 export const metadata: Metadata = {
-  title: "Panel del equipo · Paula Incardona",
+  title: "Leads · Panel de Paula Incardona",
   robots: { index: false, follow: false },
 };
 
-// Internal panel: the applications of /aplicar with their answers, for the team. Setup: docs/panel-equipo.md
+// The closers' CRM: every application of /aplicar, what they did next and the follow-up. Setup: docs/panel-equipo.md
 export default function EquipoPage() {
   return (
-    <Suspense fallback={<div aria-hidden className="min-h-screen" />}>
+    <Suspense fallback={<div aria-hidden className="min-h-dvh" />}>
       <Contenido />
     </Suspense>
   );
@@ -24,22 +26,18 @@ export default function EquipoPage() {
 async function Contenido() {
   // The session reads the clock and the list comes from Supabase: nothing here can be prepared ahead.
   await io();
-  if (!(await haySesion())) return <Entrada configurado={panelConfigurado()} />;
+  const quien = await quienEntro();
+  if (!quien) return <Entrada configurado={panelConfigurado()} />;
   const fichas = await leerFichas();
-  const visibles = fichas?.map((ficha): FichaVisible => ({
-    ...ficha,
-    // Formatted here: the phone and the server write dates differently, and React would complain.
-    cuando: CUANDO.format(new Date(ficha.fecha)),
-    chat: linkChat(ficha.telefono),
-  }));
-  return <Tablero fichas={visibles ?? null} completo={(visibles?.length ?? 0) < TOPE} />;
+  const dia = hoy();
+  return (
+    <div className="flex h-dvh flex-col">
+      <Barra quien={quien} />
+      {fichas ? (
+        <Leads leads={fichas.map((f) => armarLead(f, dia))} quien={quien} completo={fichas.length < TOPE} />
+      ) : (
+        <Vacio titulo="No se pudieron leer los leads" texto="Probá de nuevo en unos segundos. No se perdió nada." />
+      )}
+    </div>
+  );
 }
-
-const CUANDO = new Intl.DateTimeFormat("es-AR", {
-  timeZone: "America/Argentina/Buenos_Aires",
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});

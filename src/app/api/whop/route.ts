@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { sumarAlGrupo } from "@/lib/mailerlite";
+import { guardarCompra } from "@/lib/panel";
 import { firmaValida, leerCompra } from "@/lib/whop";
 
 /** Whop gives up at 5 seconds. */
@@ -6,7 +8,8 @@ const ESPERA_MS = 4000;
 
 /**
  * Whop webhook, event `payment.succeeded`: adds the buyer to the MailerLite group of her tier, and the
- * group's automation sends the purchase mail. Setup: docs/whop-compras.md.
+ * group's automation sends the purchase mail. The sale also goes to the team panel (/equipo), next to the
+ * application of whoever bought. Setup: docs/whop-compras.md.
  *
  * Env vars (Vercel): WHOP_WEBHOOK_SECRET and MAILERLITE_GROUP_ID_COMPRA_247, _777 and _1997.
  *
@@ -33,11 +36,14 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (evento.type !== "payment.succeeded") return new Response("Ignored");
 
-  const { pago, email, nivel } = leerCompra(evento.data);
+  const { pago, email, nivel, monto } = leerCompra(evento.data);
   if (!nivel || !email) {
     console.error(`COMPRA_SIN_MAIL ${pago} ${nivel ? "sin email" : "producto desconocido"}`);
     return new Response("Ignored");
   }
+
+  // After answering: the panel never delays the mail, and a retry from Whop does not count the sale twice.
+  after(() => guardarCompra({ pago, email, nivel, monto }));
 
   const grupoId = {
     "247": process.env.MAILERLITE_GROUP_ID_COMPRA_247,

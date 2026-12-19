@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { DIAS, LARGO_NOTA, MOMENTOS, idNota } from "@/components/roadmap/diario";
 import { guardarEnDiario, type Diario } from "@/lib/aplicaciones";
 import { reenviarRoadmap } from "@/lib/mailerlite";
-import { COOKIE_ROADMAP, leerToken } from "@/lib/roadmap-token";
+import { anotarDelRoadmap, hoy } from "@/lib/panel";
+import { COOKIE_ROADMAP, COOKIE_ROADMAP_EQUIPO, leerToken } from "@/lib/roadmap-token";
 
 export type EstadoAcceso = { error?: string; enviado?: boolean; email?: string };
 
@@ -34,7 +35,8 @@ export async function salir() {
  * False if they could not be saved: they stay in the browser and are sent again later.
  */
 export async function guardarPractica(codigo: string, cambios: Record<string, string>): Promise<boolean> {
-  const datos = leerToken((await cookies()).get(COOKIE_ROADMAP)?.value);
+  const jar = await cookies();
+  const datos = leerToken(jar.get(COOKIE_ROADMAP)?.value);
   if (!datos?.clave || datos.codigo !== codigo || !cambios || typeof cambios !== "object") return false;
   const validos: Diario = {};
   for (const dia of DIAS) {
@@ -44,5 +46,9 @@ export async function guardarPractica(codigo: string, cambios: Record<string, st
       if (typeof texto === "string") validos[id] = texto.slice(0, LARGO_NOTA).trim();
     }
   }
-  return guardarEnDiario(datos.codigo, datos.clave, validos);
+  const guardado = await guardarEnDiario(datos.codigo, datos.clave, validos);
+  // The panel only knows that she wrote today, never what.
+  const escribio = Object.values(validos).some(Boolean);
+  if (guardado && escribio && !jar.has(COOKIE_ROADMAP_EQUIPO)) after(() => anotarDelRoadmap(datos, "practica", hoy()));
+  return guardado;
 }

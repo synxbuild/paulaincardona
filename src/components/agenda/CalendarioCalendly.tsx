@@ -4,6 +4,7 @@ import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Aplicacion } from "@/components/aplicar/useAplicacion";
+import { medir } from "@/lib/medir";
 
 declare global {
   interface Window {
@@ -51,8 +52,13 @@ export function CalendarioCalendly({ url, aplicacion }: { url: string; aplicacio
   useEffect(() => {
     const alRecibir = (mensaje: MessageEvent) => {
       if (mensaje.origin !== "https://calendly.com") return;
-      const evento = (mensaje.data as { event?: string } | null)?.event;
-      if (evento === "calendly.event_scheduled") router.push("/agenda-confirmada");
+      const datos = mensaje.data as { event?: string; payload?: { event?: { uri?: string } } } | null;
+      const evento = datos?.event;
+      if (evento === "calendly.event_scheduled") {
+        // The last part of the address is the id of the booking: booking twice counts twice.
+        medir({ lead: aplicacion?.evento, tipo: "agendo", detalle: datos?.payload?.event?.uri?.split("/").pop() });
+        router.push("/agenda-confirmada");
+      }
       // Its script sends the name and email only once, before the calendar is listening, so they get lost:
       // they go again when the calendar says it is ready.
       if (evento === "calendly.event_type_viewed" && aplicacion) {

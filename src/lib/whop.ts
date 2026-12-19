@@ -36,9 +36,12 @@ export function firmaValida(cabeceras: Headers, cuerpo: string, secreto: string,
   });
 }
 
-export type Compra = { pago: string; email: string; nivel: Nivel | null };
+export type Compra = { pago: string; email: string; nivel: Nivel | null; monto: number | null };
 
-/** The payment inside a `payment.succeeded` event. Older API versions nest the product and the email. */
+/**
+ * The payment inside a `payment.succeeded` event. Older API versions nest the product and the email, and
+ * send the total as a number instead of { amount, currency }. Only amounts in dollars are kept.
+ */
 export function leerCompra(datos: unknown): Compra {
   const pago = (datos ?? {}) as {
     id?: string;
@@ -46,8 +49,13 @@ export function leerCompra(datos: unknown): Compra {
     user?: { email?: string | null } | null;
     line_items?: { product_id?: string | null }[] | null;
     product?: { id?: string } | null;
+    total?: number | { amount?: string; currency?: string } | null;
+    currency?: string | null;
   };
   const productos = [...(pago.line_items ?? []).map((item) => item.product_id), pago.product?.id];
   const nivel = productos.map((id) => (id ? NIVEL_POR_PRODUCTO[id] : undefined)).find(Boolean) ?? null;
-  return { pago: pago.id ?? "", email: (pago.customer_email ?? pago.user?.email ?? "").trim().toLowerCase(), nivel };
+  const { total } = pago;
+  const [cantidad, moneda] = typeof total === "object" ? [total?.amount, total?.currency] : [total, pago.currency];
+  const monto = moneda?.toLowerCase() === "usd" && Number(cantidad) > 0 ? Number(cantidad) : null;
+  return { pago: pago.id ?? "", email: (pago.customer_email ?? pago.user?.email ?? "").trim().toLowerCase(), nivel, monto };
 }

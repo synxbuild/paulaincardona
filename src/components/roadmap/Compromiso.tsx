@@ -2,6 +2,7 @@
 
 import { PenLine } from "lucide-react";
 import { Manuscrita } from "@/components/registro-webinar/ui";
+import { medir } from "@/lib/medir";
 import { PAGINA } from "./contenido";
 import { useHitos } from "./useHitos";
 
@@ -25,7 +26,10 @@ export function Compromiso({ nombre, codigo }: { nombre: string; codigo: string 
         <>
           <button
             type="button"
-            onClick={() => guardar({ firma: FECHA.format(new Date()) })}
+            onClick={() => {
+              guardar({ firma: FECHA.format(new Date()) });
+              medir({ codigo, tipo: "firma" });
+            }}
             className="inline-flex min-h-14 items-center gap-3 rounded-[10px] bg-[linear-gradient(135deg,#a12323,#721010,#4a0909)] px-8 text-[13px] font-semibold uppercase tracking-[0.16em] text-crema shadow-[0_10px_24px_-12px_rgba(114,16,16,.7)] transition hover:brightness-110 print:hidden"
           >
             <PenLine aria-hidden className="h-5 w-5 text-crema" strokeWidth={2.2} />

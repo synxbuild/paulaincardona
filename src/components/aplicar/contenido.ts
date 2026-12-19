@@ -3,6 +3,7 @@
 // Trato de «vos» y voz de Paula en primera persona, como en el registro.
 // Hay varios tickets: la duración y los encuentros en vivo dependen del producto, así que acá no se prometen.
 
+import type { Closer } from "@/components/equipo/contenido";
 import type { Destino } from "./cookie";
 import { PREGUNTAS, type Camino } from "./preguntas";
 
@@ -112,15 +113,15 @@ export const AVISO_AGENDA = {
 };
 
 /**
- * WhatsApp del equipo (solo números, con código de país, sin +). Ejemplo: "5491112345678".
+ * WhatsApp del equipo: de quién es y el número (solo números, con código de país, sin +). Ejemplo: "5491112345678".
  * Las aplicaciones se reparten parejo entre todos, y cada persona cae siempre en el mismo número, también
  * desde el final de su roadmap. Si WhatsApp bloquea una línea, borrarla de acá: solo su gente pasa a otro
  * número. Al sumar uno nuevo pasa lo mismo: nadie cambia entre los que ya estaban.
  */
-export const WHATSAPP_EQUIPO: string[] = [
-  "5493472498287", // Fran
-  "34653234641", // Isma
-  "5493416945202", // Dani
+export const WHATSAPP_EQUIPO: { closer: Closer; numero: string }[] = [
+  { closer: "fran", numero: "5493472498287" },
+  { closer: "ismael", numero: "34653234641" },
+  { closer: "dani", numero: "5493416945202" },
 ];
 
 /** La opción que le toca a un código, o "" si no hay ninguna: gana la de mayor peso para ese código. Reparte parejo. */
@@ -156,7 +157,7 @@ export const DESTINO: Record<Camino, Destino> = {
 /** El link del próximo paso, o "" si todavía falta el número de WhatsApp. */
 export function linkDestino(destino: Destino, nombre: string, codigo: string, origen: Origen): string {
   if (destino === "agenda") return "/agenda";
-  const numero = repartir(WHATSAPP_EQUIPO, codigo);
+  const numero = repartir(WHATSAPP_EQUIPO.map((c) => c.numero), codigo);
   const mensaje = `¡Hola! Soy ${nombre}. ${MENSAJE[origen]} 🤍 (código ${codigo})`;
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}` : "";
 }

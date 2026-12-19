@@ -1,0 +1,398 @@
+"use client";
+
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { ArrowLeft, Check, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply } from "lucide-react";
+import { agregarNota, guardarSeguimiento, marcarContacto, type Cambios } from "@/app/equipo/acciones";
+import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO, MOTIVOS } from "./contenido";
+import type { Lead } from "./lead";
+import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Interes, Pastilla, Seccion } from "./piezas";
+
+/** Everything about one lead: what to know before talking on the left, and what to do next on the right. */
+export function FichaLead({ lead }: { lead: Lead }) {
+  const porWhatsapp = lead.camino === "whatsapp";
+
+  return (
+    <article className="relative min-h-0 overflow-y-auto overscroll-contain">
+      <header className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
+        <button
+          type="button"
+          onClick={() => window.history.pushState(null, "", "/equipo")}
+          className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-slate-600 lg:hidden"
+        >
+          <ArrowLeft aria-hidden className="h-4 w-4" /> Todos los leads
+        </button>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{lead.nombre}</h2>
+          <Pastilla estado={lead.estado} />
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-600">
+          <span className="font-medium text-slate-900">{lead.inversion}</span>
+          <Interes temperatura={lead.temperatura} />
+          <span>{CAMINOS[lead.camino] ?? lead.camino}</span>
+          <Avatar closer={lead.asignada} conNombre />
+          <span>Aplicó el {lead.cuando}</span>
+        </div>
+        <Acciones lead={lead} />
+      </header>
+
+      {/* Two columns on a wide screen. Below that, the order of a call: what they said, what to do, and then the detail. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-3 sm:p-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="contents xl:block xl:space-y-4">
+          <div className="order-1">
+            <Seccion titulo="Con sus palabras">
+              <div className="space-y-5">
+                <Cita titulo="Qué le pasa hoy y qué le impide avanzar" texto={lead.r.dolor} fuerte />
+                <Cita titulo="Qué quiere para su 2027" texto={lead.r.deseo} />
+                <Cita titulo="Si en diciembre de 2027 todo sigue igual, se sentiría…" texto={lead.r.diciembre} />
+              </div>
+            </Seccion>
+          </div>
+          <div className="order-4">
+            <Seccion titulo="Su perfil">
+              <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                <Dato nombre="Quiere cambiar" valor={lead.r.area} detalle={lead.detalle.area} />
+                <Dato nombre="Nivel de manifestación" valor={lead.r.nivel} detalle={lead.detalle.nivel} />
+                <Dato nombre="Cree que necesita" valor={lead.r.falta} />
+                <Dato nombre="Ya intentó" valor={lead.r.intentos} detalle={lead.compradora ? "Ya pagó por su crecimiento" : ""} />
+                <Dato nombre="Sigue a Paula" valor={lead.r.sigue} />
+                <Dato nombre="Invertiría en un año" valor={lead.inversion} />
+                {lead.otras.map((x) => (
+                  <Dato key={x.pregunta} nombre={x.pregunta} valor={x.respuesta} />
+                ))}
+              </dl>
+            </Seccion>
+          </div>
+          <div className="order-3">
+            <Historial lead={lead} />
+          </div>
+        </div>
+
+        <div className="contents xl:block xl:space-y-4">
+          <div className="order-2">
+            <Seguimiento lead={lead} />
+          </div>
+          <div className="order-5">
+            <Recorrido lead={lead} porWhatsapp={porWhatsapp} />
+          </div>
+          <div className="order-6">
+            <Seccion titulo="De dónde vino">
+              <dl className="space-y-2 text-sm">
+                <Renglon nombre="Origen" valor={lead.fuente} />
+                {lead.origen.map(([nombre, valor]) => (
+                  <Renglon key={nombre} nombre={nombre} valor={valor} />
+                ))}
+              </dl>
+            </Seccion>
+          </div>
+          <div className="order-7">
+            <Seccion titulo="Contacto">
+              <dl className="space-y-2 text-sm">
+                <Renglon nombre="WhatsApp" valor={lead.telefono} />
+                <Renglon nombre="Mail" valor={lead.email} />
+                <Renglon nombre="Trato" valor={lead.trato} />
+                <Renglon nombre="Código" valor={lead.codigo} />
+              </dl>
+            </Seccion>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Acciones({ lead }: { lead: Lead }) {
+  const [copiado, setCopiado] = useState(false);
+  const [marcando, marcar] = useTransition();
+  const [falla, setFalla] = useState(false);
+
+  async function copiar() {
+    if (!lead.roadmap) return;
+    await navigator.clipboard.writeText(lead.roadmap).catch(() => {});
+    setCopiado(true);
+    window.setTimeout(() => setCopiado(false), 2000);
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap gap-2">
+      <a
+        href={lead.chat}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => void marcarContacto(lead.id, "chat").catch(() => {})}
+        className={`${BOTON} grow bg-emerald-700 text-white hover:bg-emerald-800 sm:grow-0`}
+      >
+        <MessageCircle aria-hidden className="h-4 w-4" /> Abrir WhatsApp
+      </a>
+      {!lead.pasos.escribio && (
+        <button
+          type="button"
+          disabled={marcando}
+          onClick={() =>
+            marcar(async () => {
+              setFalla(!(await marcarContacto(lead.id, "escribio").catch(() => false)));
+            })
+          }
+          className={`${BOTON_CLARO} grow sm:grow-0`}
+        >
+          <MessageSquareReply aria-hidden className="h-4 w-4" /> {falla ? "No se guardó. Reintentar" : "Me escribió"}
+        </button>
+      )}
+      {lead.roadmap && (
+        <>
+          {/* «?equipo»: the team reading it does not count as the lead reading it. */}
+          <a href={`${lead.roadmap}?equipo`} target="_blank" rel="noreferrer" className={BOTON_CLARO}>
+            <ExternalLink aria-hidden className="h-4 w-4" /> Ver su roadmap
+          </a>
+          <button type="button" onClick={copiar} className={BOTON_CLARO}>
+            {copiado ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
+            <span aria-live="polite">{copiado ? "Copiado" : "Copiar link para mandarle"}</span>
+          </button>
+        </>
+      )}
+      <a href={`mailto:${lead.email}`} className={BOTON_CLARO}>
+        <Mail aria-hidden className="h-4 w-4" /> Mail
+      </a>
+    </div>
+  );
+}
+
+function Cita({ titulo, texto, fuerte = false }: { titulo: string; texto?: string; fuerte?: boolean }) {
+  if (!texto) return null;
+  return (
+    <div className={`border-l-2 pl-4 ${fuerte ? "border-rose-600" : "border-slate-300"}`}>
+      <h4 className="text-sm text-slate-600">{titulo}</h4>
+      <p className="mt-1 max-w-[65ch] text-base leading-relaxed text-slate-900 [overflow-wrap:anywhere]">{texto}</p>
+    </div>
+  );
+}
+
+function Dato({ nombre, valor, detalle = "" }: { nombre: string; valor?: string; detalle?: string }) {
+  if (!valor) return null;
+  return (
+    <div>
+      <dt className="text-sm text-slate-600">{nombre}</dt>
+      <dd className="mt-0.5 font-medium text-slate-900 [overflow-wrap:anywhere]">
+        {valor}
+        {detalle && <span className="block text-sm font-normal text-slate-600">{detalle}</span>}
+      </dd>
+    </div>
+  );
+}
+
+function Renglon({ nombre, valor }: { nombre: string; valor: string }) {
+  return (
+    <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
+      <dt className="text-slate-600">{nombre}</dt>
+      <dd className="text-slate-900 [overflow-wrap:anywhere]">{valor}</dd>
+    </div>
+  );
+}
+
+/** What the team decides about the lead. Every field saves by itself. */
+function Seguimiento({ lead }: { lead: Lead }) {
+  const [actual, adelantar] = useOptimistic(
+    { estado: lead.estado as string, asignada: lead.asignada ?? "", motivo: lead.motivo ?? "", proximo: lead.proximo?.campo ?? "", venta: lead.venta === null ? "" : String(lead.venta) },
+    (previo, cambios: Cambios) => ({ ...previo, ...cambios }),
+  );
+  const [guardando, guardar] = useTransition();
+  const [aviso, setAviso] = useState<"" | "guardado" | "error">("");
+
+  function cambiar(cambios: Cambios) {
+    setAviso("");
+    guardar(async () => {
+      adelantar(cambios);
+      const bien = await guardarSeguimiento(lead.id, cambios).catch(() => false);
+      setAviso(bien ? "guardado" : "error");
+    });
+  }
+
+  return (
+    <Seccion
+      titulo="Seguimiento"
+      accion={
+        <p role="status" className={`text-sm ${aviso === "error" ? "font-medium text-red-700" : "text-slate-600"}`}>
+          {guardando ? "Guardando…" : aviso === "error" ? "No se guardó. Probá de nuevo." : aviso === "guardado" ? "Guardado" : ""}
+        </p>
+      }
+    >
+      <div className="space-y-3">
+        <Campo nombre="Estado">
+          <Opciones valor={actual.estado} opciones={ESTADOS} onCambio={(estado) => cambiar({ estado })} />
+        </Campo>
+        {actual.estado === "descartada" && (
+          <Campo nombre="Por qué no avanza">
+            <Opciones valor={actual.motivo} opciones={MOTIVOS} vacia="Elegí un motivo" onCambio={(motivo) => cambiar({ motivo })} />
+          </Campo>
+        )}
+        {(actual.estado === "compro" || actual.estado === "pago") && (
+          <Campo nombre={actual.estado === "compro" ? "Vendido, en USD" : "Monto acordado, en USD"}>
+            <Confirmable key={actual.venta} tipo="text" valor={actual.venta} onGuardar={(venta) => cambiar({ venta })} placeholder="Por ejemplo: 777" />
+          </Campo>
+        )}
+        <Campo nombre="Closer">
+          <Opciones valor={actual.asignada} opciones={CLOSERS} vacia="Sin asignar" onCambio={(asignada) => cambiar({ asignada })} />
+        </Campo>
+        <Campo nombre="Próximo contacto o llamada (hora de Argentina)">
+          <Confirmable key={actual.proximo} tipo="datetime-local" valor={actual.proximo} onGuardar={(proximo) => cambiar({ proximo })} />
+        </Campo>
+        {lead.proximo && lead.proximo.urgencia !== "despues" && (
+          <p className="text-sm font-medium text-red-700">{lead.proximo.urgencia === "hoy" ? "Es hoy." : "Ya pasó la fecha."}</p>
+        )}
+      </div>
+    </Seccion>
+  );
+}
+
+function Campo({ nombre, children }: { nombre: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="text-sm text-slate-600">{nombre}</span>
+      <span className="mt-1 block">{children}</span>
+    </label>
+  );
+}
+
+function Opciones({ valor, opciones, vacia, onCambio }: { valor: string; opciones: Record<string, string>; vacia?: string; onCambio: (valor: string) => void }) {
+  return (
+    <select value={valor} onChange={(e) => onCambio(e.target.value)} className={`${CAMPO} ${ALTO}`}>
+      {vacia && <option value="">{vacia}</option>}
+      {Object.entries(opciones).map(([id, nombre]) => (
+        <option key={id} value={id}>
+          {nombre}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** A field that is typed: it saves with its button or with Enter, never halfway through writing. */
+function Confirmable({ tipo, valor, placeholder, onGuardar }: { tipo: "text" | "datetime-local"; valor: string; placeholder?: string; onGuardar: (valor: string) => void }) {
+  const [texto, setTexto] = useState(valor);
+  return (
+    <span className="flex gap-2">
+      <input
+        type={tipo}
+        inputMode={tipo === "text" ? "decimal" : undefined}
+        value={texto}
+        placeholder={placeholder}
+        onChange={(e) => setTexto(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && texto !== valor) onGuardar(texto);
+        }}
+        className={`${CAMPO} ${ALTO} min-w-0`}
+      />
+      {texto !== valor && (
+        <button type="button" onClick={() => onGuardar(texto)} className={`${BOTON} shrink-0 bg-blue-600 text-white hover:bg-blue-700`}>
+          Guardar
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** How far the lead got, step by step: what the web saw, and what only the closer can tell. */
+function Recorrido({ lead, porWhatsapp }: { lead: Lead; porWhatsapp: boolean }) {
+  const { pasos } = lead;
+  const lista: [string, string, string?][] = [
+    ["Completó el formulario", lead.cuando],
+    ...((porWhatsapp || pasos.whatsapp
+      ? [
+          ["Abrió WhatsApp", pasos.whatsapp],
+          ["Escribió", pasos.escribio, "Marcalo con «Me escribió»"],
+        ]
+      : [["Vio el calendario", pasos.calendario]]) as [string, string, string?][]),
+    ...((!porWhatsapp || pasos.agendo ? [["Agendó la llamada", pasos.agendo]] : []) as [string, string][]),
+    ["Abrió su roadmap", pasos.roadmap && (pasos.visitas > 1 ? `${pasos.visitas} días` : pasos.roadmap)],
+    ["Terminó de leerlo", pasos.termino],
+    ["Escribió en su práctica", pasos.practica > 0 ? `${pasos.practica} ${pasos.practica === 1 ? "día" : "días"}` : ""],
+    ...((pasos.firma ? [["Firmó su decisión", pasos.firma]] : []) as [string, string][]),
+    ...((pasos.pdf ? [["Guardó el PDF", pasos.pdf]] : []) as [string, string][]),
+    ["Compró", pasos.compro || (lead.estado === "compro" ? "Sí" : "")],
+  ];
+
+  return (
+    <Seccion titulo="Recorrido">
+      <ol className="space-y-2.5 text-sm">
+        {lista.map(([nombre, cuando, ayuda]) => (
+          <li key={nombre} className="flex items-start gap-2.5">
+            {cuando ? <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" strokeWidth={2.5} /> : <Circle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />}
+            <span className={cuando ? "text-slate-900" : "text-slate-500"}>
+              {nombre}
+              {!cuando && <span className="sr-only">: todavía no</span>}
+              {!cuando && ayuda && <span className="block text-xs">{ayuda}</span>}
+            </span>
+            <span className="ml-auto shrink-0 pl-2 text-right text-xs tabular-nums leading-5 text-slate-500">{cuando}</span>
+          </li>
+        ))}
+      </ol>
+      {pasos.roadmap && (
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <p className="flex justify-between text-sm text-slate-600">
+            Leyó de su roadmap <span className="font-medium tabular-nums text-slate-900">{pasos.leido} %</span>
+          </p>
+          <span aria-hidden className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[#cce3fd]">
+            <span className="block h-full rounded-full bg-[#257de0]" style={{ width: `${pasos.leido}%` }} />
+          </span>
+        </div>
+      )}
+    </Seccion>
+  );
+}
+
+function Historial({ lead }: { lead: Lead }) {
+  const [texto, setTexto] = useState("");
+  const [guardando, guardar] = useTransition();
+  const [falla, setFalla] = useState(false);
+
+  function enviar() {
+    const nota = texto;
+    setFalla(false);
+    guardar(async () => {
+      const bien = await agregarNota(lead.id, nota).catch(() => false);
+      setFalla(!bien);
+      // What was written while it was saving stays.
+      if (bien) setTexto((actual) => (actual === nota ? "" : actual));
+    });
+  }
+
+  return (
+    <Seccion titulo="Notas e historial">
+      <label className="block">
+        <span className="sr-only">Nota nueva</span>
+        <textarea
+          rows={3}
+          maxLength={LARGO_NOTA_EQUIPO}
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="Qué hablaron, qué objeción puso, qué quedó pendiente…"
+          className={`${CAMPO} py-2.5 leading-relaxed`}
+        />
+      </label>
+      <div className="mt-2 flex items-center gap-3">
+        <button type="button" onClick={enviar} disabled={!texto.trim() || guardando} className={`${BOTON} bg-blue-600 text-white hover:bg-blue-700`}>
+          {guardando ? "Guardando…" : "Guardar nota"}
+        </button>
+        {falla && (
+          <p role="alert" className="text-sm font-medium text-red-700">
+            No se guardó. Probá de nuevo.
+          </p>
+        )}
+      </div>
+      <ol className="mt-5 space-y-4 border-t border-slate-100 pt-4">
+        {lead.historial.map((h, i) => (
+          <li key={lead.historial.length - i} className="text-sm">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="text-slate-900">
+                {h.quien && <strong className="font-medium">{h.quien}</strong>}
+                {h.quien && " · "}
+                {h.texto}
+              </span>
+              <span className="text-xs tabular-nums text-slate-500">{h.cuando}</span>
+            </p>
+            {h.nota && <p className="mt-1.5 max-w-[65ch] whitespace-pre-wrap rounded-lg bg-amber-50 px-3 py-2 leading-relaxed text-slate-900 [overflow-wrap:anywhere]">{h.nota}</p>}
+          </li>
+        ))}
+      </ol>
+    </Seccion>
+  );
+}

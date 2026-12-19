@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { MODAL } from "./contenido";
+import { medirPaso } from "./embudo";
 import { FormularioAplicacion } from "./FormularioAplicacion";
 
 /** Event any «apply» button sends to open the pop-up. */
@@ -25,6 +26,7 @@ export function ModalAplicacion() {
     const abrir = () => {
       if (dialogo.open) return;
       dialogo.showModal();
+      medirPaso(1);
       document.documentElement.style.overflow = "hidden";
     };
     const alCerrar = () => {

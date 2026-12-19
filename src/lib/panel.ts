@@ -1,14 +1,30 @@
 import "server-only";
 
-import type { Estado } from "@/components/equipo/contenido";
+import type { Closer, Estado, Miembro, Motivo } from "@/components/equipo/contenido";
 import type { Calificacion } from "@/components/aplicar/preguntas";
 
 /**
- * Applications of /aplicar, in Supabase (table: supabase/aplicaciones.sql). The team reads them in
- * /equipo. Only the server gets here, with the secret key; the browser never talks to Supabase.
+ * The team panel (/equipo) in Supabase: leads, their history, sales and the form funnel. Tables:
+ * supabase/aplicaciones.sql. Only the server gets here, with the secret key; the browser never talks
+ * to Supabase. Nothing here throws, and the logs carry no personal data.
  *
  * Env vars (Vercel): SUPABASE_URL and SUPABASE_SECRET_KEY (sb_secret_…).
  */
+
+export type Utm = Partial<Record<"source" | "medium" | "campaign" | "content" | "term", string>>;
+
+/** Where the person came from, as far as her browser knows. */
+export type Origen = {
+  /** The link that brought her the first time, and the last one before applying (up to 90 days). */
+  primera?: Utm;
+  ultima?: Utm;
+  /** She came from a Meta ad or post (the link carried fbclid). */
+  meta?: boolean;
+  /** Site she was on right before opening the form. */
+  referente?: string;
+  dispositivo?: string;
+  ciudad?: string;
+};
 
 export type Ficha = Calificacion & {
   /** Made by the form: saving the same application twice leaves only one. */
@@ -22,68 +38,188 @@ export type Ficha = Calificacion & {
   trato: string;
   inversion: string;
   compradora: boolean;
-  respuestas: { pregunta: string; respuesta: string }[];
+  respuestas: { id?: string; pregunta: string; respuesta: string }[];
   roadmap_url?: string | null;
-  utm?: Record<string, string | null | undefined> | null;
+  asignada: Closer | null;
+  origen?: Origen | null;
 };
 
-export type FichaGuardada = Ficha & { estado: Estado; nota: string };
+/** What the person does on the web. */
+export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitulo" | "termino" | "firma" | "pdf" | "practica" | "compro";
+/** What the team does in the panel. */
+export type TipoEquipo = "chat" | "escribio" | "nota" | "estado" | "asignada" | "proximo";
 
-/** How many the panel shows: Supabase never returns more than 1.000 rows at once. */
+export type Movimiento = { tipo: TipoWeb | TipoEquipo; detalle: string; fecha: string; quien: Miembro | null };
+
+export type Seguimiento = {
+  estado: Estado;
+  asignada: Closer | null;
+  proximo: string | null;
+  motivo: Motivo | null;
+  venta: number | null;
+};
+
+export type FichaGuardada = Ficha & Seguimiento & { movimientos: Movimiento[] };
+export type CompraGuardada = { pago: string; fecha: string; email: string; nivel: string; monto: number | null; aplicacion: string | null };
+
+/** How many leads the panel shows: Supabase never returns more than 1.000 rows at once. */
 export const TOPE = 1000;
 
 const ESPERA_MS = 6000;
 const COLUMNAS =
-  "id,fecha,codigo,nombre,email,telefono,pais,trato,camino,temperatura,puntos,maximo,perfil,inversion,compradora,respuestas,roadmap_url,utm,estado,nota";
+  "id,fecha,codigo,nombre,email,telefono,pais,trato,camino,temperatura,puntos,maximo,perfil,inversion,compradora,respuestas,roadmap_url,asignada,origen,estado,proximo,motivo,venta,movimientos(tipo,detalle,fecha,quien)";
 
-/** Null when the panel is not configured or Supabase fails. Never throws, and logs no personal data. */
-async function pedir(consulta: string, opciones: RequestInit = {}): Promise<Response | null> {
+/** Postgres code of a row that was already saved: not a failure. */
+const YA_ESTABA = "23505";
+const REINTENTO_MS = 3000;
+
+/** No answer when the panel is not configured or Supabase fails; «codigo» is the Postgres one, when there is one. */
+async function pedir(ruta: string, opciones: RequestInit = {}): Promise<{ respuesta: Response | null; codigo?: string }> {
   const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const clave = process.env.SUPABASE_SECRET_KEY;
   if (!url || !clave) {
     console.error("PANEL_SIN_CONFIGURAR: faltan SUPABASE_URL o SUPABASE_SECRET_KEY");
-    return null;
+    return { respuesta: null };
   }
+  const que = `${opciones.method ?? "GET"} ${ruta.split("?")[0]}`;
   try {
-    const respuesta = await fetch(`${url}/rest/v1/aplicaciones${consulta}`, {
+    const respuesta = await fetch(`${url}/rest/v1/${ruta}`, {
       ...opciones,
       headers: { apikey: clave, "Content-Type": "application/json", ...opciones.headers },
       cache: "no-store",
       signal: AbortSignal.timeout(ESPERA_MS),
     });
-    if (respuesta.ok) return respuesta;
+    if (respuesta.ok) return { respuesta };
     const error = (await respuesta.json().catch(() => null)) as { code?: string } | null;
-    console.error(`PANEL_FALLO ${opciones.method ?? "GET"} ${respuesta.status} ${error?.code ?? ""}`);
+    if (error?.code !== YA_ESTABA) console.error(`PANEL_FALLO ${que} ${respuesta.status} ${error?.code ?? ""}`);
+    return { respuesta: null, codigo: error?.code };
   } catch (error) {
-    console.error(`PANEL_ERROR ${opciones.method ?? "GET"} ${error instanceof Error ? error.name : "desconocido"}`);
+    console.error(`PANEL_ERROR ${que} ${error instanceof Error ? error.name : "desconocido"}`);
+    return { respuesta: null };
   }
-  return null;
 }
 
-/** Saves an application, with one retry. Never throws; true if it was saved. */
+async function leer<T>(ruta: string): Promise<T[] | null> {
+  const { respuesta } = await pedir(ruta);
+  const filas: unknown = await respuesta?.json().catch(() => null);
+  return Array.isArray(filas) ? (filas as T[]) : null;
+}
+
+// ---------- Leads ----------
+
+/** Saves an application, with one retry. True if it was saved. */
 export async function guardarFicha(ficha: Ficha): Promise<boolean> {
   const guardar = () =>
-    pedir("?on_conflict=id", {
+    pedir("aplicaciones?on_conflict=id", {
       method: "POST",
       headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
       body: JSON.stringify(ficha),
     });
-  return Boolean((await guardar()) ?? (await guardar()));
+  return Boolean((await guardar()).respuesta ?? (await guardar()).respuesta);
 }
 
-/** The newest first. Null when they could not be read. */
-export async function leerFichas(): Promise<FichaGuardada[] | null> {
-  const respuesta = await pedir(`?select=${COLUMNAS}&order=fecha.desc&limit=${TOPE}`);
-  return respuesta ? ((await respuesta.json().catch(() => null)) as FichaGuardada[] | null) : null;
+/** The newest first, each with its history. Null when they could not be read. */
+export function leerFichas(): Promise<FichaGuardada[] | null> {
+  return leer<FichaGuardada>(`aplicaciones?select=${COLUMNAS}&order=fecha.desc&movimientos.order=fecha.desc&limit=${TOPE}`);
 }
 
-/** Saves what the team changed. True only if that application exists and was updated. */
-export async function actualizarFicha(id: string, cambios: { estado?: Estado; nota?: string }): Promise<boolean> {
-  const respuesta = await pedir(`?id=eq.${encodeURIComponent(id)}&select=id`, {
+/**
+ * Saves what changed in the follow-up. «si» narrows it to the leads that are in one of those statuses.
+ * True only if that lead exists and was updated.
+ */
+export async function actualizarFicha(id: string, cambios: Partial<Seguimiento>, si?: Estado[]): Promise<boolean> {
+  const filtro = si ? `&estado=in.(${si.join(",")})` : "";
+  const { respuesta } = await pedir(`aplicaciones?id=eq.${encodeURIComponent(id)}${filtro}&select=id`, {
     method: "PATCH",
     headers: { Prefer: "return=representation" },
     body: JSON.stringify({ ...cambios, actualizada: new Date().toISOString() }),
   });
   const filas: unknown = await respuesta?.json().catch(() => null);
   return Array.isArray(filas) && filas.length === 1;
+}
+
+// ---------- History ----------
+
+/** Adds a line to the history of a lead. «repetido»: it was already there and it only counts once. */
+export async function anotar(
+  aplicacion: string,
+  tipo: TipoWeb | TipoEquipo,
+  detalle = "",
+  quien: Miembro | null = null,
+): Promise<"nuevo" | "repetido" | "fallo"> {
+  const { respuesta, codigo } = await pedir("movimientos", {
+    method: "POST",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ aplicacion, tipo, detalle, quien }),
+  });
+  return respuesta ? "nuevo" : codigo === YA_ESTABA ? "repetido" : "fallo";
+}
+
+/** What the person did on the web. Booking a call moves her status by itself. */
+export async function anotarDeLaWeb(aplicacion: string, tipo: TipoWeb, detalle = ""): Promise<void> {
+  let resultado = await anotar(aplicacion, tipo, detalle);
+  if (resultado === "fallo") {
+    // The next page can load before the application itself is saved.
+    await new Promise((seguir) => setTimeout(seguir, REINTENTO_MS));
+    resultado = await anotar(aplicacion, tipo, detalle);
+  }
+  if (resultado === "nuevo" && tipo === "agendo") await actualizarFicha(aplicacion, { estado: "agendada" }, ["nueva", "contactada", "ausente"]);
+}
+
+/**
+ * The same, for what she does in her roadmap: its link carries her code, not the id of the application.
+ * The name is checked too, because two people can get the same short code.
+ */
+export async function anotarDelRoadmap({ codigo, nombre }: { codigo: string; nombre: string }, tipo: TipoWeb, detalle = ""): Promise<void> {
+  const filas = await leer<{ id: string; nombre: string }>(`aplicaciones?select=id,nombre&codigo=eq.${encodeURIComponent(codigo)}&limit=5`);
+  const fila = filas?.find((f) => f.nombre === nombre);
+  if (fila) await anotarDeLaWeb(fila.id, tipo, detalle);
+}
+
+/** Today in Argentina, «2026-12-19»: what can happen every day is counted once a day. */
+export function hoy(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+}
+
+// ---------- Sales ----------
+
+/** A sale in Whop: goes to the lead with that email, if there is one. The same sale twice counts once. */
+export async function guardarCompra(compra: { pago: string; email: string; nivel: string; monto: number | null }): Promise<void> {
+  const [lead] = (await leer<{ id: string }>(`aplicaciones?select=id&email=eq.${encodeURIComponent(compra.email)}&order=fecha.desc&limit=1`)) ?? [];
+  const { respuesta: guardada } = await pedir("compras?on_conflict=pago", {
+    method: "POST",
+    headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
+    body: JSON.stringify({ ...compra, aplicacion: lead?.id ?? null }),
+  });
+  if (!guardada) console.error(`COMPRA_SIN_PANEL ${compra.pago}`);
+  if (!guardada || !lead) return;
+  // Whop repeats the notice for days if the mail fails: by then a closer may have corrected the lead by hand.
+  const anotada = await leer(`movimientos?select=id&aplicacion=eq.${lead.id}&tipo=eq.compro&detalle=eq.${encodeURIComponent(compra.pago)}&limit=1`);
+  if (anotada && anotada.length > 0) return;
+  // Adds up everything she bought: an upgrade does not erase the first sale.
+  const compras = await leer<{ monto: number | null }>(`compras?select=monto&aplicacion=eq.${lead.id}`);
+  const total = compras?.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
+  await actualizarFicha(lead.id, { estado: "compro", ...(total ? { venta: total } : {}) });
+  // Last: if something failed halfway, the next notice does it all again.
+  await anotar(lead.id, "compro", compra.pago);
+}
+
+export function leerCompras(): Promise<CompraGuardada[] | null> {
+  return leer<CompraGuardada>(`compras?select=pago,fecha,email,nivel,monto,aplicacion&order=fecha.desc&limit=${TOPE}`);
+}
+
+// ---------- Form funnel ----------
+
+/** How far this visit got. The browser only sends it when it moves forward. */
+export async function guardarPaso(sesion: string, paso: number): Promise<void> {
+  await pedir("recorridos?on_conflict=sesion", {
+    method: "POST",
+    headers: { Prefer: "return=minimal,resolution=merge-duplicates" },
+    body: JSON.stringify({ sesion, paso }),
+  });
+}
+
+/** How many visits stopped at each step. */
+export function leerEmbudo(): Promise<{ paso: number; personas: number }[] | null> {
+  return leer("embudo?select=paso,personas");
 }

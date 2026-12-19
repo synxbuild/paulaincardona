@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { Barra } from "@/components/equipo/Barra";
+import { Entrada } from "@/components/equipo/Entrada";
+import { Metricas } from "@/components/equipo/Metricas";
+import { armarLead } from "@/components/equipo/lead";
+import { Vacio } from "@/components/equipo/piezas";
+import { hoy, leerCompras, leerEmbudo, leerFichas } from "@/lib/panel";
+import { panelConfigurado, quienEntro } from "@/lib/panel-sesion";
+
+export const metadata: Metadata = {
+  title: "Métricas · Panel de Paula Incardona",
+  robots: { index: false, follow: false },
+};
+
+// All the leads together: where they come from, what they want, who closes and how much was sold.
+export default function MetricasPage() {
+  return (
+    <Suspense fallback={<div aria-hidden className="min-h-dvh" />}>
+      <Contenido />
+    </Suspense>
+  );
+}
+
+async function Contenido() {
+  await io();
+  const quien = await quienEntro();
+  if (!quien) return <Entrada configurado={panelConfigurado()} />;
+  const [fichas, embudo, compras] = await Promise.all([leerFichas(), leerEmbudo(), leerCompras()]);
+  const dia = hoy();
+  return (
+    <div className="min-h-dvh">
+      <Barra quien={quien} />
+      {fichas ? (
+        <Metricas leads={fichas.map((f) => armarLead(f, dia))} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
+      ) : (
+        <Vacio titulo="No se pudieron leer los datos" texto="Probá de nuevo en unos segundos. No se perdió nada." />
+      )}
+    </div>
+  );
+}

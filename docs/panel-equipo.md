@@ -1,8 +1,8 @@
 # Panel del equipo (/equipo)
 
-Cada aplicación de `/aplicar` se guarda en Supabase y el equipo la ve en
-<https://panel.paulaincardona.com>: quién es, cuánto puede invertir, qué respondió, su roadmap y un
-botón para abrirle el WhatsApp. Ahí mismo se anota en qué quedó cada persona.
+El CRM de las ventas: <https://panel.paulaincardona.com>. Cada aplicación de `/aplicar` se guarda en Supabase con
+sus respuestas, de dónde vino, a qué closer le tocó y todo lo que hizo después. Los closers siguen ahí cada lead y
+la pestaña **Métricas** junta todo para decidir.
 
 No usa GoHighLevel. Supabase tiene un plan gratis que alcanza de sobra para esto.
 
@@ -10,8 +10,10 @@ No usa GoHighLevel. Supabase tiene un plan gratis que alcanza de sobra para esto
 
 ### 1. Supabase
 1. Crear un proyecto nuevo en <https://supabase.com/dashboard>, solo para esto y, si se puede, en la cuenta de
-   Paula: los datos son de ella. El plan gratis permite 2 proyectos activos por cuenta.
+   Paula: los datos son de ella. El plan gratis permite 2 proyectos activos por cuenta. Región: *East US (North
+   Virginia)*, al lado de la web.
 2. Abrir **SQL Editor**, pegar todo el contenido de `supabase/aplicaciones.sql` y tocar **Run**.
+   Se puede volver a correr cuando cambie: agrega lo que falta y no borra nada.
 3. Copiar dos datos del proyecto: la dirección (*Project URL*) y la clave secreta (*Settings → API Keys →
    Secret key*, empieza con `sb_secret_`). La clave pública (*publishable*) no sirve.
 
@@ -31,19 +33,65 @@ Las variables se aplican recién en la próxima publicación.
 <https://masterclass.paulaincardona.com/equipo>.
 
 ### 4. Probar
-Completar `/aplicar` con un mail propio, entrar a `/equipo` y confirmar que aparece con sus respuestas.
+Completar `/aplicar` con un mail propio, entrar al panel y confirmar que aparece con sus respuestas, su origen y su
+closer.
 
 ### 5. Sacar lo de GHL
 Borrar la variable `APLICACION_WEBHOOK_URL` de Vercel: la web ya no la usa.
 
 ## Cómo se usa
 
-- Los números de arriba filtran por camino: WhatsApp (menos de USD 500), Llamada (de 500 a 2.000) y Alto ticket
-  (más de 2.000).
-- El **estado** se guarda solo al elegirlo. La **nota** se guarda con su botón.
-- La lista no se actualiza sola: tocar **Actualizar** para ver las nuevas.
-- El **código** es el mismo que la persona manda en su mensaje de WhatsApp y el que figura en cada reserva de
-  Calendly (`utm_content`): se puede buscar por él.
+Al entrar, cada uno elige quién es y pone la clave del equipo. Un closer arranca viendo sus leads; en el mismo
+selector están los de los demás.
+
+**La lista.** El buscador encuentra por nombre, mail, teléfono, código o por lo que la persona escribió («deudas»).
+**Para hoy** junta los que tienen el próximo contacto para hoy o vencido. En **Filtros** se elige por inversión,
+área, interés y origen. Se actualiza sola cada 45 segundos.
+
+**La ficha.** Arriba, abrirle el WhatsApp, ver su roadmap o copiar el link para mandárselo. Después: lo que escribió
+con sus palabras, su perfil, el seguimiento, el recorrido, de dónde vino y el historial.
+
+| Estado | Cuándo se usa |
+|---|---|
+| Nuevo | Todavía no habló con nadie |
+| En conversación | Ya se escribieron. Se pone solo al tocar **Me escribió** |
+| Llamada agendada | Se pone solo cuando reserva en Calendly |
+| No se presentó | Tenía llamada y no fue |
+| Falta que pague | Dijo que sí y falta el pago |
+| Compró | Se pone solo, con el monto, cuando paga en Whop con el mismo mail |
+| No avanza | Se elige el motivo: así se ve por qué se pierden |
+
+Cada cambio queda en el historial con el nombre de quien lo hizo.
+
+**Métricas.** Leads, agendados, ventas y plata vendida, por día y por closer; de qué origen y de qué campaña vienen;
+qué quieren, qué intentaron y cuánto invertirían; en qué pantalla abandonan el formulario, y lo que escribieron, para
+usar en anuncios y guiones. **Descargar planilla** baja todo para Excel o Google Sheets.
+
+## Cómo se asigna cada lead
+
+La web reparte sola y parejo según el código de la persona: entre los números de `WHATSAPP_EQUIPO`
+(`src/components/aplicar/contenido.ts`) si va a WhatsApp, o entre los links de `CALENDLY`
+(`src/components/agenda/contenido.ts`) si va a una llamada. El panel anota al closer de ese número o de ese link, y se
+puede cambiar desde la ficha. Los nombres del equipo están en `src/components/equipo/contenido.ts`.
+
+Al sumar o sacar a alguien de esas listas cambia el reparto de los que entran desde ese momento. Los que ya estaban
+siguen con su closer.
+
+## Qué se mide solo y qué no
+
+| Solo | A mano |
+|---|---|
+| Respuestas, origen, dispositivo y ciudad | Que el mensaje de WhatsApp llegó: botón **Me escribió** |
+| Que se le abrió WhatsApp con el mensaje listo | Día y hora de la llamada: **Próximo contacto** (Calendly no la manda) |
+| Que vio el calendario y que reservó | Si se presentó |
+| Que abrió su roadmap, cuánto leyó y si lo terminó | Cómo siguió la conversación: las notas |
+| Que escribió en su práctica (nunca qué escribió) | Ventas cobradas por fuera de Whop |
+| La compra en Whop | |
+
+WhatsApp no le avisa a ninguna web si un mensaje se mandó: para eso hace falta la API de WhatsApp Business.
+
+El origen sale de los links. Para saber de dónde viene cada uno, sumarles la marca: `/aplicar?utm_source=mail`,
+`?utm_source=whatsapp&utm_campaign=grupo-vip`.
 
 ## Para tener en cuenta
 

@@ -8,6 +8,8 @@ Qué pasa cuando alguien paga, y qué hay que dejar armado para que el mail salg
 2. Whop avisa a la web (`/api/whop`). La web comprueba que el aviso sea de Whop de verdad.
 3. Según lo que compró, la suma a un grupo de MailerLite.
 4. Entrar al grupo dispara la automatización, que manda el mail de su nivel.
+5. La venta queda anotada en el panel del equipo (`/equipo`). Si pagó con el mismo mail de su aplicación, el lead pasa solo a
+   «Compró» con el monto; si no, aparece en **Métricas** como compra sin aplicación.
 
 Si MailerLite no responde, Whop vuelve a intentar durante unos 3 días. Esto manda el mail: **no da acceso al curso**.
 El acceso a Tiendup lo da la conexión de Whop con Tiendup, aparte (ver el final).
