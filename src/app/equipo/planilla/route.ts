@@ -1,4 +1,4 @@
-import { CAMINOS, CLOSERS, ESTADOS, MOTIVOS, TEMPERATURAS } from "@/components/equipo/contenido";
+import { CAMINOS, CLOSERS, ESTADOS, MOTIVOS, TEMPERATURAS, TICKETS } from "@/components/equipo/contenido";
 import { armarLead, type Lead } from "@/components/equipo/lead";
 import { hoy, leerFichas } from "@/lib/panel";
 import { haySesion } from "@/lib/panel-sesion";
@@ -14,6 +14,7 @@ const COLUMNAS: [string, (lead: Lead) => string | number | null][] = [
   ["Closer", (l) => (l.asignada ? CLOSERS[l.asignada] : "")],
   ["Estado", (l) => ESTADOS[l.estado]],
   ["Motivo", (l) => (l.motivo ? MOTIVOS[l.motivo] : "")],
+  ["Ticket", (l) => (l.ticket ? TICKETS[l.ticket].nombre : "")],
   ["Vendido USD", (l) => (l.estado === "compro" ? l.venta : null)],
   ["Próximo contacto", (l) => l.proximo?.cuando ?? ""],
   ["Camino", (l) => CAMINOS[l.camino] ?? l.camino],

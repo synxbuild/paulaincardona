@@ -49,7 +49,7 @@ export type Ficha = Calificacion & {
 /** What the person does on the web. */
 export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitulo" | "termino" | "firma" | "pdf" | "practica" | "compro";
 /** What the team does in the panel. */
-export type TipoEquipo = "chat" | "escribio" | "nota" | "estado" | "asignada" | "proximo";
+export type TipoEquipo = "chat" | "escribio" | "nota" | "estado" | "asignada" | "proximo" | "venta";
 
 export type Movimiento = { tipo: TipoWeb | TipoEquipo; detalle: string; fecha: string; /** Null: the person herself, on the web. */ quien: "equipo" | null };
 
@@ -125,6 +125,12 @@ export function leerFichas(): Promise<FichaGuardada[] | null> {
   return leer<FichaGuardada>(`aplicaciones?select=${COLUMNAS}&order=fecha.desc&movimientos.order=fecha.desc&limit=${TOPE}`);
 }
 
+/** The personal roadmap link of a lead. Null when there is none or it could not be read. */
+export async function leerLinkRoadmap(id: string): Promise<string | null> {
+  const filas = await leer<{ roadmap_url: string | null }>(`aplicaciones?select=roadmap_url&id=eq.${encodeURIComponent(id)}&limit=1`);
+  return filas?.[0]?.roadmap_url ?? null;
+}
+
 /**
  * Saves what changed in the follow-up. «si» narrows it to the leads that are in one of those statuses.
  * True only if that lead exists and was updated.
@@ -194,16 +200,40 @@ export async function guardarCompra(compra: { pago: string; email: string; nivel
     body: JSON.stringify({ ...compra, aplicacion: lead?.id ?? null }),
   });
   if (!guardada) console.error(`COMPRA_SIN_PANEL ${compra.pago}`);
-  if (!guardada || !lead) return;
+  if (guardada && lead) await asentarCompra(lead.id, compra);
+}
+
+/** Closes the lead with a sale from Whop. False if the lead could not be updated: nothing is noted then. */
+async function asentarCompra(id: string, { pago, nivel }: { pago: string; nivel: string }): Promise<boolean> {
   // Whop repeats the notice for days if the mail fails: by then a closer may have corrected the lead by hand.
-  const anotada = await leer(`movimientos?select=id&aplicacion=eq.${lead.id}&tipo=eq.compro&detalle=eq.${encodeURIComponent(compra.pago)}&limit=1`);
-  if (anotada && anotada.length > 0) return;
+  const anotada = await leer(`movimientos?select=id&aplicacion=eq.${id}&tipo=eq.compro&detalle=eq.${encodeURIComponent(pago)}&limit=1`);
+  if (anotada && anotada.length > 0) return true;
   // Adds up everything she bought: an upgrade does not erase the first sale.
-  const compras = await leer<{ monto: number | null }>(`compras?select=monto&aplicacion=eq.${lead.id}`);
+  const compras = await leer<{ monto: number | null }>(`compras?select=monto&aplicacion=eq.${id}`);
   const total = compras?.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
-  await actualizarFicha(lead.id, { estado: "compro", ...(total ? { venta: total } : {}) });
+  if (!(await actualizarFicha(id, { estado: "compro", ...(total ? { venta: total } : {}) }))) return false;
+  await anotar(id, "venta", `${nivel}:${total || 0}`);
   // Last: if something failed halfway, the next notice does it all again.
-  await anotar(lead.id, "compro", compra.pago);
+  await anotar(id, "compro", pago);
+  return true;
+}
+
+/**
+ * Gives a Whop sale without an owner to the lead who paid with another email. False if somebody else already
+ * took it, or if the lead could not be closed: then the sale goes back to the list, to try again.
+ */
+export async function unirCompra(id: string, pago: string): Promise<boolean> {
+  const suya = `compras?pago=eq.${encodeURIComponent(pago)}`;
+  const { respuesta } = await pedir(`${suya}&aplicacion=is.null&select=pago,nivel`, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ aplicacion: id }),
+  });
+  const [compra] = ((await respuesta?.json().catch(() => null)) ?? []) as { pago: string; nivel: string }[];
+  if (!compra) return false;
+  if (await asentarCompra(id, compra)) return true;
+  await pedir(`${suya}&aplicacion=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ aplicacion: null }) });
+  return false;
 }
 
 export function leerCompras(): Promise<CompraGuardada[] | null> {

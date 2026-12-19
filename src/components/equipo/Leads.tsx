@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BookOpen, CalendarCheck, CalendarClock, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import { PREGUNTAS } from "@/components/aplicar/preguntas";
+import type { CompraGuardada } from "@/lib/panel";
 import { CLOSERS, ESTADOS, TEMPERATURAS, type Estado } from "./contenido";
 import { FichaLead } from "./FichaLead";
 import type { Lead } from "./lead";
@@ -61,7 +62,7 @@ const opcionesDe = (id: string) => {
  * The closers' screen: the list on the left and the lead on the right; on the phone, one at a time. The
  * open lead goes in the address by its id (never the name), so «back» works and it can be shared.
  */
-export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean }) {
+export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: CompraGuardada[]; completo: boolean }) {
   const id = useSearchParams().get("lead");
   const abierto = leads.find((l) => l.id === id) ?? null;
   const [vista, setVista] = useState<Vista>("todos");
@@ -253,7 +254,7 @@ export function Leads({ leads, completo }: { leads: Lead[]; completo: boolean })
       </div>
 
       {abierto ? (
-        <FichaLead key={abierto.id} lead={abierto} siguiente={siguientes.length > 0 ? { cuantos: siguientes.length, abrir: () => abrirLead(siguientes[0].id) } : null} />
+        <FichaLead key={abierto.id} lead={abierto} sueltas={sueltas} siguiente={siguientes.length > 0 ? { cuantos: siguientes.length, abrir: () => abrirLead(siguientes[0].id) } : null} />
       ) : (
         <div className="hidden items-center justify-center lg:flex">
           <Vacio titulo="Elegí un lead" texto="Acá vas a ver qué le duele, qué quiere, de dónde vino y en qué quedó." />

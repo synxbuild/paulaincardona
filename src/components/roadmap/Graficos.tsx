@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { Dibujo } from "./Dibujo";
 import type { NivelId } from "./perfiles";
 
 // Drawings of the roadmap. One rule for all of them, so the page reads as one document:
@@ -57,6 +58,9 @@ export function Clave({ etiqueta, children }: { etiqueta: string; children: Reac
   );
 }
 
+/** When a piece starts and how long it takes, in seconds (see «Drawings», in mini-app.css). */
+const ritmo = (r: number, t: number) => ({ "--r": `${r}s`, "--t": `${t}s` }) as CSSProperties;
+
 /** A drawing in its frame: a faint grid, like squared paper, and a caption in the margin. */
 function Lamina({ children, nota, titulo }: { children: ReactNode; nota?: string; titulo?: string }) {
   return (
@@ -103,19 +107,21 @@ export function Frecuencia({ nivel }: { nivel: NivelId }) {
   return (
     <Lamina titulo="Así se mueve tu energía hoy">
       <p className="mt-1 font-display text-base font-black leading-tight text-tinta">{p.titulo}</p>
-      <svg viewBox="0 0 340 168" className="mx-auto mt-1 block w-full max-w-[22rem]" role="img" aria-label={`${p.titulo}: ${p.nota}`}>
-        {/* the zone the training aims for */}
-        <rect x="14" y="34" width="312" height="30" rx="3" fill={CIELO} fillOpacity="0.35" stroke={TINTA} strokeOpacity="0.35" strokeDasharray="3 3" />
-        <text x="320" y="28" textAnchor="end" className="font-bajada text-[12.5px] italic" fill={TINTA}>
-          donde querés habitar
-        </text>
-        <line x1="14" y1="146" x2="326" y2="146" stroke={TINTA} strokeOpacity="0.5" />
-        <path d={p.d} fill="none" stroke="var(--color-vino)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        <path d="M14 136 C120 122 210 82 326 50" fill="none" stroke={TINTA} strokeWidth="1.5" strokeDasharray="5 4" />
-        <circle cx="326" cy="50" r="3.5" fill={TINTA} />
-        <text x="14" y="162" className="text-[9px] font-semibold uppercase tracking-[0.16em]" fill={GRIS}>hoy</text>
-        <text x="326" y="162" textAnchor="end" className="text-[9px] font-semibold uppercase tracking-[0.16em]" fill={GRIS}>diciembre 2027</text>
-      </svg>
+      <Dibujo className="mx-auto mt-1 w-full max-w-[22rem]">
+        <svg viewBox="0 0 340 168" className="block w-full" role="img" aria-label={`${p.titulo}: ${p.nota}`}>
+          {/* the zone the training aims for */}
+          <rect x="14" y="34" width="312" height="30" rx="3" fill={CIELO} fillOpacity="0.35" stroke={TINTA} strokeOpacity="0.35" strokeDasharray="3 3" />
+          <text x="320" y="28" textAnchor="end" className="font-bajada text-[12.5px] italic" fill={TINTA}>
+            donde querés habitar
+          </text>
+          <line x1="14" y1="146" x2="326" y2="146" stroke={TINTA} strokeOpacity="0.5" />
+          <path d={p.d} pathLength={1} className="dib-traza" style={ritmo(0, 1.8)} fill="none" stroke="var(--color-vino)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <path d="M14 136 C120 122 210 82 326 50" className="dib-corre" style={ritmo(1.5, 1)} fill="none" stroke={TINTA} strokeWidth="1.5" strokeDasharray="5 4" />
+          <circle cx="326" cy="50" r="3.5" className="dib-llega" style={ritmo(2.4, 0.4)} fill={TINTA} />
+          <text x="14" y="162" className="text-[9px] font-semibold uppercase tracking-[0.16em]" fill={GRIS}>hoy</text>
+          <text x="326" y="162" textAnchor="end" className="text-[9px] font-semibold uppercase tracking-[0.16em]" fill={GRIS}>diciembre 2027</text>
+        </svg>
+      </Dibujo>
       <ul className="mt-2 space-y-1 text-[13px] leading-snug text-texto">
         <li className="flex items-baseline gap-2.5">
           <span aria-hidden className="h-[2px] w-5 shrink-0 translate-y-[-3px] bg-[var(--color-vino)]" />
@@ -206,23 +212,23 @@ export function TresCapas({ nivel }: { nivel: NivelId }) {
 /** Old identity and new identity, with a bridge between them. */
 export function Puente({ vieja, nueva, etiquetas }: { vieja: string; nueva: string; etiquetas: [string, string] }) {
   return (
-    <div className="mt-8 grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-2">
+    <Dibujo className="mt-8 grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-2">
       <div className="tarjeta p-3 text-center">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gris">{etiquetas[0]}</p>
         <p className="mt-1 text-[15px] font-medium leading-snug text-texto">{vieja}</p>
       </div>
       <svg viewBox="0 0 72 40" aria-hidden className="w-full">
-        <path d="M2 30 Q36 2 70 30" fill="none" stroke="var(--color-acento)" strokeWidth="2" />
-        <path d="M2 30 L70 30" stroke="var(--color-acento)" strokeWidth="2" />
-        {[12, 22, 32, 42, 52, 62].map((x) => (
-          <line key={x} x1={x} y1="30" x2={x} y2={30 - (24 * (1 - Math.pow((x - 36) / 34, 2)))} stroke="var(--color-acento)" strokeWidth="1.2" />
+        <path d="M2 30 Q36 2 70 30" pathLength={1} className="dib-traza" style={ritmo(0.6, 0.8)} fill="none" stroke="var(--color-acento)" strokeWidth="2" />
+        <path d="M2 30 L70 30" pathLength={1} className="dib-traza" style={ritmo(0, 0.7)} stroke="var(--color-acento)" strokeWidth="2" />
+        {[12, 22, 32, 42, 52, 62].map((x, i) => (
+          <line key={x} pathLength={1} className="dib-traza" style={ritmo(0.8 + i * 0.1, 0.3)} x1={x} y1="30" x2={x} y2={30 - (24 * (1 - Math.pow((x - 36) / 34, 2)))} stroke="var(--color-acento)" strokeWidth="1.2" />
         ))}
       </svg>
-      <div className="tarjeta-activa p-3 text-center">
+      <div className="tarjeta-activa dib-asoma p-3 text-center" style={ritmo(1.3, 0.5)}>
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-acento">{etiquetas[1]}</p>
         <p className="mt-1 text-[15px] font-semibold leading-snug text-tinta">{nueva}</p>
       </div>
-    </div>
+    </Dibujo>
   );
 }
 
@@ -238,52 +244,5 @@ export function AlAlcance({ items }: { items: { titulo: string; texto: string }[
         </div>
       ))}
     </div>
-  );
-}
-
-// ---------- More drawings after the reference (BORRADOR texts until Paula's narrative) ----------
-// No numbers on screen: the drawings show where she is, never a score.
-
-/** The five dimensions of the energetic state, from the masterclass. */
-const EJES = ["Pensamientos", "Emociones", "Cuerpo", "Intenciones", "Espiritualidad"];
-const HOY: Record<NivelId, number[]> = { hacer: [0.45, 0.4, 0.3, 0.45, 0.35], sentir: [0.55, 0.5, 0.35, 0.5, 0.55], ser: [0.7, 0.65, 0.55, 0.65, 0.7] };
-
-export function Estrella5({ nivel }: { nivel: NivelId }) {
-  const cx = 170;
-  const cy = 118;
-  const R = 84;
-  const p = (i: number, k: number) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-    return [cx + R * k * Math.cos(a), cy + R * k * Math.sin(a)];
-  };
-  const forma = (ks: number[]) => ks.map((k, i) => p(i, k).map((v) => v.toFixed(1)).join(",")).join(" ");
-  return (
-    <figure className="mt-6">
-      <p className="mx-auto max-w-[32rem] text-center leading-relaxed text-texto">Tu estado energético en sus cinco dimensiones, hoy y en tu siguiente nivel. El cambio es integral: no podés pensar una cosa y sentir otra.</p>
-      <svg viewBox="-30 0 400 236" className="mx-auto mt-2 block w-full max-w-sm" role="img" aria-label="Tu siguiente nivel, comparado con hoy">
-        {[0.25, 0.5, 0.75, 1].map((k) => (
-          <polygon key={k} points={forma([k, k, k, k, k])} fill="none" stroke="var(--color-gris)" strokeOpacity="0.4" />
-        ))}
-        {EJES.map((_, i) => {
-          const [x, y] = p(i, 1);
-          return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="var(--color-gris)" strokeOpacity="0.3" />;
-        })}
-        <polygon points={forma([0.92, 0.9, 0.88, 0.92, 0.9])} fill="var(--color-acento)" fillOpacity="0.15" stroke="var(--color-acento)" strokeWidth="2" />
-        <polygon points={forma(HOY[nivel])} fill="var(--color-acero)" fillOpacity="0.35" stroke="var(--color-tinta)" strokeWidth="1.5" strokeDasharray="4 3" />
-        {EJES.map((e, i) => {
-          const [x, y] = p(i, 1.14);
-          const ancla = Math.abs(x - cx) < 8 ? "middle" : x > cx ? "start" : "end";
-          return (
-            <text key={e} x={x} y={y + 4} textAnchor={ancla} className="text-[10px] font-semibold uppercase tracking-[0.05em]" fill="var(--color-tinta)">
-              {e}
-            </text>
-          );
-        })}
-      </svg>
-      <figcaption className="mt-1 flex justify-center gap-5 text-[13px] text-texto">
-        <span className="flex items-center gap-2"><span className="h-0 w-5 border-t-2 border-dashed border-tinta" />hoy</span>
-        <span className="flex items-center gap-2"><span className="h-0.5 w-5 bg-acento" />tu siguiente nivel</span>
-      </figcaption>
-    </figure>
   );
 }

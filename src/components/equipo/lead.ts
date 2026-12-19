@@ -4,7 +4,7 @@
 import { PREGUNTAS, type Camino, type Temperatura } from "@/components/aplicar/preguntas";
 import type { FichaGuardada, Movimiento, Origen, Utm } from "@/lib/panel";
 import { linkChat } from "@/lib/whatsapp";
-import { CLOSERS, ESTADOS, type Closer, type Estado, type Motivo } from "./contenido";
+import { CLOSERS, ESTADOS, TICKETS, esTicket, type Closer, type Estado, type Motivo, type Ticket } from "./contenido";
 
 export type Hecho = { texto: string; cuando: string; nota?: string };
 
@@ -33,6 +33,8 @@ export type Lead = {
   asignada: Closer | null;
   motivo: Motivo | null;
   venta: number | null;
+  /** Qué compró. Null si todavía no se anotó. */
+  ticket: Ticket | null;
   /** Próximo contacto: para el campo de fecha, escrito, y si ya hay que hacerlo. */
   proximo: { campo: string; cuando: string; urgencia: "vencido" | "hoy" | "despues" } | null;
   chat: string;
@@ -118,7 +120,7 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
   };
   const cuantos = (tipo: Movimiento["tipo"]) => ficha.movimientos.filter((m) => m.tipo === tipo).length;
   const termino = primero("termino");
-  const contacto = ficha.movimientos.findLast((m) => m.quien && (m.tipo === "chat" || m.tipo === "escribio" || m.tipo === "estado"));
+  const contacto = ficha.movimientos.findLast((m) => m.quien && (m.tipo === "chat" || m.tipo === "escribio" || m.tipo === "estado" || m.tipo === "venta"));
   const { origen } = ficha;
   const minutos = Math.max(0, Math.floor((Date.now() - Date.parse(ficha.fecha)) / 60_000));
 
@@ -145,6 +147,7 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
     asignada: ficha.asignada,
     motivo: ficha.motivo,
     venta: ficha.venta === null ? null : Number(ficha.venta),
+    ticket: ficha.estado === "compro" ? ticketDe(ficha) : null,
     proximo: ficha.proximo ? proximoDe(ficha.proximo, ficha.estado, hoy) : null,
     chat: linkChat(ficha.telefono),
     roadmap: ficha.roadmap_url ?? null,
@@ -187,6 +190,13 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
 /** Lo guardado antes de que cada respuesta llevara su id se reconoce por el texto de la pregunta. */
 function idDe(pregunta: string): string {
   return PREGUNTAS.find((p) => p.titulo === pregunta)?.id ?? pregunta;
+}
+
+/** El último que se anotó. En las ventas de antes, que no lo tienen, sale del monto. */
+function ticketDe({ movimientos, venta }: FichaGuardada): Ticket | null {
+  const [ultima] = movimientos.filter((m) => m.tipo === "venta").sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const anotado = ultima?.detalle.split(":")[0] ?? String(Number(venta));
+  return esTicket(anotado) ? anotado : null;
 }
 
 function haceDe(minutos: number): string {
@@ -234,7 +244,7 @@ const DE_LA_PERSONA: Partial<Record<Movimiento["tipo"], string>> = {
   firma: "Firmó su decisión en el roadmap",
   pdf: "Guardó su roadmap en PDF",
   practica: "Escribió en su práctica diaria",
-  compro: "Compró en Whop",
+  compro: "Pagó en Whop",
 };
 
 /** Una línea del historial. Los capítulos no van: ya se ven como avance de lectura. */
@@ -251,6 +261,10 @@ function hechoDe({ tipo, detalle, fecha }: Movimiento): Hecho | null {
       return { ...base, texto: "Escribió por WhatsApp" };
     case "estado":
       return { ...base, texto: `Pasó a «${ESTADOS[detalle as Estado] ?? detalle}»` };
+    case "venta": {
+      const [ticket, monto] = detalle.split(":");
+      return { ...base, texto: ["Venta", esTicket(ticket) && TICKETS[ticket].nombre, Number(monto) > 0 && `USD ${monto}`].filter(Boolean).join(" · ") };
+    }
     case "asignada":
       return { ...base, texto: detalle ? `Asignado a ${CLOSERS[detalle as Closer] ?? detalle}` : "Quedó sin asignar" };
     case "proximo":

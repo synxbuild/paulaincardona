@@ -1,5 +1,8 @@
-import type { NivelId } from "./perfiles";
+import type { CSSProperties } from "react";
+import { Dibujo } from "./Dibujo";
+import { EscalaEstado } from "./EscalaEstado";
 import { Clave } from "./Graficos";
+import type { NivelId } from "./perfiles";
 
 /**
  * Pieces of the roadmap built on the content of Paula's masterclass "Manifestá tu 2027"
@@ -15,24 +18,28 @@ const areaDe = (area: string): AreaClave => (area === "amor" || area === "salud"
 
 /* ---------- 02 · The three planes of manifestation ---------- */
 
+/** «corrido»: how far off line each one starts, before the three align. */
 const PLANOS = [
   {
     circulo: "Espiritual",
     titulo: "El sentido",
     texto: "¿Para qué deseás crear esta realidad? ¿Nace del espíritu o del ego?",
     destino: "#nivel",
+    corrido: "-0.6rem",
   },
   {
     circulo: "Mental",
     titulo: "La información",
     texto: "¿Qué hay dentro tuyo en relación con lo que querés vivir?",
     destino: "#protege",
+    corrido: "0.9rem",
   },
   {
     circulo: "Material",
     titulo: "La expresión",
     texto: "¿Cómo estás participando en construir lo que deseás?",
     destino: "#plan",
+    corrido: "-0.4rem",
   },
 ];
 
@@ -53,24 +60,34 @@ export function TresPlanos({ deseo }: { deseo?: string }) {
           Este roadmap revisa tus tres planos, te muestra cuál se desalineó y el orden para volver a alinearlos.
         </p>
       </div>
-      <ol className="mt-9 space-y-5">
-        {PLANOS.map((p, i) => (
-          <li key={p.circulo}>
-            <a href={p.destino} className="group flex items-center gap-5">
-              <span className="grid h-[5.5rem] w-[5.5rem] shrink-0 place-items-center rounded-full border-2 border-acento bg-[#fbfcfa] text-center shadow-[3px_3px_0_var(--color-cielo)]">
-                <span>
-                  <span className="block font-bajada text-lg italic leading-none text-acento">0{i + 1}</span>
-                  <span className="mt-1 block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-acento">{p.circulo}</span>
+      <Dibujo className="relative mt-9">
+        <span
+          aria-hidden
+          className="dib-corre absolute bottom-11 left-11 top-11 border-l-2 border-dashed border-acento/45"
+          style={{ "--desde": "0% -200% 100% -200%", "--r": "1s", "--t": "0.8s" } as CSSProperties}
+        />
+        <ol className="relative space-y-5">
+          {PLANOS.map((p, i) => (
+            <li key={p.circulo}>
+              <a href={p.destino} className="group flex items-center gap-5">
+                <span
+                  className="dib-alinea grid h-[5.5rem] w-[5.5rem] shrink-0 place-items-center rounded-full border-2 border-acento bg-[#fbfcfa] text-center shadow-[3px_3px_0_var(--color-cielo)]"
+                  style={{ "--corrido": p.corrido, "--r": "0.25s", "--t": "0.9s" } as CSSProperties}
+                >
+                  <span>
+                    <span className="block font-bajada text-lg italic leading-none text-acento">0{i + 1}</span>
+                    <span className="mt-1 block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-acento">{p.circulo}</span>
+                  </span>
                 </span>
-              </span>
-              <span>
-                <span className="block font-display text-lg font-black leading-tight text-tinta group-hover:text-acento">{p.titulo}</span>
-                <span className="mt-1 block leading-snug text-texto">{p.texto}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
+                <span>
+                  <span className="block font-display text-lg font-black leading-tight text-tinta group-hover:text-acento">{p.titulo}</span>
+                  <span className="mt-1 block leading-snug text-texto">{p.texto}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </Dibujo>
       <p className="mt-8 text-center font-bajada text-lg italic text-acento">espíritu · mente · materia</p>
     </>
   );
@@ -199,47 +216,14 @@ export function Disposicion({ nivel, enTrato }: { nivel: NivelId; enTrato: Trato
       <p className="mx-auto max-w-[34rem] text-center leading-relaxed text-texto">
         Tu estado energético es la suma de tus pensamientos, tus emociones, tu cuerpo, tus intenciones y tu fe. Y ese estado se inclina hacia una de dos disposiciones:
       </p>
-      <div className="relative mt-8 px-1">
-        <div
-          className="h-3 rounded-full"
-          style={{
-            background: "linear-gradient(90deg, var(--color-vino), #c98a4b 45%, var(--color-cielo) 75%, var(--color-acero))",
-          }}
-        />
-        {PUNTOS.map((p, i) => {
-          const es = i === PUNTO[nivel];
-          return (
-            <span key={p.nombre} className="absolute top-1.5 flex -translate-x-1/2 -translate-y-[0.95rem] flex-col items-center" style={{ left: `${POSICION[i]}%` }}>
-              <span
-                className={`grid place-items-center rounded-full border-[3px] border-[#fbfcfa] font-bajada italic leading-none text-crema shadow ${es ? "h-8 w-8 bg-acento text-base" : "h-6 w-6 bg-tinta/60 text-[12px]"}`}
-              >
-                {i + 1}
-              </span>
-              {es && <span className="mt-1 whitespace-nowrap font-bajada text-[14px] italic text-acento">estás acá</span>}
-            </span>
-          );
-        })}
-      </div>
-      <div className="md:grid md:grid-cols-2 md:items-start md:gap-4">
-        <ol className="tarjeta mt-12 overflow-hidden">
-          {PUNTOS.map((p, i) => {
-            const es = i === PUNTO[nivel];
-            return (
-              <li key={p.nombre} className={`flex items-baseline gap-3 border-b border-tinta/10 px-4 py-2 last:border-b-0 ${es ? "bg-acento/[0.09]" : ""}`}>
-                <span className={`font-bajada text-lg italic ${es ? "text-acento" : "text-gris"}`}>{i + 1}</span>
-                <span className={`font-display text-[15px] font-black ${es ? "text-acento" : "text-tinta"}`}>{enTrato(p.nombre)}</span>
-                <span className={`ml-auto text-right text-[13px] leading-snug ${es ? "font-medium text-acento" : "text-gris"}`}>{p.nota}</span>
-              </li>
-            );
-          })}
-        </ol>
+      <EscalaEstado puntos={PUNTOS.map((p, i) => ({ nombre: enTrato(p.nombre), nota: p.nota, x: POSICION[i] }))} suyo={PUNTO[nivel]}>
         <div className="tarjeta-activa mt-5 p-5 md:mt-12">
           <p className={`${ETIQUETA} text-acento`}>Tu punto hoy</p>
           <p className="mt-1.5 font-display text-lg font-black leading-tight text-tinta">{enTrato(d.titulo)}</p>
           <p className="font-bajada text-[1.05rem] italic text-acento">{PUNTOS[PUNTO[nivel]].nota}</p>
           <p className="mt-2 leading-relaxed text-texto">{enTrato(d.texto)}</p>
         </div>
-      </div>
+      </EscalaEstado>
       <div className="mt-5 grid grid-cols-2 gap-4">
         <div className="tarjeta overflow-hidden !border-[var(--color-vino)]/60 p-4">
           <p className={`${ETIQUETA} text-[var(--color-vino)]`}>Supervivencia</p>

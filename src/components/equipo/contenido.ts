@@ -31,6 +31,14 @@ export const MOTIVOS = {
 } as const;
 export type Motivo = keyof typeof MOTIVOS;
 
+/** Lo que se vende, con el nombre que tiene en Whop. Los ids son los niveles de src/lib/whop.ts y quedan guardados en cada venta. */
+export const TICKETS = {
+  "247": { nombre: "Escuela MAG", detalle: "3 meses de acceso", precio: 247 },
+  "777": { nombre: "Escuela MAG ANUAL", detalle: "El VIP: 12 meses de acceso", precio: 777 },
+  "1997": { nombre: "Escuela MAG DIAMOND", detalle: "La mentoría 1 a 1 con Paula", precio: 1997 },
+} as const;
+export type Ticket = keyof typeof TICKETS;
+
 const es =
   <T extends object>(opciones: T) =>
   (valor: unknown): valor is keyof T =>
@@ -39,6 +47,7 @@ const es =
 export const esCloser = es(CLOSERS);
 export const esEstado = es(ESTADOS);
 export const esMotivo = es(MOTIVOS);
+export const esTicket = es(TICKETS);
 
 export const LARGO_NOTA_EQUIPO = 2000;
 

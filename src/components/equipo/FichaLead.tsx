@@ -1,15 +1,27 @@
 "use client";
 
-import { useOptimistic, useState, useTransition, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply, Sparkles } from "lucide-react";
-import { agregarNota, guardarSeguimiento, marcarContacto, type Cambios } from "@/app/equipo/acciones";
-import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO, MOTIVOS } from "./contenido";
+import { useEffect, useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Check, CheckCheck, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply, Sparkles } from "lucide-react";
+import { agregarNota, guardarSeguimiento, leerPractica, marcarContacto, type Cambios, type DiaDePractica } from "@/app/equipo/acciones";
+import type { CompraGuardada } from "@/lib/panel";
+import { CerrarLead, Resultado, type Cierre } from "./CerrarLead";
+import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO } from "./contenido";
 import type { Lead } from "./lead";
 import { promptDe } from "./prompt";
 import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Interes, Pastilla, Seccion } from "./piezas";
 
 /** Everything about one lead: what to know before talking on the left, and what to do next on the right. */
-export function FichaLead({ lead, siguiente }: { lead: Lead; siguiente: { cuantos: number; abrir: () => void } | null }) {
+export function FichaLead({
+  lead,
+  sueltas,
+  siguiente,
+}: {
+  lead: Lead;
+  /** Whop sales that match no lead: one of them can be hers, paid with another email. */
+  sueltas: CompraGuardada[];
+  siguiente: { cuantos: number; abrir: () => void } | null;
+}) {
+  const [cierre, setCierre] = useState<Cierre | null>(null);
   const porWhatsapp = lead.camino === "whatsapp";
   const pasar = (cuando: string) =>
     siguiente && (
@@ -47,8 +59,10 @@ export function FichaLead({ lead, siguiente }: { lead: Lead; siguiente: { cuanto
             Aplicó el {lead.cuando} ({lead.hace})
           </span>
         </div>
-        <Acciones lead={lead} />
+        <Resultado lead={lead} onCorregir={setCierre} />
+        <Acciones lead={lead} onCerrar={() => setCierre("vendido")} />
       </header>
+      <CerrarLead lead={lead} sueltas={sueltas} como={cierre} onSalir={() => setCierre(null)} />
 
       {/* Two columns on a wide screen. Below that, the order of a call: what they said, what to do, and then the detail. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-3 sm:p-6 @min-[50rem]:grid-cols-[minmax(0,1fr)_20rem]">
@@ -62,6 +76,11 @@ export function FichaLead({ lead, siguiente }: { lead: Lead; siguiente: { cuanto
               </div>
             </Seccion>
           </div>
+          {lead.pasos.practica > 0 && (
+            <div className="order-3">
+              <Practica lead={lead} />
+            </div>
+          )}
           <div className="order-4">
             <Seccion titulo="Su perfil">
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
@@ -84,7 +103,7 @@ export function FichaLead({ lead, siguiente }: { lead: Lead; siguiente: { cuanto
 
         <div className="contents @min-[50rem]:block @min-[50rem]:space-y-4">
           <div className="order-2">
-            <Seguimiento lead={lead} />
+            <Seguimiento lead={lead} onCerrar={setCierre} />
           </div>
           <div className="order-5">
             <Recorrido lead={lead} porWhatsapp={porWhatsapp} />
@@ -115,7 +134,7 @@ export function FichaLead({ lead, siguiente }: { lead: Lead; siguiente: { cuanto
   );
 }
 
-function Acciones({ lead }: { lead: Lead }) {
+function Acciones({ lead, onCerrar }: { lead: Lead; onCerrar: () => void }) {
   const [marcando, marcar] = useTransition();
   const [falla, setFalla] = useState(false);
 
@@ -142,6 +161,11 @@ function Acciones({ lead }: { lead: Lead }) {
           className={`${BOTON_CLARO} grow sm:grow-0`}
         >
           <MessageSquareReply aria-hidden className="h-4 w-4" /> {falla ? "No se guardó. Reintentar" : "Me escribió"}
+        </button>
+      )}
+      {lead.estado !== "compro" && lead.estado !== "descartada" && (
+        <button type="button" onClick={onCerrar} className={`${BOTON} grow bg-slate-900 text-white hover:bg-slate-700 sm:grow-0`}>
+          <CheckCheck aria-hidden className="h-4 w-4" /> Cerrar lead
         </button>
       )}
       <Copiar texto={() => promptDe(lead)} Icono={Sparkles} title="Todo lo que contó, listo para pegar en ChatGPT, Claude o la que uses. Va sin apellido, teléfono ni mail.">
@@ -219,10 +243,86 @@ function Renglon({ nombre, valor }: { nombre: string; valor: string }) {
   );
 }
 
+/**
+ * What she writes in the daily practice of her roadmap. Read when the sheet opens, only for this lead. It never
+ * goes in «Copiar para mi IA»: the roadmap tells her that only she and the team read it.
+ */
+function Practica({ lead }: { lead: Lead }) {
+  // Undefined while it loads, null if it could not be read.
+  const [dias, setDias] = useState<DiaDePractica[] | null>();
+  const [intento, setIntento] = useState(0);
+  const [todos, setTodos] = useState(false);
+  const { id, pasos } = lead;
+
+  useEffect(() => {
+    let vigente = true;
+    leerPractica(id)
+      .catch(() => null)
+      .then((leidos) => {
+        if (vigente) setDias(leidos);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [id, pasos.practica, intento]);
+
+  return (
+    <Seccion titulo="Su práctica diaria" accion={<p className="text-sm text-slate-600">Solo para el equipo</p>}>
+      {dias === undefined && (
+        <p role="status" className="text-sm text-slate-600">
+          Cargando…
+        </p>
+      )}
+      {dias === null && (
+        <div role="alert" className="flex flex-wrap items-center gap-3">
+          <p className="text-sm font-medium text-red-700">No se pudo leer lo que escribió.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setDias(undefined);
+              setIntento((n) => n + 1);
+            }}
+            className={BOTON_CLARO}
+          >
+            Probar de nuevo
+          </button>
+        </div>
+      )}
+      {dias?.length === 0 && <p className="text-sm text-slate-600">Por ahora no tiene nada escrito.</p>}
+      {dias && dias.length > 0 && (
+        <>
+          <ol className="space-y-6">
+            {(todos ? dias : dias.slice(-1)).map(({ dia, notas }) => (
+              <li key={dia}>
+                <h4 className="text-sm font-semibold text-slate-900">Día {dia}</h4>
+                <dl className="mt-2 space-y-3 border-l-2 border-slate-300 pl-4">
+                  {notas.map(({ momento, pregunta, texto }) => (
+                    <div key={momento}>
+                      <dt className="text-sm text-slate-600">
+                        {momento} · {pregunta}
+                      </dt>
+                      <dd className="mt-0.5 max-w-[65ch] whitespace-pre-wrap leading-relaxed text-slate-900 [overflow-wrap:anywhere]">{texto}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ol>
+          {dias.length > 1 && (
+            <button type="button" onClick={() => setTodos(!todos)} className={`${BOTON_CLARO} mt-4`}>
+              {todos ? "Ver solo el último" : `Ver los ${dias.length} días`}
+            </button>
+          )}
+        </>
+      )}
+    </Seccion>
+  );
+}
+
 /** What the team decides about the lead. Every field saves by itself. */
-function Seguimiento({ lead }: { lead: Lead }) {
+function Seguimiento({ lead, onCerrar }: { lead: Lead; onCerrar: (como: Cierre) => void }) {
   const [actual, adelantar] = useOptimistic(
-    { estado: lead.estado as string, asignada: lead.asignada ?? "", motivo: lead.motivo ?? "", proximo: lead.proximo?.campo ?? "", venta: lead.venta === null ? "" : String(lead.venta) },
+    { estado: lead.estado as string, asignada: lead.asignada ?? "", proximo: lead.proximo?.campo ?? "", venta: lead.venta === null ? "" : String(lead.venta) },
     (previo, cambios: Cambios) => ({ ...previo, ...cambios }),
   );
   const [guardando, guardar] = useTransition();
@@ -248,15 +348,15 @@ function Seguimiento({ lead }: { lead: Lead }) {
     >
       <div className="space-y-3">
         <Campo nombre="Estado">
-          <Opciones valor={actual.estado} opciones={ESTADOS} onCambio={(estado) => cambiar({ estado })} />
+          {/* The two endings ask what was sold or why not. */}
+          <Opciones
+            valor={actual.estado}
+            opciones={ESTADOS}
+            onCambio={(estado) => (estado === "compro" ? onCerrar("vendido") : estado === "descartada" ? onCerrar("no-avanza") : cambiar({ estado }))}
+          />
         </Campo>
-        {actual.estado === "descartada" && (
-          <Campo nombre="Por qué no avanza">
-            <Opciones valor={actual.motivo} opciones={MOTIVOS} vacia="Elegí un motivo" onCambio={(motivo) => cambiar({ motivo })} />
-          </Campo>
-        )}
-        {(actual.estado === "compro" || actual.estado === "pago") && (
-          <Campo nombre={actual.estado === "compro" ? "Vendido, en USD" : "Monto acordado, en USD"}>
+        {actual.estado === "pago" && (
+          <Campo nombre="Monto acordado, en USD">
             <Confirmable key={actual.venta} tipo="text" valor={actual.venta} onGuardar={(venta) => cambiar({ venta })} placeholder="Por ejemplo: 777" />
           </Campo>
         )}

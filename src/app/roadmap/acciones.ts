@@ -47,7 +47,7 @@ export async function guardarPractica(codigo: string, cambios: Record<string, st
     }
   }
   const guardado = await guardarEnDiario(datos.codigo, datos.clave, validos);
-  // The panel only knows that she wrote today, never what.
+  // Supabase only knows that she wrote today, never what: the panel reads that from here (leerPractica).
   const escribio = Object.values(validos).some(Boolean);
   if (guardado && escribio && !jar.has(COOKIE_ROADMAP_EQUIPO)) after(() => anotarDelRoadmap(datos, "practica", hoy()));
   return guardado;

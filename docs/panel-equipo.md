@@ -60,7 +60,11 @@ se esté en otra pestaña.
 texto con todo lo que contó, en qué está y qué ofrecemos, para pegar en ChatGPT, Claude o la que se use: pide el primer
 mensaje, las objeciones y qué opción le conviene. Va sin apellido, teléfono ni mail. La oferta y los precios de ese texto
 están en `OFERTAS` (`src/components/equipo/contenido.ts`). Después: lo que escribió
-con sus palabras, su perfil, el seguimiento, el recorrido, de dónde vino y el historial.
+con sus palabras, su práctica, su perfil, el seguimiento, el recorrido, de dónde vino y el historial.
+
+**Su práctica diaria.** Si la persona escribió en la práctica de su roadmap, la ficha muestra el último día y un botón para
+ver los demás. Se lee al abrir la ficha y solo la de ese lead. El roadmap le dice a la persona que eso lo leen solo ella y
+el equipo de Paula: no pegarlo en una IA ni reenviarlo. Por eso no va en **Copiar para mi IA** ni en la planilla.
 
 | Estado | Cuándo se usa |
 |---|---|
@@ -69,14 +73,22 @@ con sus palabras, su perfil, el seguimiento, el recorrido, de dónde vino y el h
 | Llamada agendada | Se pone solo cuando reserva en Calendly |
 | No se presentó | Tenía llamada y no fue |
 | Falta que pague | Dijo que sí y falta el pago |
-| Compró | Se pone solo, con el monto, cuando paga en Whop con el mismo mail |
-| No avanza | Se elige el motivo: así se ve por qué se pierden |
+| Compró | Se pone solo, con el ticket y el monto, cuando paga en Whop con el mismo mail. Si no, con **Cerrar lead** |
+| No avanza | Con **Cerrar lead** se elige el motivo: así se ve por qué se pierden |
+
+**Cerrar lead.** Cuando la conversación termina, el closer toca **Cerrar lead** y elige:
+- **Vendido:** qué ticket compró y cuánto pagó. El monto viene puesto y se puede cambiar, por un descuento o un upgrade.
+- **No avanza:** por qué.
+
+Arriba de la ficha queda el resultado y si Whop confirmó el pago. Si la persona pagó con otro mail, en esa misma ventana
+**¿Pagó en Whop con otro mail?** muestra los pagos sin dueño: al elegir el suyo, la venta queda confirmada y no se cuenta
+dos veces. Quien sube de ticket cuenta como una sola venta: el último ticket, con todo lo que pagó. Los tickets y sus precios están en `TICKETS` (`src/components/equipo/contenido.ts`).
 
 Cada cambio queda en el historial con su fecha. Como la clave es una sola, no dice quién lo hizo.
 
 **Métricas.** Tres vistas, una pregunta cada una:
-- **Ventas:** cuánto se vendió, cuántos aplicaron, agendaron y compraron, y cómo viene cada closer. Se filtra por día y
-  por closer.
+- **Ventas:** cuánto se vendió y de qué ticket, cuántos aplicaron, agendaron y compraron, y cómo viene cada closer. Se
+  filtra por día y por closer.
 - **Las personas:** lo que más se repite en cada respuesta. Al tocar una pregunta se ven todas las opciones. Abajo, lo
   que escribieron, para usar en anuncios y guiones.
 - **De dónde vienen:** cuántos entran, abren y envían el formulario, en qué pregunta se van, y qué trajo cada link.
@@ -104,7 +116,7 @@ Santiago está en `CLOSERS` sin número ni link: no recibe leads solos, se le as
 | Que se le abrió WhatsApp con el mensaje listo | Día y hora de la llamada: **Próximo contacto** (Calendly no la manda) |
 | Que vio el calendario y que reservó | Si se presentó |
 | Que abrió su roadmap, cuánto leyó y si lo terminó | Cómo siguió la conversación: las notas |
-| Que escribió en su práctica (nunca qué escribió) | Ventas cobradas por fuera de Whop |
+| Qué días escribió en su práctica, y qué escribió | Ventas cobradas por fuera de Whop |
 | La compra en Whop | |
 
 WhatsApp no le avisa a ninguna web si un mensaje se mandó: para eso hace falta la API de WhatsApp Business.
@@ -125,7 +137,7 @@ Los links con `utm_source`, `utm_campaign` y `utm_content`, como los de los anun
 
 ## Para tener en cuenta
 
-- Las respuestas son muy personales. Compartir la clave solo con quienes atienden. Para sacarle el acceso a
+- Las respuestas y la práctica diaria son muy personales. Compartir la clave solo con quienes atienden. Para sacarle el acceso a
   alguien, cambiar `PANEL_CLAVE` y volver a publicar: se cierran todas las sesiones.
 - Supabase pausa los proyectos gratis después de una semana sin uso. Si pasa, se reactiva desde su panel; mientras
   tanto las aplicaciones nuevas no se guardan en la lista.

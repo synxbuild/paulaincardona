@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, Download } from "lucide-react";
 import { PASO_ENVIADA, PREGUNTAS } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
-import { CLOSERS, MOTIVOS, TEMPERATURAS, type Closer } from "./contenido";
+import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, type Closer } from "./contenido";
 import type { Lead } from "./lead";
 import { closerDelPerfil, usePerfil } from "./perfil";
 import { ALTO, Avatar, BOTON_CLARO, CAMPO, Vacio } from "./piezas";
@@ -254,6 +254,21 @@ function Ventas({ leads, sueltas }: { leads: Lead[]; sueltas: CompraGuardada[] }
         </Tarjeta>
       )}
 
+      {compraron > 0 && (
+        <Tarjeta titulo="Qué se vendió">
+          <Tabla columnas={["Ticket", "Ventas", "Total"]}>
+            {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin ticket anotado"]].map(([id, nombre]) => {
+              const suyos = leads.filter((l) => compro(l) && l.ticket === id);
+              const deWhop = sueltas.filter((c) => c.nivel === id);
+              const ventas = suyos.length + new Set(deWhop.map((c) => c.email)).size;
+              // «Without a ticket» only shows up when there is something to fix.
+              if (ventas === 0 && id === null) return null;
+              return <Fila key={nombre} titulo={nombre} valores={[ventas, dolares(vendido(suyos) + deWhop.reduce((suma, c) => suma + Number(c.monto ?? 0), 0))]} />;
+            })}
+          </Tabla>
+        </Tarjeta>
+      )}
+
       {motivos.length > 0 && (
         <Tarjeta titulo="Por qué no avanzan">
           <Barras filas={motivos} total={motivos.reduce((suma, m) => suma + m.valor, 0)} />
@@ -261,7 +276,7 @@ function Ventas({ leads, sueltas }: { leads: Lead[]; sueltas: CompraGuardada[] }
       )}
 
       {sueltas.length > 0 && (
-        <Tarjeta titulo="Compras sin aplicación" nota="Compraron sin completar el formulario, o con otro mail.">
+        <Tarjeta titulo="Compras sin aplicación" nota="Pagaron en Whop con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
           <ul className="space-y-2 text-sm">
             {sueltas.map((c) => (
               <li key={c.pago} className="flex justify-between gap-3">

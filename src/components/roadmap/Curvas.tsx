@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { alLlegar } from "./alLlegar";
 import { PAGINA } from "./contenido";
 
 type Punto = [number, number];
@@ -38,20 +39,44 @@ function altura(trazo: Trazo, x: number) {
 /** The higher the point, the more it weighs. */
 const peso = (y: number) => 9 + ((218 - y) / 162) * 12;
 
+/** How long the drawing takes to go from today to March by itself. */
+const RECORRIDO_MS = 2800;
+/** Starts and ends slowly. */
+const suave = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+
 /**
- * The old habit loses weight while the new one gains it. She moves the time with her finger, from
- * today to March. Illustrative on purpose: no figures. On paper, the whole drawing.
+ * The old habit loses weight while the new one gains it. It goes by itself once, when she gets
+ * there, and then she moves the time with her finger, from today to March. Illustrative on purpose: no figures. On paper, the whole drawing.
  */
 export function Curvas({ className = "" }: { className?: string }) {
   const { vieja, nueva, hoy, despues, nota, deslizar, etapas } = PAGINA.futuro;
   const [avance, setAvance] = useState(0);
+  const figura = useRef<HTMLElement>(null);
+  const cuadro = useRef(0);
   const x = INICIO + (avance / 100) * (FIN - INICIO);
   const yVieja = altura(VIEJA, x);
   const yNueva = altura(NUEVA, x);
   const etapa = etapas[avance < 40 ? 0 : avance < 70 ? 1 : 2];
 
+  useEffect(() => {
+    if (!figura.current) return;
+    const soltar = alLlegar(figura.current, () => {
+      const salida = performance.now();
+      const seguir = (ahora: number) => {
+        const t = Math.min(1, Math.max(0, ahora - salida) / RECORRIDO_MS);
+        setAvance(100 * suave(t));
+        if (t < 1) cuadro.current = requestAnimationFrame(seguir);
+      };
+      cuadro.current = requestAnimationFrame(seguir);
+    });
+    return () => {
+      soltar?.();
+      cancelAnimationFrame(cuadro.current);
+    };
+  }, []);
+
   return (
-    <figure className={className}>
+    <figure ref={figura} className={className}>
       <svg viewBox="0 0 640 280" role="img" aria-label={`${vieja}: baja con el tiempo. ${nueva}: sube con el tiempo.`} className="w-full overflow-visible">
         <defs>
           <clipPath id="curvas-recorrido">
@@ -72,7 +97,7 @@ export function Curvas({ className = "" }: { className?: string }) {
         </g>
         <g fontSize="25" fontWeight="600">
           <text x="66" y="50" fill="var(--color-gris)">{vieja}</text>
-          <text x="612" y="34" textAnchor="end" fill="var(--color-acento)">{nueva}</text>
+          <text x="572" y="34" textAnchor="end" fill="var(--color-acento)">{nueva}</text>
           <text x="30" y="266" fill="var(--color-tinta)">{hoy}</text>
           <text x="620" y="266" textAnchor="end" fill="var(--color-tinta)">{despues}</text>
         </g>
@@ -82,8 +107,13 @@ export function Curvas({ className = "" }: { className?: string }) {
           type="range"
           min={0}
           max={100}
-          value={avance}
-          onChange={(e) => setAvance(Number(e.target.value))}
+          value={Math.round(avance)}
+          // Her finger always wins over the drawing.
+          onPointerDown={() => cancelAnimationFrame(cuadro.current)}
+          onChange={(e) => {
+            cancelAnimationFrame(cuadro.current);
+            setAvance(Number(e.target.value));
+          }}
           aria-label={deslizar}
           aria-valuetext={etapa}
           className="deslizador mt-3"
