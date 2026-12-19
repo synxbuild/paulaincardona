@@ -56,31 +56,39 @@ export const PAGINA = {
     anio: "2027",
     bajada: "el mapa de lo que hoy te frena, y de cómo vas a sostener tu 2027",
     para: "Preparado para",
+    postit: "tu 2027 empieza acá ✦",
     documento: "Documento N.º",
     fecha: { mes: "Diciembre", anio: "2026" },
   },
   contaste: {
-    antetitulo: "Lo que nos contaste",
+    antetitulo: "Diagnóstico principal",
     titulo: "{nombre}, esto es lo que nos contaste",
     deseo: "Lo que querés manifestar en 2027",
     dolor: "Lo que te está pasando hoy, y lo que te frena",
     // Solo si no se pudieron leer sus respuestas.
     sinRespuestas: "Elegiste empezar por {area}, y sentís que hoy estás en el nivel del {nivel}.",
     remate: ["Lo escribiste vos.", "Este roadmap está hecho a partir de eso."],
+    // BORRADOR: the reading, in prose, around her own words.
+    lectura: {
+      deseo: "Lo que querés manifestar en 2027 lo dijiste así:",
+      dolor: "Y lo que hoy te pasa lo nombraste sin vueltas:",
+      freno: "Ahí está el freno.",
+      patron: "Ese freno tiene nombre:",
+    },
   },
   diagnostico: {
     antetitulo: "Lo que leímos en vos",
     titulo: "Tu diagnóstico",
     nivel: "Sentís que hoy estás en el nivel del {nivel}, y querés empezar por {area}.",
     remate: ["No es un defecto tuyo.", "Es un archivo viejo, y se puede cambiar."],
-    instruccionTitulo: "Cómo leer este roadmap",
-    instruccion: "Todo lo que sigue sale de lo que respondiste en tu aplicación. Leelo con calma, con un cuaderno cerca, y subrayá lo que te incomode: por ahí es.",
+    instruccionTitulo: "Cómo leer este documento",
+    instruccion: "No resume tus respuestas: las interpreta. Todo lo que sigue sale de lo que escribiste en tu aplicación y de cómo funciona tu identidad. Cada frase se puede rastrear hasta una palabra que {vos misma|vos mismo} elegiste. Leelo con calma y subrayá lo que te incomode: por ahí es.",
   },
-  nivel: { antetitulo: "Tu nivel", titulo: "Hoy estás en el nivel del", vivis: "Así lo vivís", protege: "Lo que te protege", cuesta: "Lo que te cuesta" },
+  nivel: { antetitulo: "Tu nivel", titulo: "Hoy estás en el nivel del", vivis: "Así lo vivís", protege: "Tu información interna", cuesta: "Lo que te cuesta" },
   bucle: {
-    antetitulo: "Tu vieja identidad",
-    titulo: "Tu vieja identidad es adictiva",
-    texto: "Entre quien sos hoy y quien querés ser hay una línea. Cada vez que la estás por cruzar, tu vieja identidad te tira para atrás. No porque sea mala: porque es lo conocido, y lo conocido se siente seguro.",
+    antetitulo: "Tu vieja {manifestadora|manifestador}",
+    titulo: "Tu vieja {manifestadora|manifestador} *es adictiva*",
+    texto: "Manifestás todo el tiempo, aunque no te des cuenta. Mientras manifiestes en automático, tu mente repite este ciclo una y otra vez, y por eso volvés siempre al mismo lugar: no porque no puedas, sino porque te resulta familiar.",
     remate: "Verlo es lo primero que lo rompe",
     boton: "Cortar el bucle",
   },
@@ -93,8 +101,8 @@ export const PAGINA = {
   },
   plan: {
     antetitulo: "Tu plan",
-    titulo: "Del hacer al ser, en tres meses",
-    texto: "Primero hacés algo distinto. Después lo empezás a sentir. Al final, ya sos {esa mujer|ese hombre}. En ese orden.",
+    titulo: "Actualizá tus archivos en tres meses",
+    texto: "Primero incorporás nueva información. Después cuestionás tus interpretaciones. Al final, generás experiencias que refuercen la nueva programación. En ese orden.",
     progreso: "pasos hechos",
     nota: "Tu avance se guarda en este dispositivo.",
   },
@@ -143,7 +151,7 @@ export const PAGINA = {
     /** Lo que se lee al mover el dibujo: al principio, a mitad de camino y al final. */
     etapas: ["Al principio, lo de siempre pesa más.", "A mitad de camino, los dos pesan parecido.", "Lo nuevo ya pesa más que lo de siempre."],
   },
-  mantra: { antetitulo: "Tu mantra", intro: "repetilo cada mañana, antes de mirar el teléfono" },
+  mantra: { antetitulo: "Para llevarte", intro: "esto es lo que deseo para vos" },
   carta: {
     antetitulo: "Una carta para vos",
     saludo: "{Querida|Querido} {nombre}:",
@@ -159,6 +167,38 @@ export const PAGINA = {
     boton: "Quiero ir al siguiente nivel",
   },
   siguiente: { antetitulo: "El siguiente nivel" },
+  /** BORRADOR: la hoja «Nivel desbloqueado», antes de la oferta. */
+  siguienteNivel: {
+    bajada: "así se ve {la mujer|el hombre} que ya vive lo que deseás",
+    deseo: "Lo que querés",
+    decision: "Tu decisión",
+    mantra: "Tu frase",
+    cierre: "No te preguntes cuánto falta para que llegue. Preguntate cuánto de esa vida podés empezar a construir hoy.",
+  },
+};
+
+/** Los nombres cortos de los capítulos, para la barra y el índice. */
+export const CAPITULOS: Record<string, string> = {
+  contaste: "Lo que leímos en vos",
+  capas: "Tus tres planos",
+  nivel: "Tu nivel",
+  energia: "Desde dónde manifestás",
+  entrenar: "Tu entrenamiento",
+  protege: "Tu información interna",
+  filtro: "Dos realidades",
+  bucle: "Tu vieja {manifestadora|manifestador}",
+  familiaridad: "Lo que se vuelve normal",
+  volver: "Quizás…",
+  archivos: "Tus 13 archivos",
+  raiz: "Tu archivo raíz",
+  plan: "Tu plan",
+  decision: "Tu decisión puente",
+  dia: "Tu práctica diaria",
+  futuro: "Si nada cambia",
+  orden: "Primer y segundo orden",
+  mantra: "Para llevarte",
+  carta: "Una carta para vos",
+  siguiente: "El siguiente nivel",
 };
 
 /** Reemplaza {nombre}, {area} y {nivel} en un texto. */
@@ -169,7 +209,7 @@ export function personalizar(texto: string, datos: { nombre: string; area: strin
 /** Un texto largo, cortado en la última palabra que entra, con «…». */
 export function recortar(texto: string, largo: number): string {
   if (texto.length <= largo) return texto;
-  return `${texto.slice(0, largo).replace(/\s+\S*$/, "")}…`;
+  return `${texto.slice(0, largo).replace(/\s+\S*$/, "").replace(/[.,;:\s]+$/, "")}…`;
 }
 
 /** Lo que se llevan de la implementación, en el cierre. */

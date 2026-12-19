@@ -1,57 +1,122 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
-import { Scissors, X } from "lucide-react";
+import { useState } from "react";
+import { Scissors } from "lucide-react";
 import { Bajada } from "@/components/registro-webinar/ui";
 import { PAGINA } from "./contenido";
+import type { NivelId } from "./perfiles";
 
-/** Where each step sits in the 2 × 2 grid (clockwise) and the arrow that leads to the next one. */
-const PASOS = [
-  { lugar: "order-1", flecha: "→", posicion: "-right-[1.4rem] top-1/2 -translate-y-1/2 sm:-right-[2.15rem]" },
-  { lugar: "order-2", flecha: "↓", posicion: "-bottom-[1.4rem] left-1/2 -translate-x-1/2 sm:-bottom-[2.15rem]" },
-  { lugar: "order-4", flecha: "←", posicion: "-left-[1.4rem] top-1/2 -translate-y-1/2 sm:-left-[2.15rem]" },
-  { lugar: "order-3", flecha: "↑", posicion: "-top-[1.4rem] left-1/2 -translate-x-1/2 sm:-top-[2.15rem]" },
-];
+/** The step where the loop breaks for each level: there, she goes back to the start. */
+const QUIEBRE: Record<NivelId, number> = { hacer: 3, sentir: 1, ser: 2 };
 
-/** The loop that always brings her back to the same place. It keeps turning until she cuts it. */
-export function Bucle({ pasos }: { pasos: readonly string[] }) {
+const C = 100;
+const R = 66;
+/** Four points on the circle: top, right, bottom, left (clockwise). */
+const PUNTOS = [0, 1, 2, 3].map((i) => {
+  const a = (i * Math.PI) / 2 - Math.PI / 2;
+  return { x: C + R * Math.cos(a), y: C + R * Math.sin(a) };
+});
+/** An arc between two points, leaving room around each node. */
+function arco(i: number) {
+  const a0 = (i * Math.PI) / 2 - Math.PI / 2 + 0.3;
+  const a1 = ((i + 1) * Math.PI) / 2 - Math.PI / 2 - 0.3;
+  const p0 = { x: C + R * Math.cos(a0), y: C + R * Math.sin(a0) };
+  const p1 = { x: C + R * Math.cos(a1), y: C + R * Math.sin(a1) };
+  return `M${p0.x.toFixed(1)} ${p0.y.toFixed(1)} A${R} ${R} 0 0 1 ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+}
+
+/** The loop that always brings her back to the same place: a circle she can see, and cut. */
+export function Bucle({ pasos, nivel }: { pasos: readonly string[]; nivel: NivelId }) {
   const [cortado, setCortado] = useState(false);
+  const quiebre = QUIEBRE[nivel];
 
   return (
     <>
-      <ol className="mx-auto mt-10 grid max-w-2xl grid-cols-2 gap-4 sm:gap-8">
-        {pasos.map((texto, i) => {
-          const corte = cortado && i === pasos.length - 1;
-          return (
-            <li
-              key={texto}
-              style={{ "--i": i } as CSSProperties}
-              className={`relative flex min-h-36 flex-col justify-center rounded-[18px] border border-tinta bg-papel p-4 sm:min-h-44 sm:p-7 ${PASOS[i].lugar} ${cortado ? "" : "bucle-paso"}`}
-            >
-              <span aria-hidden className="font-display text-3xl font-black leading-none text-acento sm:text-4xl">{i + 1}</span>
-              <span className="mt-2 text-[15px] font-semibold leading-snug sm:text-lg">{texto}</span>
-              <span
-                aria-hidden
-                className={`absolute z-10 flex h-7 w-7 items-center justify-center rounded-full text-sm text-crema transition-colors duration-300 sm:h-9 sm:w-9 ${corte ? "bg-acento" : "bg-tinta"} ${PASOS[i].posicion}`}
-              >
-                {corte ? <X className="h-4 w-4" strokeWidth={3} /> : PASOS[i].flecha}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <div aria-live="polite" className="mt-9 flex min-h-[3.5rem] items-center justify-center">
+      <div className="mt-8 grid items-center gap-6 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-10">
+        <svg viewBox="0 0 200 200" className="mx-auto w-56 sm:w-full" role="img" aria-label="Tu bucle: cuatro pasos que se repiten">
+          <defs>
+            <marker id="bucle-punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--color-tinta)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </marker>
+          </defs>
+          <circle cx={C} cy={C} r={R + 18} fill="none" stroke="var(--color-tinta)" strokeOpacity="0.12" />
+          {[0, 1, 2, 3].map((i) => {
+            const corte = cortado && i === quiebre;
+            return (
+              <path
+                key={i}
+                d={arco(i)}
+                fill="none"
+                stroke={corte ? "var(--color-acento)" : "var(--color-tinta)"}
+                strokeWidth="1.4"
+                strokeDasharray={corte ? "2 4" : "3 3"}
+                markerEnd={corte ? undefined : "url(#bucle-punta)"}
+              />
+            );
+          })}
+          {cortado && (() => {
+            const a = (quiebre * Math.PI) / 2 - Math.PI / 2 + Math.PI / 4;
+            const x = C + R * Math.cos(a);
+            const y = C + R * Math.sin(a);
+            return (
+              <g transform={`translate(${x} ${y})`}>
+                <circle r="9" fill="var(--color-acento)" />
+                <path d="M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5" stroke="var(--color-crema)" strokeWidth="1.8" strokeLinecap="round" />
+              </g>
+            );
+          })()}
+          {PUNTOS.map((p, i) => {
+            const es = i === quiebre;
+            return (
+              <g key={i}>
+                <circle cx={p.x} cy={p.y} r="12" fill={es ? "var(--color-acento)" : "var(--color-papel)"} stroke={es ? "var(--color-acento)" : "var(--color-tinta)"} strokeWidth="1.4" />
+                <text x={p.x} y={p.y + 5} textAnchor="middle" className="font-bajada text-[15px] font-semibold italic" fill={es ? "var(--color-crema)" : "var(--color-tinta)"}>
+                  {i + 1}
+                </text>
+              </g>
+            );
+          })}
+          <text x={C} y={C - 2} textAnchor="middle" className="text-[9.5px] font-semibold uppercase tracking-[0.2em]" fill="var(--color-tinta)">
+            Tu bucle
+          </text>
+          <text x={C} y={C + 14} textAnchor="middle" className="font-bajada text-[13px] italic" fill="var(--color-gris)">
+            lo de siempre
+          </text>
+        </svg>
+
+        <ol className="border-t border-tinta/20">
+          {pasos.map((texto, i) => {
+            const es = i === quiebre;
+            return (
+              <li key={texto} className={`flex items-baseline gap-4 border-b border-tinta/20 py-3.5 ${es ? "relative" : ""}`}>
+                <span
+                  aria-hidden
+                  className={`flex h-7 w-7 shrink-0 translate-y-[5px] items-center justify-center rounded-full border font-bajada text-[15px] font-semibold italic ${es ? "border-acento bg-acento text-crema" : "border-tinta text-tinta"}`}
+                >
+                  {i + 1}
+                </span>
+                <span className={`text-[16px] leading-snug ${es ? "font-semibold text-acento" : "text-texto"}`}>
+                  {texto}
+                  {es && <span className="ml-2 whitespace-nowrap font-bajada text-[1.05rem] font-semibold italic text-acento">← así te pasa a vos</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div aria-live="polite" className="mt-8 flex min-h-[3.5rem] items-center justify-center">
         {!cortado && (
           <button
             type="button"
             onClick={() => setCortado(true)}
-            className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-tinta px-6 text-[15px] font-semibold text-crema print:hidden"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-[8px] border border-tinta px-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta transition hover:bg-tinta hover:text-crema print:hidden"
           >
-            <Scissors aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+            <Scissors aria-hidden className="h-4 w-4" strokeWidth={2} />
             {PAGINA.bucle.boton}
           </button>
         )}
-        <Bajada className={`text-balance text-center ${cortado ? "entra" : "hidden print:block"}`}>{PAGINA.bucle.remate}</Bajada>
+        <Bajada className={`text-balance text-center !text-[1.4rem] text-acento ${cortado ? "entra" : "hidden print:block"}`}>{PAGINA.bucle.remate}</Bajada>
       </div>
     </>
   );
