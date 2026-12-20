@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Ya estás adentro</title>
+<!--
+  Email de reserva (50.000 o 100.000 pesos). Asunto: «Tu lugar está reservado». Misma identidad que roadmap.html.
+  Lo dispara la reserva en Whop o el «Ingreso manual» del panel: ver docs/whop-compras.md.
+  Variables de MailerLite: {$name}, {$email} y {$unsubscribe} (baja, obligatoria).
+-->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 0; }
+  a { text-decoration: none; }
+  @media only screen and (max-width: 620px) {
+    .px { padding-left: 22px !important; padding-right: 22px !important; }
+    .titulo { font-size: 30px !important; }
+    .boton a { display: block !important; padding-left: 16px !important; padding-right: 16px !important; }
+  }
+</style>
+<!--[if mso]><style>.serif { font-family: Georgia, serif !important; } .display { font-family: Arial, sans-serif !important; }</style><![endif]-->
+</head>
+<body style="margin:0; padding:0; background-color:#E0E4DE;">
+
+<!-- Texto de vista previa (preheader) -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#E0E4DE;">
+  Empezá hoy con Magnética 1.0 y completá tu lugar.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#E0E4DE;">
+  <tr>
+    <td align="center" style="padding:0 0 40px;">
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td align="center" style="background-color:#721010; padding:10px 16px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#FFFFFF;">Reserva confirmada &#10022; Escuela MAG</td>
+        </tr>
+      </table>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+        <tr>
+          <td align="center" style="padding:28px 16px 26px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" valign="middle" width="44" height="44" class="serif" style="width:44px; height:44px; border:1px solid #1C2430; border-radius:50%; font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-weight:600; font-size:19px; line-height:44px; color:#1C2430;">PI</td>
+                <td valign="middle" class="display" style="padding-left:12px; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:15px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#1C2430;">Paula Incardona</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:0 12px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F4F6F3; border:1px solid #1C2430; border-radius:18px;">
+              <tr>
+                <td class="px" style="padding:40px 44px 30px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p class="serif" style="margin:0 0 6px; text-align:center; font-family:'Cormorant Garamond', Georgia, serif; font-size:22px; font-style:italic; font-weight:600; color:#721010;">Hola, {$name|default('qué alegría')}</p>
+                  <h1 class="titulo display" style="margin:0 0 22px; text-align:center; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:36px; line-height:1.05; font-weight:900; letter-spacing:-0.5px; color:#1C2430;">Tu lugar está <span style="color:#721010;">reservado</span></h1>
+                  <p style="margin:0 0 14px;">Recibimos tu reserva. Ya tenés tu lugar guardado en la <strong style="color:#1C2430;">Escuela MAG</strong>.</p>
+                  <p style="margin:0;">Son dos pasos: empezar hoy con tu regalo y completar el pago para recibir todo lo demás.</p>
+                </td>
+              </tr>
+              <tr>
+                <td class="px" style="padding:0 44px 30px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p class="display" style="margin:0 0 6px; padding-top:28px; border-top:1px solid #C9D0CB; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:24px; line-height:1.2; font-weight:900; color:#1C2430;">Qué hacer ahora</p>
+                  <div style="height:14px; line-height:14px;">&nbsp;</div>
+                  <p style="margin:0 0 4px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#721010;">Paso 1</p>
+                  <p class="display" style="margin:0 0 8px; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:20px; line-height:1.25; font-weight:800; color:#1C2430;">Entrá a Magnética 1.0, tu regalo</p>
+                  <p style="margin:0 0 14px;">Son 5 clases grabadas y un cuaderno de trabajo, y ya los tenés habilitados. <strong style="color:#1C2430;">Empezá por la primera clase:</strong> ahí Pau te explica cómo funciona todo.</p>
+                  <p style="margin:0 0 12px;">La primera vez tenés que crear tu contraseña. Es así:</p>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px;">
+                    <tr>
+                      <td valign="top" width="30" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; font-weight:700; color:#721010;">1.</td>
+                      <td valign="top" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; color:#2F3A47;">Tocá el botón <strong style="color:#1C2430;">Entrar a Magnética 1.0</strong>, acá abajo.</td>
+                    </tr>
+                    <tr>
+                      <td valign="top" width="30" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; font-weight:700; color:#721010;">2.</td>
+                      <td valign="top" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; color:#2F3A47;">En la pantalla que se abre, tocá <strong style="color:#1C2430;">Recuperar contraseña</strong>.</td>
+                    </tr>
+                    <tr>
+                      <td valign="top" width="30" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; font-weight:700; color:#721010;">3.</td>
+                      <td valign="top" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; color:#2F3A47;">Escribí el mail con el que pagaste, que es este: <strong style="color:#1C2430;">{$email}</strong>. Tocá <strong style="color:#1C2430;">Enviar</strong>.</td>
+                    </tr>
+                    <tr>
+                      <td valign="top" width="30" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; font-weight:700; color:#721010;">4.</td>
+                      <td valign="top" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; color:#2F3A47;">Te llega otro mail. Abrilo y creá tu contraseña. Si no lo ves, buscalo en Spam o en Promociones.</td>
+                    </tr>
+                    <tr>
+                      <td valign="top" width="30" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; font-weight:700; color:#721010;">5.</td>
+                      <td valign="top" style="padding:0 0 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55; color:#2F3A47;">Volvé a la pantalla de ingreso, entrá con tu mail y tu contraseña nueva, y abrí la primera clase de Magnética.</td>
+                    </tr>
+                  </table>
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" width="100%">
+                    <tr>
+                      <td align="center" style="border-radius:10px; background-color:#721010; background-image:linear-gradient(135deg, #A12323 0%, #721010 50%, #4A0909 100%);">
+                        <a href="https://paulaincardona.com/login" target="_blank" style="display:inline-block; padding:17px 26px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#FFFFFF; text-decoration:none; border-radius:10px;">Entrar a Magnética 1.0&nbsp;&rarr;</a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td class="px" style="padding:0 44px 30px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p style="margin:0 0 4px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#721010;">Paso 2</p>
+                  <p class="display" style="margin:0 0 8px; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:20px; line-height:1.25; font-weight:800; color:#1C2430;">Completá el pago de tu lugar</p>
+                  <p style="margin:0 0 14px;">Lo que ya pagaste se descuenta del total. Escribinos por WhatsApp y te pasamos el link para pagar el resto.</p>
+                  <p style="margin:0 0 14px;">Cuando lo completes te llega otro mail con todo lo que incluye tu plan: el portal, la comunidad de WhatsApp, las llamadas en vivo con Pau y tus bonos.</p>
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" width="100%">
+                    <tr>
+                      <td align="center" style="border-radius:10px; background-color:#25D366;">
+                        <a href="https://wa.me/5493472498287?text=Hola%2C%20Francisco%21%20Ya%20hice%20mi%20reserva%20de%20la%20Escuela%20MAG%20y%20quiero%20completar%20el%20pago%20%F0%9F%A4%8D" target="_blank" style="display:inline-block; padding:17px 26px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#0B2E1C; text-decoration:none; border-radius:10px;">Completar mi pago&nbsp;&rarr;</a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td class="px" style="padding:0 44px 30px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p class="display" style="margin:0 0 6px; padding-top:28px; border-top:1px solid #C9D0CB; font-family:'Archivo', 'Arial Black', Arial, sans-serif; font-size:24px; line-height:1.2; font-weight:900; color:#1C2430;">¿Necesitás ayuda?</p>
+                  <p style="margin:0 0 14px;">Si algo no te abre o tenés una duda, escribile por WhatsApp a Francisco, de soporte: <strong style="color:#1C2430;">+54&nbsp;9&nbsp;3472&nbsp;49-8287</strong>. <a href="https://wa.me/5493472498287?text=Hola%2C%20Francisco%21%20Hice%20mi%20reserva%20de%20la%20Escuela%20MAG%20y%20necesito%20ayuda%20%F0%9F%A4%8D" target="_blank" style="color:#1C6B3F; font-weight:700; text-decoration:underline;">Escribirle ahora</a>.</p>
+                </td>
+              </tr>
+              <tr>
+                <td class="px" style="padding:0 44px 40px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; line-height:1.65; color:#2F3A47;">
+                  <p style="margin:8px 0 2px;">Te abrazo fuerte,</p>
+                  <p class="serif" style="margin:0; font-family:'Cormorant Garamond', Georgia, serif; font-size:40px; line-height:1.1; font-style:italic; font-weight:600; color:#1C2430;">Pau <span style="color:#721010; font-size:24px;">&#10022;</span></p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td align="center" style="padding:26px 20px 0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; line-height:1.7; color:#556170;">
+            Recibís este mail porque reservaste tu lugar en la Escuela MAG de Paula Incardona.<br>
+            <a href="{$unsubscribe}" style="color:#721010; text-decoration:underline;">Darme de baja</a>
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>
