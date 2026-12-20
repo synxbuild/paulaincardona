@@ -74,6 +74,7 @@ alter table public.compras
   add column if not exists cargada_por text, -- who loaded it: ids of CLOSERS in src/components/equipo/contenido.ts
   add column if not exists anulada timestamptz, -- voided by mistake: it stays here, out of every total
   add column if not exists nombre text, -- name and last name, as the closer typed them (Tiendup needs them)
+  add column if not exists telefono text, -- her WhatsApp, as leerTelefono in src/components/equipo/ingreso.ts writes it
   add column if not exists medio text, -- how she paid: ids of MEDIOS in src/components/equipo/ingreso.ts
   add column if not exists mail_en timestamptz, -- when the purchase mail went out (MailerLite)
   add column if not exists acceso_en timestamptz, -- when she got the access (Tiendup)

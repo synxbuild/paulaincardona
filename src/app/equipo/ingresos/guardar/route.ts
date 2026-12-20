@@ -63,9 +63,13 @@ export async function POST(request: Request): Promise<Response> {
     return falla("No se pudo subir el comprobante. Probá de nuevo, y si sigue así guardá el ingreso sin archivo.", 502);
   }
 
-  const { resultado, lead } = await guardarCompra({ ...compra, comprobante: subir?.ruta ?? null, cargada_por: ingreso.closer }, true);
+  const todo = { ...compra, comprobante: subir?.ruta ?? null, cargada_por: ingreso.closer };
+  let { resultado, lead } = await guardarCompra(todo, true);
+  // «telefono» came in a later migration than the rest: until it is run, the payment is saved without it.
+  const sinTelefono = resultado === "sin-migrar";
+  if (sinTelefono) ({ resultado, lead } = await guardarCompra({ ...todo, telefono: undefined }, true));
   // Saved: now the mail and the access, together. The closer gets the real result of each.
-  if (resultado === "guardada") return responder({ ok: true, lead, entrega: await entregar(compra.pago) });
+  if (resultado === "guardada") return responder({ ok: true, lead, entrega: await entregar(compra.pago), sinTelefono });
   // Not saved: the file must not stay behind, unless a first attempt of the same form did save the payment.
   if (subir) {
     const quedo = await existeCompra(compra.pago);

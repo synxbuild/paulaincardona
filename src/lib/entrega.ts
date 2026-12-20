@@ -21,7 +21,7 @@ export async function entregar(pago: string): Promise<Entrega | null> {
   const mandarMail = async (): Promise<EstadoPaso> => {
     if (compra.mail_en) return "hecho";
     if (!clave) return "fallo";
-    const alta = await sumarAlGrupo({ nombre, email: compra.email, telefono: "" }, grupoDeCompra(clave));
+    const alta = await sumarAlGrupo({ nombre, email: compra.email, telefono: compra.telefono ?? "" }, grupoDeCompra(clave));
     if (alta.ok) return "hecho";
     if (alta.motivo !== "sin-configurar") console.error(`INGRESO_SIN_MAIL ${pago} ${alta.detalle?.slice(0, 3) ?? ""}`);
     return alta.motivo === "sin-configurar" ? "sin-configurar" : "fallo";

@@ -80,6 +80,7 @@ export type CompraGuardada = {
   cargada_por?: Closer | null;
   /** Of what was loaded by hand: her name, how she paid, and when the mail and the access went out. */
   nombre?: string | null;
+  telefono?: string | null;
   medio?: string | null;
   mail_en?: string | null;
   acceso_en?: string | null;
@@ -217,7 +218,7 @@ export function hoy(): string {
 // ---------- Sales ----------
 
 /** The columns that only exist after the migration (supabase/aplicaciones.sql). */
-type DeMano = { pesos: number | null; comprobante: string | null; cargada_por: Closer; nombre: string; medio: string };
+type DeMano = { pesos: number | null; comprobante: string | null; cargada_por: Closer; nombre: string; telefono: string; medio: string };
 /** «sin-migrar»: the table has no columns for what is loaded by hand yet. «sin-cerrar»: saved, but her lead was not updated. */
 export type ResultadoCompra = { resultado: "guardada" | "sin-migrar" | "sin-cerrar" | "fallo"; lead: string | null };
 
@@ -349,6 +350,7 @@ const aIngreso = (c: CompraCruda): IngresoGuardado => ({
   comprobante: Boolean(c.comprobante),
   cargada_por: esCloser(c.cargada_por) ? c.cargada_por : null,
   nombre: c.nombre ?? null,
+  telefono: c.telefono ?? null,
   medio: c.medio ?? null,
   mail_en: c.mail_en ?? null,
   acceso_en: c.acceso_en ?? null,

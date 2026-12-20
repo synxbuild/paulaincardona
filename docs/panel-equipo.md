@@ -40,7 +40,7 @@ Para que los ingresos a mano manden el mail y den el acceso solos, en Vercel:
 
 Los cursos que se dan están en `CURSOS` (`src/lib/tiendup.ts`). Los grupos de los tickets son los de `docs/whop-compras.md`.
 Antes de publicar o después, volver a correr `supabase/aplicaciones.sql` en el SQL Editor: agrega las columnas de los ingresos
-(`pesos`, `comprobante`, `cargada_por`, `anulada`, `nombre`, `medio`, `mail_en`, `acceso_en`, `cortada`). Hasta que se corra, todo lo demás
+(`pesos`, `comprobante`, `cargada_por`, `anulada`, `nombre`, `telefono`, `medio`, `mail_en`, `acceso_en`, `cortada`). Hasta que se corra, todo lo demás
 funciona y guardar un ingreso avisa que falta actualizar la base.
 
 ### 3. Subdominio
@@ -120,7 +120,7 @@ Cada cambio queda en el historial con su fecha. Como la clave es una sola, no di
   Cuenta todo desde el primer día.
 
 **Ingresos.** Es la puerta para todo lo que no llega por Whop: Mercado Pago, transferencia, efectivo. En **Ingresos** el closer
-carga nombre y apellido, mail, qué pagó (un ticket o una reserva), cuánto (en pesos, con los dólares que son, o en
+carga nombre y apellido, mail, WhatsApp, qué pagó (un ticket o una reserva), cuánto (en pesos, con los dólares que son, o en
 dólares), cuándo y cómo pagó, quién lo carga y, si hay, el comprobante (PDF o foto; las fotos se achican solas, máximo 4 MB).
 Al guardar pasa lo mismo que con una venta de Whop: el lead se cierra (o queda en «Falta que pague» si es una reserva), suma a la
 venta, **se manda el mail de compra** (grupo de MailerLite) y **se le da el acceso** en Tiendup. Cada fila muestra «Mail enviado» o

@@ -1,6 +1,7 @@
 // Reglas del ingreso manual (/equipo/ingresos). Las usan el formulario y el servidor: el servidor no confía en el navegador.
 
 import type { IngresoGuardado } from "@/lib/panel";
+import { linkChat } from "@/lib/whatsapp";
 import { TICKETS, enPesos, esCloser, esTicket, leerReserva, type Closer, type Ticket } from "./contenido";
 
 export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -49,6 +50,20 @@ export function leerCorreo(texto: string): string | null {
   return correo.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) ? correo : null;
 }
 
+/**
+ * Su WhatsApp, siempre igual escrito: «+5491133029281». Sin «+» ni código de país se toma como de Argentina, con o sin 0, 9 y 15.
+ * Null si faltan o sobran números.
+ */
+export function leerTelefono(texto: string): string | null {
+  const limpio = texto.trim().replace(/^00/, "+");
+  if (!/^\+?[\d\s().-]+$/.test(limpio)) return null;
+  const digitos = limpio.replace(/\D/g, "");
+  const conPais = limpio.startsWith("+") || (digitos.startsWith("54") && digitos.length > 11) ? digitos : `54${digitos}`;
+  const numero = linkChat(conPais).replace(/\D/g, "");
+  // Ningún código de área empieza con 15: es un celular al que le falta el suyo.
+  return (numero.startsWith("54") ? /^549(?!15)\d{10}$/ : /^\d{8,15}$/).test(numero) ? `+${numero}` : null;
+}
+
 export type Que = Ticket | "reserva";
 
 /** Cómo pagó. Se guarda el id. */
@@ -61,13 +76,14 @@ export type EstadoPaso = "hecho" | "fallo" | "sin-configurar";
 export type Entrega = { mail: EstadoPaso; acceso: EstadoPaso };
 
 /** Lo que /equipo/ingresos/guardar le contesta al formulario: a qué lead fue el pago, cómo salieron el mail y el acceso, o qué decirle al closer. */
-export type RespuestaIngreso = { ok: true; lead: string | null; entrega: Entrega | null } | { ok: false; error: string; /** Parece un pago ya cargado: se guarda solo si el closer lo confirma. */ repetido?: boolean };
+export type RespuestaIngreso = { ok: true; lead: string | null; entrega: Entrega | null; /** Se guardó, pero la base todavía no tiene dónde poner el teléfono. */ sinTelefono: boolean } | { ok: false; error: string; /** Parece un pago ya cargado: se guarda solo si el closer lo confirma. */ repetido?: boolean };
 
 export type DatosIngreso = {
   id: string;
   email: string;
   /** Nombre y apellido: sin nombre Tiendup no crea a la persona. */
   nombre: string;
+  telefono: string;
   medio: Medio;
   que: Que;
   /** Lo que pagó, en la moneda en que lo pagó. */
@@ -92,6 +108,8 @@ export function validarIngreso(campos: (nombre: string) => unknown, hoy: string)
   if (!email) return { error: "Revisá el mail: no parece válido." };
   const nombre = texto("nombre").trim().replace(/\s+/g, " ");
   if (nombre.length < 3 || nombre.length > 100 || !nombre.includes(" ") || /[\u0000-\u001f<>@]/.test(nombre)) return { error: "Poné nombre y apellido." };
+  const telefono = leerTelefono(texto("telefono"));
+  if (!telefono) return { error: "Revisá el WhatsApp: va con código de área. Si es de otro país, empezá con + y el código del país." };
   const medio = texto("medio");
   if (!esMedio(medio)) return { error: "Elegí cómo pagó." };
   const que = texto("que");
@@ -111,16 +129,17 @@ export function validarIngreso(campos: (nombre: string) => unknown, hoy: string)
   if (Number.isNaN(mediodia) || dia > hoy || dia < PRIMER_DIA) return { error: "Revisá cuándo pagó: tiene que ser hoy o un día anterior." };
   const closer = texto("closer");
   if (!esCloser(closer)) return { error: "Elegí quién lo carga." };
-  return { id, email, nombre, medio, que, moneda, monto, equivalente, fecha: dia === hoy ? null : new Date(mediodia).toISOString(), closer };
+  return { id, email, nombre, telefono, medio, que, moneda, monto, equivalente, fecha: dia === hoy ? null : new Date(mediodia).toISOString(), closer };
 }
 
 /** Cómo se guarda en «compras»: los mismos «nivel» y «monto» que una venta de Whop. */
-export function aCompra({ id, que, moneda, monto, equivalente, email, nombre, medio, fecha }: DatosIngreso) {
+export function aCompra({ id, que, moneda, monto, equivalente, email, nombre, telefono, medio, fecha }: DatosIngreso) {
   return {
     ...(fecha ? { fecha } : {}),
     pago: `manual-${id}`,
     email,
     nombre,
+    telefono,
     medio,
     nivel: que === "reserva" ? `reserva-${monto}` : que,
     monto: moneda === "usd" ? monto : equivalente,
@@ -146,6 +165,9 @@ export type FilaIngreso = {
   lead: { id: string; nombre: string } | null;
   que: string;
   nombre: string;
+  /** Para abrir su WhatsApp: el que se cargó, o el de su lead. */
+  telefono: string;
+  chat: string;
   /** Cómo pagó, escrito; «Whop» para las de Whop. */
   medio: string;
   dolares: number | null;
@@ -160,8 +182,9 @@ export type FilaIngreso = {
 
 const CUANDO = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-export function armarFila(c: IngresoGuardado, nombres: Map<string, string>): FilaIngreso {
+export function armarFila(c: IngresoGuardado, nombres: Map<string, string>, telefonos = new Map<string, string>()): FilaIngreso {
   const nombre = c.aplicacion ? nombres.get(c.aplicacion) : undefined;
+  const telefono = c.telefono || (c.aplicacion && telefonos.get(c.aplicacion)) || "";
   return {
     pago: c.pago,
     fecha: c.fecha,
@@ -170,6 +193,8 @@ export function armarFila(c: IngresoGuardado, nombres: Map<string, string>): Fil
     lead: c.aplicacion && nombre !== undefined ? { id: c.aplicacion, nombre } : null,
     que: queDice(c.nivel),
     nombre: c.nombre ?? "",
+    telefono,
+    chat: telefono && linkChat(telefono),
     medio: esMedio(c.medio) ? MEDIOS[c.medio] : "Whop",
     dolares: c.monto,
     // A reservation from Whop only says its pesos in its «nivel».

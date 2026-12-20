@@ -81,7 +81,7 @@ export function PagosAMano({ lead }: { lead: Lead }) {
           {lead.accesoHasta.cortada ? "Acceso de 3 meses: ya cortado en Tiendup" : `Acceso de 3 meses hasta el ${lead.accesoHasta.dia}`}
         </p>
       )}
-      <Link href={`/equipo/ingresos?email=${encodeURIComponent(lead.email)}&nombre=${encodeURIComponent(lead.nombre)}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-blue-700 sm:min-h-8">
+      <Link href={`/equipo/ingresos?email=${encodeURIComponent(lead.email)}&nombre=${encodeURIComponent(lead.nombre)}&telefono=${encodeURIComponent(lead.telefono)}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-blue-700 sm:min-h-8">
         <Banknote aria-hidden className="h-4 w-4" /> Cargar un pago
       </Link>
     </div>

@@ -74,6 +74,7 @@ export function Ingresos({
   hoy,
   emailInicial,
   nombreInicial,
+  telefonoInicial,
 }: {
   filas: FilaIngreso[] | null;
   terminan: FilaVencimiento[];
@@ -82,11 +83,12 @@ export function Ingresos({
   hoy: string;
   emailInicial: string;
   nombreInicial: string;
+  telefonoInicial: string;
 }) {
   return (
     <main className="@container mx-auto w-full min-w-0 max-w-5xl space-y-6 p-4 pb-16 sm:p-6">
       <h1 className="text-2xl font-semibold tracking-tight">Ingresos</h1>
-      <Formulario hoy={hoy} emailInicial={emailInicial} nombreInicial={nombreInicial} />
+      <Formulario hoy={hoy} emailInicial={emailInicial} nombreInicial={nombreInicial} telefonoInicial={telefonoInicial} />
       <Terminan filas={terminan} />
       <Lista filas={filas} tiendup={tiendup} />
     </main>
@@ -105,11 +107,12 @@ function contarEntrega(entrega: Entrega | null): { texto: string; mal: boolean }
   return { texto: `${mail} ${acceso}`, mal: entrega.mail !== "hecho" || entrega.acceso !== "hecho" };
 }
 
-function Formulario({ hoy, emailInicial, nombreInicial }: { hoy: string; emailInicial: string; nombreInicial: string }) {
+function Formulario({ hoy, emailInicial, nombreInicial, telefonoInicial }: { hoy: string; emailInicial: string; nombreInicial: string; telefonoInicial: string }) {
   const router = useRouter();
   const [id, setId] = useState(nuevoId);
   const [email, setEmail] = useState(emailInicial);
   const [nombre, setNombre] = useState(nombreInicial);
+  const [telefono, setTelefono] = useState(telefonoInicial);
   const [medio, setMedio] = useState<Medio | "">("");
   const [que, setQue] = useState<Que | "">("");
   const [pagoEn, setPagoEn] = useState<"usd" | "ars">("ars");
@@ -130,7 +133,7 @@ function Formulario({ hoy, emailInicial, nombreInicial }: { hoy: string; emailIn
   // A reservation is always in pesos.
   const moneda = que === "reserva" ? "ars" : pagoEn;
   const pideEquivalente = moneda === "ars" && que !== "";
-  const listo = email.trim() !== "" && nombre.trim() !== "" && medio !== "" && que !== "" && monto.trim() !== "" && (!pideEquivalente || equivalente.trim() !== "") && closer !== "";
+  const listo = email.trim() !== "" && nombre.trim() !== "" && telefono.trim() !== "" && medio !== "" && que !== "" && monto.trim() !== "" && (!pideEquivalente || equivalente.trim() !== "") && closer !== "";
 
   // The price of the ticket comes already written in the field that goes in dollars.
   function elegir(nuevo: Que, en: "usd" | "ars") {
@@ -165,6 +168,7 @@ function Formulario({ hoy, emailInicial, nombreInicial }: { hoy: string; emailIn
     datos.set("id", id);
     datos.set("email", email);
     datos.set("nombre", nombre);
+    datos.set("telefono", telefono);
     datos.set("medio", medio);
     datos.set("que", que);
     datos.set("moneda", moneda);
@@ -184,11 +188,12 @@ function Formulario({ hoy, emailInicial, nombreInicial }: { hoy: string; emailIn
           return;
         }
         const { texto, mal } = contarEntrega(cuerpo.entrega);
-        setAviso({ texto: `${cuerpo.lead ? `Guardado. Quedó en el lead de ${cuerpo.lead}.` : "Guardado. Ese mail no tiene un lead, así que queda suelto en la lista."} ${texto}`, mal });
+        setAviso({ texto: `${cuerpo.lead ? `Guardado. Quedó en el lead de ${cuerpo.lead}.` : "Guardado. Ese mail no tiene un lead, así que queda suelto en la lista."}${cuerpo.sinTelefono ? " El WhatsApp no se guardó: falta actualizar la base de datos." : ""} ${texto}`, mal: mal || cuerpo.sinTelefono });
         // The next payment is another form: it gets its own id.
         setId(nuevoId());
         setEmail("");
         setNombre("");
+        setTelefono("");
         setMedio("");
         setQue("");
         setMonto("");
@@ -239,6 +244,22 @@ function Formulario({ hoy, emailInicial, nombreInicial }: { hoy: string; emailIn
             placeholder="nombre@mail.com"
             className={`${CAMPO} ${ALTO} mt-1`}
           />
+        </label>
+
+        <label className="block">
+          <span className="text-sm text-slate-600">WhatsApp</span>
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="off"
+            required
+            maxLength={30}
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+            placeholder="11 2345-6789"
+            className={`${CAMPO} ${ALTO} mt-1`}
+          />
+          <span className="mt-1 block text-sm text-slate-600">Con código de área. Si es de otro país, empezá con + y el código del país.</span>
         </label>
 
         <fieldset>
@@ -395,7 +416,7 @@ function Lista({ filas, tiendup }: { filas: FilaIngreso[] | null; tiendup: boole
   if (!filas) return <Vacio titulo="No se pudo leer la lista" texto="Probá de nuevo en unos segundos. No se perdió nada." />;
   const palabras = plano(texto).split(/\s+/).filter(Boolean);
   const visibles = filas.filter((f) => {
-    const datos = plano(`${f.email} ${f.lead?.nombre ?? ""}`);
+    const datos = plano(`${f.email} ${f.nombre} ${f.lead?.nombre ?? ""} ${f.telefono}`);
     return palabras.every((p) => datos.includes(p));
   });
 
@@ -443,6 +464,14 @@ function Fila({ fila: f, tiendup, onAnular }: { fila: FilaIngreso; tiendup: bool
             </Link>
           ) : (
             "Sin lead"
+          )}
+          {f.chat && (
+            <>
+              {" · "}
+              <a href={f.chat} target="_blank" rel="noreferrer" className="font-medium text-emerald-800 underline-offset-2 hover:underline">
+                WhatsApp {f.telefono}
+              </a>
+            </>
           )}
         </p>
       </div>
