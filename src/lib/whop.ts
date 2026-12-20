@@ -22,6 +22,18 @@ const RESERVA_POR_PRODUCTO: Record<string, number> = {
   prod_Ehn20BFRYvyUh: 100_000,
 };
 
+/**
+ * The MailerLite group of each purchase: its automation sends the purchase mail. One place for the Whop route and for
+ * the payments loaded by hand. The reservation one is optional: without it a reservation sends no mail.
+ */
+export const grupoDeCompra = (clave: Nivel | "reserva"): string | undefined =>
+  ({
+    "247": process.env.MAILERLITE_GROUP_ID_COMPRA_247,
+    "777": process.env.MAILERLITE_GROUP_ID_COMPRA_777,
+    "1997": process.env.MAILERLITE_GROUP_ID_COMPRA_1997,
+    reserva: process.env.MAILERLITE_GROUP_ID_COMPRA_RESERVA,
+  })[clave];
+
 const TOLERANCIA_S = 5 * 60;
 
 /**

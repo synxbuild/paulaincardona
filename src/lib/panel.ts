@@ -1,6 +1,7 @@
 import "server-only";
 
-import { leerReserva, nivelDeReserva, type Closer, type Estado, type Motivo, type Ticket } from "@/components/equipo/contenido";
+import { esCloser, leerReserva, nivelDeReserva, type Closer, type Estado, type Motivo, type Ticket } from "@/components/equipo/contenido";
+import { queDice } from "@/components/equipo/ingreso";
 import type { Calificacion } from "@/components/aplicar/preguntas";
 
 /**
@@ -62,8 +63,31 @@ export type Seguimiento = {
 };
 
 export type FichaGuardada = Ficha & Seguimiento & { movimientos: Movimiento[] };
-/** «nivel»: the ticket, or a reservation as nivelDeReserva writes it. «monto»: in dollars. */
-export type CompraGuardada = { pago: string; fecha: string; email: string; nivel: string; monto: number | null; aplicacion: string | null };
+/**
+ * «nivel»: the ticket, or a reservation as nivelDeReserva writes it. «monto»: in dollars. The rest only exists in
+ * what was loaded by hand («pago» starts with «manual-») and only after the migration: «comprobante» says whether
+ * there is a receipt, never where it is.
+ */
+export type CompraGuardada = {
+  pago: string;
+  fecha: string;
+  email: string;
+  nivel: string;
+  monto: number | null;
+  aplicacion: string | null;
+  pesos?: number | null;
+  comprobante?: boolean;
+  cargada_por?: Closer | null;
+  /** Of what was loaded by hand: her name, how she paid, and when the mail and the access went out. */
+  nombre?: string | null;
+  medio?: string | null;
+  mail_en?: string | null;
+  acceso_en?: string | null;
+  /** When her 3-month access was cut in Tiendup (tickets of USD 247). */
+  cortada?: string | null;
+};
+/** Every payment, voided ones included, for the list in /equipo/ingresos. «anulada»: when it was voided. */
+export type IngresoGuardado = CompraGuardada & { anulada: string | null };
 
 /** How many leads the panel shows: Supabase never returns more than 1.000 rows at once. */
 export const TOPE = 1000;
@@ -192,18 +216,51 @@ export function hoy(): string {
 
 // ---------- Sales ----------
 
-/** A sale in Whop: goes to the lead with that email, if there is one. The same sale twice counts once. */
-export async function guardarCompra(compra: { pago: string; email: string; nivel: string; monto: number | null }): Promise<void> {
-  const suyos = (await leer<{ id: string; inversion: string }>(`aplicaciones?select=id,inversion&email=eq.${encodeURIComponent(compra.email)}&order=fecha.desc&limit=20`)) ?? [];
+/** The columns that only exist after the migration (supabase/aplicaciones.sql). */
+type DeMano = { pesos: number | null; comprobante: string | null; cargada_por: Closer; nombre: string; medio: string };
+/** «sin-migrar»: the table has no columns for what is loaded by hand yet. «sin-cerrar»: saved, but her lead was not updated. */
+export type ResultadoCompra = { resultado: "guardada" | "sin-migrar" | "sin-cerrar" | "fallo"; lead: string | null };
+
+/** Postgres and PostgREST codes of a column that does not exist. */
+const SIN_COLUMNA = ["42703", "PGRST204"];
+
+/** A payment that still counts, of the same person, for the same thing and amount, less than a week apart: likely the same one loaded twice. */
+export async function pagoParecido({ pago, email, nivel, monto, pesos, fecha }: { pago: string; email: string; nivel: string; monto: number | null; pesos: number | null; fecha?: string }): Promise<string | null> {
+  const suyos = await leer<CompraCruda>(`compras?select=*&email=eq.${encodeURIComponent(email)}&nivel=eq.${encodeURIComponent(nivel)}&order=fecha.desc&limit=20`);
+  const cuando = fecha ? Date.parse(fecha) : Date.now();
+  const igual = suyos?.find(
+    (c) => c.pago !== pago && !c.anulada && Number(c.monto ?? 0) === (monto ?? 0) && Number(c.pesos ?? 0) === (pesos ?? 0) && Math.abs(Date.parse(c.fecha) - cuando) < 7 * 24 * 3600_000,
+  );
+  return igual?.fecha ?? null;
+}
+
+/**
+ * A sale in Whop, or a payment loaded by hand: goes to the lead with that email, if there is one. The same sale
+ * twice counts once. «estricto» (by hand): if the lead cannot be looked up, nothing is saved, so it is not left loose by mistake.
+ */
+export async function guardarCompra(
+  compra: { pago: string; email: string; nivel: string; monto: number | null; fecha?: string } & Partial<DeMano>,
+  estricto = false,
+): Promise<ResultadoCompra> {
+  const suyos = await leer<{ id: string; inversion: string; nombre: string }>(`aplicaciones?select=id,inversion,nombre&email=eq.${encodeURIComponent(compra.email)}&order=fecha.desc&limit=20`);
+  if (!suyos && estricto) return { resultado: "fallo", lead: null };
   // Her application goes before the gift she may have asked for later, which does not ask the investment.
-  const lead = suyos.find((l) => l.inversion) ?? suyos.at(0);
-  const { respuesta: guardada } = await pedir("compras?on_conflict=pago", {
+  const lead = (suyos ?? []).find((l) => l.inversion) ?? suyos?.at(0);
+  const { respuesta: guardada, codigo } = await pedir("compras?on_conflict=pago", {
     method: "POST",
     headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
     body: JSON.stringify({ ...compra, aplicacion: lead?.id ?? null }),
   });
   if (!guardada) console.error(`COMPRA_SIN_PANEL ${compra.pago}`);
-  if (guardada && lead) await asentarCompra(lead.id, compra);
+  if (!guardada) return { resultado: codigo && SIN_COLUMNA.includes(codigo) ? "sin-migrar" : "fallo", lead: null };
+  if (lead && !(await asentarCompra(lead.id, compra))) return { resultado: "sin-cerrar", lead: lead.nombre };
+  return { resultado: "guardada", lead: lead?.nombre ?? null };
+}
+
+/** Is there a payment with this id? Null if it could not be read. */
+export async function existeCompra(pago: string): Promise<boolean | null> {
+  const filas = await leer(`compras?select=pago&pago=eq.${encodeURIComponent(pago)}&limit=1`);
+  return filas && filas.length > 0;
 }
 
 /**
@@ -221,8 +278,7 @@ async function asentarCompra(id: string, { pago, nivel }: { pago: string; nivel:
     return (await anotar(id, "reserva", pago)) !== "fallo";
   }
   // Adds up everything she bought: an upgrade does not erase the first sale.
-  const compras = await leer<{ monto: number | null }>(`compras?select=monto&aplicacion=eq.${id}`);
-  const total = compras?.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
+  const total = await sumaDeCompras(id);
   if (!(await actualizarFicha(id, { estado: "compro", ...(total ? { venta: total } : {}) }))) return false;
   await anotar(id, "venta", `${nivel}:${total || 0}`);
   // Last: if something failed halfway, the next notice does it all again.
@@ -262,8 +318,90 @@ export async function definirReserva(pago: string, ticket: Ticket | null): Promi
   return respuesta !== null;
 }
 
-export function leerCompras(): Promise<CompraGuardada[] | null> {
-  return leer<CompraGuardada>(`compras?select=pago,fecha,email,nivel,monto,aplicacion&order=fecha.desc&limit=${TOPE}`);
+/** What the table holds, as it comes: «select=*» keeps working before the migration, when some columns are missing. */
+type CompraCruda = Omit<CompraGuardada, "comprobante" | "cargada_por"> & { comprobante?: string | null; cargada_por?: string | null; anulada?: string | null };
+
+/** One payment as the table holds it, or null. */
+export async function leerCompraCruda(pago: string): Promise<(CompraCruda & { anulada?: string | null }) | null> {
+  return ((await leer<CompraCruda>(`compras?select=*&pago=eq.${encodeURIComponent(pago)}&limit=1`)) ?? [])[0] ?? null;
+}
+
+/** Marks what went out (mail, access) or was cut. True if the payment exists and it was saved. */
+export async function marcarCompra(pagos: string[], cambios: Partial<Record<"mail_en" | "acceso_en" | "cortada", string | null>>, solo?: { nivel: string }): Promise<boolean> {
+  const lista = pagos.map(encodeURIComponent).join(",");
+  const { respuesta } = await pedir(`compras?pago=in.(${lista})${solo ? `&nivel=eq.${solo.nivel}` : ""}&select=pago`, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(cambios),
+  });
+  const filas: unknown = await respuesta?.json().catch(() => null);
+  return Array.isArray(filas) && filas.length > 0;
+}
+
+const aIngreso = (c: CompraCruda): IngresoGuardado => ({
+  pago: c.pago,
+  fecha: c.fecha,
+  email: c.email,
+  nivel: c.nivel,
+  monto: c.monto === null ? null : Number(c.monto),
+  aplicacion: c.aplicacion,
+  pesos: c.pesos == null ? null : Number(c.pesos),
+  comprobante: Boolean(c.comprobante),
+  cargada_por: esCloser(c.cargada_por) ? c.cargada_por : null,
+  nombre: c.nombre ?? null,
+  medio: c.medio ?? null,
+  mail_en: c.mail_en ?? null,
+  acceso_en: c.acceso_en ?? null,
+  cortada: c.cortada ?? null,
+  anulada: c.anulada ?? null,
+});
+
+/** Everything she bought, in dollars; the voided ones do not count. Null if it could not be read. */
+async function sumaDeCompras(aplicacion: string): Promise<number | null> {
+  const compras = await leer<CompraCruda>(`compras?select=*&aplicacion=eq.${aplicacion}`);
+  return compras?.reduce((suma, c) => suma + (c.anulada ? 0 : Number(c.monto ?? 0)), 0) ?? null;
+}
+
+const leerTodas = async () => (await leer<CompraCruda>(`compras?select=*&order=fecha.desc&limit=${TOPE}`))?.map(aIngreso) ?? null;
+
+/** The payments that count: the voided ones are left out of every total, sheet and list. */
+export async function leerCompras(): Promise<CompraGuardada[] | null> {
+  return (await leerTodas())?.filter((c) => !c.anulada) ?? null;
+}
+
+export const leerIngresos = leerTodas;
+
+/** Where the receipt of a payment is saved. Null if there is none or it could not be read. */
+export async function leerRutaComprobante(pago: string): Promise<string | null> {
+  const filas = await leer<{ comprobante?: string | null }>(`compras?select=*&pago=eq.${encodeURIComponent(pago)}&limit=1`);
+  return filas?.[0]?.comprobante ?? null;
+}
+
+/**
+ * Voids a payment loaded by hand: it stays in the list and leaves every total. The venta of her lead is added up
+ * again from what remains; her status is left as it is. «sin-recalcular»: voided, but the lead could not be updated.
+ */
+export async function anularCompra(pago: string): Promise<"bien" | "sin-recalcular" | "fallo"> {
+  const [compra] = (await leer<CompraCruda>(`compras?select=*&pago=eq.${encodeURIComponent(pago)}&limit=1`)) ?? [];
+  if (!compra || compra.anulada) return "fallo";
+  const { respuesta } = await pedir(`compras?pago=eq.${encodeURIComponent(pago)}&anulada=is.null&select=pago`, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ anulada: new Date().toISOString() }),
+  });
+  const filas: unknown = await respuesta?.json().catch(() => null);
+  if (!Array.isArray(filas) || filas.length !== 1) return "fallo";
+  if (!compra.aplicacion) return "bien";
+  const nota = `Se anuló el pago anotado a mano: ${queDice(compra.nivel)}${compra.monto ? `, USD ${Number(compra.monto)}` : ""}`;
+  await anotar(compra.aplicacion, "nota", nota, "equipo");
+  const quedan = (await leer<CompraCruda>(`compras?select=*&aplicacion=eq.${compra.aplicacion}`))?.filter((c) => !c.anulada);
+  const conTicket = quedan?.some((c) => !leerReserva(c.nivel));
+  // Reservations only add up once there is a ticket. Without one, what her lead says was typed by a closer: it stays.
+  if (quedan && !conTicket && leerReserva(compra.nivel)) return "bien";
+  const total = conTicket ? quedan?.reduce((suma, c) => suma + Number(c.monto ?? 0), 0) : null;
+  if (quedan && (await actualizarFicha(compra.aplicacion, { venta: total || null }))) return "bien";
+  console.error(`INGRESO_SIN_RECALCULAR ${pago}`);
+  return "sin-recalcular";
 }
 
 // ---------- Form funnel ----------

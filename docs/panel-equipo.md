@@ -30,6 +30,19 @@ No usa GoHighLevel. Supabase tiene un plan gratis que alcanza de sobra para esto
 
 Las variables se aplican recién en la próxima publicación.
 
+### 2 bis. Ingresos manuales (opcional, se puede hacer después)
+Para que los ingresos a mano manden el mail y den el acceso solos, en Vercel:
+
+| Variable | Qué va |
+|---|---|
+| `TIENDUP_API_KEY` | La clave de la API de Tiendup. Sin ella el acceso se da a mano y se marca con **Ya se lo di** |
+| `MAILERLITE_GROUP_ID_COMPRA_RESERVA` | El grupo del mail de las reservas, Whop incluido. Sin él las reservas no mandan mail |
+
+Los cursos que se dan están en `CURSOS` (`src/lib/tiendup.ts`). Los grupos de los tickets son los de `docs/whop-compras.md`.
+Antes de publicar o después, volver a correr `supabase/aplicaciones.sql` en el SQL Editor: agrega las columnas de los ingresos
+(`pesos`, `comprobante`, `cargada_por`, `anulada`, `nombre`, `medio`, `mail_en`, `acceso_en`, `cortada`). Hasta que se corra, todo lo demás
+funciona y guardar un ingreso avisa que falta actualizar la base.
+
 ### 3. Subdominio
 `panel.paulaincardona.com` está agregado al proyecto en Vercel. En el DNS de `paulaincardona.com` va un registro
 `CNAME` con nombre `panel` y el destino que muestra Vercel en *Settings → Domains*. El panel también abre en
@@ -106,6 +119,21 @@ Cada cambio queda en el historial con su fecha. Como la clave es una sola, no di
 - **De dónde vienen:** cuántos entran, abren y envían el formulario, en qué pregunta se van, y qué trajo cada link.
   Cuenta todo desde el primer día.
 
+**Ingresos.** Es la puerta para todo lo que no llega por Whop: Mercado Pago, transferencia, efectivo. En **Ingresos** el closer
+carga nombre y apellido, mail, qué pagó (un ticket o una reserva), cuánto (en pesos, con los dólares que son, o en
+dólares), cuándo y cómo pagó, quién lo carga y, si hay, el comprobante (PDF o foto; las fotos se achican solas, máximo 4 MB).
+Al guardar pasa lo mismo que con una venta de Whop: el lead se cierra (o queda en «Falta que pague» si es una reserva), suma a la
+venta, **se manda el mail de compra** (grupo de MailerLite) y **se le da el acceso** en Tiendup. Cada fila muestra «Mail enviado» o
+«Falta el mail», «Acceso dado» o «Falta el acceso», y **Reintentar** hace solo lo que falta, sin repetir un mail ya enviado. Un ingreso
+mal cargado se **anula**: sale de los totales, de la ficha, de las métricas y de la planilla, y queda tachado con su comprobante; el
+estado del lead no cambia y el mail y el acceso ya dados no se deshacen. Los de Whop no se anulan acá. Si ya hay un pago igual de esa persona en la misma semana, pregunta antes de guardarlo. Desde la ficha del lead, **Cargar
+un pago** abre el formulario con su nombre y mail. Los comprobantes están en el Blob privado (`comprobantes/`) y solo se abren con sesión.
+
+**Accesos que terminan.** El ticket de USD 247 dura 3 meses corridos desde el primer pago (el plan en cuotas cuenta desde la primera)
+y nadie lo corta solo. Esa sección lista a quien lo tiene (de Whop o a mano), de la fecha más cercana a la más lejana, sin quien también
+compró el 777 o el 1997. Los que terminan en 7 días o ya terminaron dicen «Cortar en Tiendup»: se saca el acceso allá y se toca
+**Ya lo corté** (hay **Deshacer** en «Ya cortados»). La fecha también está en la ficha.
+
 **Descargar planilla** baja todo para Excel o Google Sheets.
 
 ## Cómo se asigna cada lead
@@ -128,7 +156,7 @@ Santiago está en `CLOSERS` sin número ni link: no recibe leads solos, se le as
 | Que se le abrió WhatsApp con el mensaje listo | Día y hora de la llamada: **Próximo contacto** (Calendly no la manda) |
 | Que vio el calendario y que reservó | Si se presentó |
 | Que abrió su roadmap, cuánto leyó y si lo terminó | Cómo siguió la conversación: las notas |
-| Qué días escribió en su práctica, y qué escribió | Ventas cobradas por fuera de Whop |
+| Qué días escribió en su práctica, y qué escribió | Ventas cobradas por fuera de Whop: **Ingresos** |
 | La compra en Whop | |
 
 WhatsApp no le avisa a ninguna web si un mensaje se mandó: para eso hace falta la API de WhatsApp Business.

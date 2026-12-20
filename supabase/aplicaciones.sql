@@ -67,6 +67,18 @@ create table if not exists public.compras (
   aplicacion uuid references public.aplicaciones (id) on delete set null -- null: she bought without applying, or with another email
 );
 
+-- Payments loaded by hand from /equipo/ingresos (transfers, cash…): their «pago» is «manual-<uuid>», made by the form.
+alter table public.compras
+  add column if not exists pesos numeric(14, 2), -- what was paid, when it was in pesos (then «monto» is the USD equivalent)
+  add column if not exists comprobante text, -- the receipt in the private Blob: comprobantes/<uuid>.<pdf|jpg|png|webp>
+  add column if not exists cargada_por text, -- who loaded it: ids of CLOSERS in src/components/equipo/contenido.ts
+  add column if not exists anulada timestamptz, -- voided by mistake: it stays here, out of every total
+  add column if not exists nombre text, -- name and last name, as the closer typed them (Tiendup needs them)
+  add column if not exists medio text, -- how she paid: ids of MEDIOS in src/components/equipo/ingreso.ts
+  add column if not exists mail_en timestamptz, -- when the purchase mail went out (MailerLite)
+  add column if not exists acceso_en timestamptz, -- when she got the access (Tiendup)
+  add column if not exists cortada timestamptz; -- when the 3-month access of the USD 247 ticket was cut in Tiendup
+
 create index if not exists compras_aplicacion_idx on public.compras (aplicacion);
 
 -- ---------- Form funnel: how far each visit got. Anonymous: no name, no answers ----------

@@ -4,12 +4,17 @@
 import { PREGUNTAS, type Camino, type Temperatura } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, FichaGuardada, Movimiento, Origen, Utm } from "@/lib/panel";
 import { linkChat } from "@/lib/whatsapp";
+import { queDice } from "./ingreso";
+import { escribirDia, vencimientos } from "./vencimientos";
 import { CLOSERS, ESTADOS, TICKETS, esTicket, leerReserva, type Closer, type Estado, type Motivo, type Ticket } from "./contenido";
 
 export type Hecho = { texto: string; cuando: string; nota?: string };
 
 /** Lo que pagó en Whop para guardar su lugar. El ticket lo define el closer. */
-export type Reserva = { pago: string; email: string; pesos: number; ticket: Ticket | null; cuando: string };
+export type Reserva = { pago: string; email: string; pesos: number; ticket: Ticket | null; cuando: string; /** Cargada a mano, no en Whop. */ manual: boolean };
+
+/** Un pago cargado a mano en /equipo/ingresos. «comprobante»: hay archivo para ver. */
+export type PagoAMano = { pago: string; que: string; reserva: boolean; cuando: string; comprobante: boolean };
 
 export type Lead = {
   id: string;
@@ -44,6 +49,10 @@ export type Lead = {
   /** Qué compró. Null si todavía no se anotó. */
   ticket: Ticket | null;
   reservas: Reserva[];
+  /** Todo lo que se cargó a mano para este lead, también las reservas. */
+  manuales: PagoAMano[];
+  /** Hasta cuándo dura su acceso del ticket de USD 247, que nadie corta solo. Null si no tiene ese ticket o tiene uno mayor. */
+  accesoHasta: { dia: string; cortada: boolean } | null;
   /** Próximo contacto: para el campo de fecha, escrito, y si ya hay que hacerlo. */
   proximo: { campo: string; cuando: string; urgencia: "vencido" | "hoy" | "despues" } | null;
   chat: string;
@@ -126,17 +135,24 @@ function describir(utm: Utm | undefined): string {
 /** Null si esa compra es de un ticket. */
 export function reservaDe({ pago, email, nivel, fecha }: CompraGuardada): Reserva | null {
   const reserva = leerReserva(nivel);
-  return reserva && { pago, email, ...reserva, cuando: escribir(fecha) };
+  return reserva && { pago, email, ...reserva, cuando: escribir(fecha), manual: pago.startsWith("manual-") };
 }
 
-/** «compras»: todas las de Whop. De ahí salen sus reservas. */
-export function armarLead(ficha: FichaGuardada, hoy: string, compras: CompraGuardada[]): Lead {
+/** «vigentes»: todos los pagos que cuentan, de Whop y a mano, o null si no se pudieron leer. De ahí salen sus reservas. */
+export function armarLead(fichaCruda: FichaGuardada, hoy: string, vigentes: CompraGuardada[] | null): Lead {
+  const compras = vigentes ?? [];
+  // Un pago a mano que se anuló ya no cuenta, y no está entre los vigentes.
+  const pagos = vigentes && new Set(vigentes.map((c) => c.pago));
+  const ficha = { ...fichaCruda, movimientos: fichaCruda.movimientos.filter((m) => !pagos || !esDePagoAnulado(m, pagos)) };
   const r = Object.fromEntries(ficha.respuestas.map((x) => [x.id ?? idDe(x.pregunta), x.respuesta]));
   const primero = (tipo: Movimiento["tipo"]) => {
     const hechos = ficha.movimientos.filter((m) => m.tipo === tipo);
     return hechos.length > 0 ? escribir(hechos[hechos.length - 1].fecha) : "";
   };
   const cuantos = (tipo: Movimiento["tipo"]) => ficha.movimientos.filter((m) => m.tipo === tipo).length;
+  // La fecha del pago en Whop: lo anotado a mano se cuenta aparte, en «manuales».
+  const enWhop = (m: Movimiento) => !m.detalle.startsWith("manual-");
+  const comproEnWhop = ficha.movimientos.filter((m) => m.tipo === "compro" && enWhop(m));
   const termino = primero("termino");
   const contacto = ficha.movimientos.findLast((m) => m.quien && (m.tipo === "chat" || m.tipo === "escribio" || m.tipo === "estado" || m.tipo === "venta"));
   const { origen } = ficha;
@@ -168,6 +184,10 @@ export function armarLead(ficha: FichaGuardada, hoy: string, compras: CompraGuar
     venta: ficha.venta === null ? null : Number(ficha.venta),
     ticket: ficha.estado === "compro" ? ticketDe(ficha) : null,
     reservas: compras.flatMap((c) => (c.aplicacion === ficha.id ? (reservaDe(c) ?? []) : [])),
+    accesoHasta: accesoDe(compras, ficha.id, ficha.email),
+    manuales: compras
+      .filter((c) => c.aplicacion === ficha.id && c.pago.startsWith("manual-"))
+      .map((c) => ({ pago: c.pago, que: queDice(c.nivel), reserva: leerReserva(c.nivel) !== null, cuando: escribir(c.fecha), comprobante: Boolean(c.comprobante) })),
     proximo: ficha.proximo ? proximoDe(ficha.proximo, ficha.estado, hoy) : null,
     chat: linkChat(ficha.telefono),
     roadmap: ficha.roadmap_url ?? null,
@@ -201,12 +221,20 @@ export function armarLead(ficha: FichaGuardada, hoy: string, compras: CompraGuar
       practica: cuantos("practica"),
       firma: primero("firma"),
       pdf: primero("pdf"),
-      compro: primero("compro"),
+      compro: comproEnWhop.length > 0 ? escribir(comproEnWhop[comproEnWhop.length - 1].fecha) : "",
     },
     respuesta: contacto ? Math.max(0, Math.round((Date.parse(contacto.fecha) - Date.parse(ficha.fecha)) / 60_000)) : null,
     historial: [...ficha.movimientos.flatMap((m) => hechoDe(m) ?? []), { texto: "Completó el formulario", cuando: escribir(ficha.fecha) }],
   };
 }
+
+function accesoDe(compras: CompraGuardada[], id: string, email: string): Lead["accesoHasta"] {
+  const [vence] = vencimientos(compras.filter((c) => c.aplicacion === id || c.email.toLowerCase() === email.toLowerCase()));
+  return vence ? { dia: escribirDia(vence.fin), cortada: vence.cortada } : null;
+}
+
+/** La línea del historial de un pago a mano que ya no está entre los vigentes. */
+const esDePagoAnulado = ({ tipo, detalle }: Movimiento, vigentes: Set<string>) => (tipo === "compro" || tipo === "reserva") && detalle.startsWith("manual-") && !vigentes.has(detalle);
 
 /** Lo guardado antes de que cada respuesta llevara su id se reconoce por el texto de la pregunta. */
 function idDe(pregunta: string): string {
@@ -272,6 +300,7 @@ const DE_LA_PERSONA: Partial<Record<Movimiento["tipo"], string>> = {
 /** Una línea del historial. Los capítulos no van: ya se ven como avance de lectura. */
 function hechoDe({ tipo, detalle, fecha }: Movimiento): Hecho | null {
   const base = { cuando: escribir(fecha) };
+  if ((tipo === "compro" || tipo === "reserva") && detalle.startsWith("manual-")) return { ...base, texto: "Pago anotado a mano" };
   switch (tipo) {
     case "capitulo":
       return null;

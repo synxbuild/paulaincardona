@@ -6,7 +6,9 @@ import { ENTRADA, LARGO_NOTA_EQUIPO, esCloser, esEstado, esMotivo, esTicket } fr
 import { DIAS, idNota } from "@/components/roadmap/diario";
 import { armarRoadmap } from "@/components/roadmap/perfiles";
 import { leerDiario } from "@/lib/aplicaciones";
-import { actualizarFicha, anotar, definirReserva, leerLinkRoadmap, unirCompra, type Seguimiento } from "@/lib/panel";
+import { PAGO_MANUAL, type Entrega } from "@/components/equipo/ingreso";
+import { entregar } from "@/lib/entrega";
+import { actualizarFicha, anotar, anularCompra, definirReserva, leerLinkRoadmap, marcarCompra, unirCompra, type Seguimiento } from "@/lib/panel";
 import { abrirSesion, cerrarSesion, haySesion } from "@/lib/panel-sesion";
 import { leerToken } from "@/lib/roadmap-token";
 import { conTrato } from "@/lib/trato";
@@ -102,6 +104,39 @@ export async function unirPago(id: string, pago: string): Promise<boolean> {
 export async function elegirTicketDeReserva(pago: string, ticket: string): Promise<boolean> {
   if (!(await haySesion()) || typeof pago !== "string" || !pago || (ticket !== "" && !esTicket(ticket))) return false;
   const bien = await definirReserva(pago, ticket === "" ? null : ticket);
+  refresh();
+  return bien;
+}
+
+/** Voids a payment loaded by hand. Whop ones cannot be voided here. «sin-recalcular»: voided, but her lead keeps its old amount. */
+export async function anularIngreso(pago: string): Promise<"bien" | "sin-recalcular" | "fallo"> {
+  if (!(await haySesion()) || typeof pago !== "string" || !PAGO_MANUAL.test(pago)) return "fallo";
+  const resultado = await anularCompra(pago);
+  refresh();
+  return resultado;
+}
+
+/** Runs only what is missing of the mail and the access of a payment loaded by hand. Null if it cannot be done. */
+export async function reintentarEntrega(pago: string): Promise<Entrega | null> {
+  if (!(await haySesion()) || typeof pago !== "string" || !PAGO_MANUAL.test(pago)) return null;
+  const resultado = await entregar(pago);
+  refresh();
+  return resultado;
+}
+
+/** «Ya se lo di»: the access was given by hand in Tiendup. */
+export async function marcarAccesoDado(pago: string): Promise<boolean> {
+  if (!(await haySesion()) || typeof pago !== "string" || !PAGO_MANUAL.test(pago)) return false;
+  const bien = await marcarCompra([pago], { acceso_en: new Date().toISOString() });
+  refresh();
+  return bien;
+}
+
+/** Her 3-month access was cut in Tiendup («cortada») or that was a mistake. Only the payments of the USD 247 ticket. */
+export async function cortarAcceso(pagos: string[], cortada: boolean): Promise<boolean> {
+  if (!(await haySesion()) || !Array.isArray(pagos) || pagos.length === 0 || pagos.length > 20 || typeof cortada !== "boolean") return false;
+  if (!pagos.every((p) => typeof p === "string" && /^[\w-]{1,80}$/.test(p))) return false;
+  const bien = await marcarCompra(pagos, { cortada: cortada ? new Date().toISOString() : null }, { nivel: "247" });
   refresh();
   return bien;
 }

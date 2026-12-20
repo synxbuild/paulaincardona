@@ -55,7 +55,7 @@ export async function GET(): Promise<Response> {
   const [fichas, compras] = await Promise.all([leerFichas(), leerCompras()]);
   if (!fichas) return new Response("No se pudieron leer los leads. Probá de nuevo.", { status: 502 });
   const dia = hoy();
-  const filas = [COLUMNAS.map(([nombre]) => celda(nombre)), ...fichas.map((f) => armarLead(f, dia, compras ?? [])).map((l) => COLUMNAS.map(([, de]) => celda(de(l))))];
+  const filas = [COLUMNAS.map(([nombre]) => celda(nombre)), ...fichas.map((f) => armarLead(f, dia, compras)).map((l) => COLUMNAS.map(([, de]) => celda(de(l))))];
   // The mark at the start tells Excel the accents are UTF-8.
   return new Response(`\uFEFF${filas.map((fila) => fila.join(";")).join("\r\n")}`, {
     headers: {

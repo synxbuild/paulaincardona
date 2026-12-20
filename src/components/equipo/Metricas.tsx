@@ -290,7 +290,7 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
       )}
 
       {sueltas.length > 0 && (
-        <Tarjeta titulo="Compras sin aplicación" nota="Pagaron en Whop con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
+        <Tarjeta titulo="Compras sin aplicación" nota="Pagaron con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
           <ul className="space-y-2 text-sm">
             {sueltas.map((c) => (
               <li key={c.pago} className="flex justify-between gap-3">

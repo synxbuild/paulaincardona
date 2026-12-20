@@ -11,7 +11,7 @@ Qué pasa cuando alguien paga, y qué hay que dejar armado para que el mail salg
 5. La venta queda anotada en el panel del equipo (`/equipo`). Si pagó con el mismo mail de su aplicación, el lead pasa solo a
    «Compró» con el monto; si no, aparece en **Métricas** como compra sin aplicación y se une a su lead con **Cerrar lead**.
 
-Las **reservas** (50.000 y 100.000 pesos) llegan al panel y no mandan ningún mail. El lead queda en «Falta que pague» y el
+Las **reservas** (50.000 y 100.000 pesos) llegan al panel. Mandan mail solo si está cargada `MAILERLITE_GROUP_ID_COMPRA_RESERVA` (opcional); sin ella no mandan ninguno, como siempre. El lead queda en «Falta que pague» y el
 closer elige ahí para qué ticket es. En la base, la reserva es una compra con nivel `reserva-100000`, que pasa a ser
 `reserva-100000-777` cuando se elige el ticket; su monto está en dólares, como el de todas.
 
@@ -41,7 +41,7 @@ de WhatsApp: en el repo no va, porque es público.
 ### 3. Vercel: cuatro variables (Settings → Environment Variables, solo Production, y después Redeploy)
 
 - `WHOP_WEBHOOK_SECRET`: la clave del paso anterior.
-- `MAILERLITE_GROUP_ID_COMPRA_247`, `MAILERLITE_GROUP_ID_COMPRA_777` y `MAILERLITE_GROUP_ID_COMPRA_1997`: el ID de cada grupo.
+- `MAILERLITE_GROUP_ID_COMPRA_247`, `MAILERLITE_GROUP_ID_COMPRA_777` y `MAILERLITE_GROUP_ID_COMPRA_1997`: el ID de cada grupo. Opcional: `MAILERLITE_GROUP_ID_COMPRA_RESERVA`, el del grupo cuya automatización manda el mail de la reserva. Con ella puesta, si MailerLite falla Whop reintenta igual que con los tickets. Los pagos que se cargan a mano en `/equipo/ingresos` usan los mismos grupos (`grupoDeCompra`, `src/lib/whop.ts`).
 
 ### 4. Probar
 

@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Banknote } from "lucide-react";
 import { elegirTicketDeReserva } from "@/app/equipo/acciones";
 import { TICKETS, enPesos, type Ticket } from "./contenido";
-import type { Reserva } from "./lead";
+import type { Lead, Reserva } from "./lead";
 import { ALTO, CAMPO } from "./piezas";
 
 /** What the lead paid in Whop to keep her place, at the top of the sheet. */
@@ -15,7 +16,7 @@ export function Reservas({ reservas }: { reservas: Reserva[] }) {
         <Bookmark aria-hidden className="h-5 w-5 shrink-0 text-cyan-700" />
         <span>
           Reservó con {enPesos(r.pesos)}
-          <span className="block font-normal">Pago confirmado en Whop el {r.cuando}</span>
+          <span className="block font-normal">{r.manual ? `Pago anotado a mano el ${r.cuando}` : `Pago confirmado en Whop el ${r.cuando}`}</span>
         </span>
       </p>
       <TicketDeReserva {...r} />
@@ -55,5 +56,34 @@ export function TicketDeReserva({ pago, ticket }: { pago: string; ticket: Ticket
         ))}
       </select>
     </label>
+  );
+}
+
+/** What was loaded by hand for this lead, with its receipt, and the way to load another payment. */
+export function PagosAMano({ lead }: { lead: Lead }) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
+      {lead.manuales.map((m) => (
+        <p key={m.pago}>
+          Pago anotado a mano: {m.que} · {m.cuando}
+          {m.comprobante && (
+            <>
+              {" · "}
+              <a href={`/equipo/ingresos/comprobante/${m.pago}`} target="_blank" rel="noreferrer" className="font-medium text-blue-700 underline underline-offset-2">
+                Ver comprobante
+              </a>
+            </>
+          )}
+        </p>
+      ))}
+      {lead.accesoHasta && (
+        <p>
+          {lead.accesoHasta.cortada ? "Acceso de 3 meses: ya cortado en Tiendup" : `Acceso de 3 meses hasta el ${lead.accesoHasta.dia}`}
+        </p>
+      )}
+      <Link href={`/equipo/ingresos?email=${encodeURIComponent(lead.email)}&nombre=${encodeURIComponent(lead.nombre)}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-blue-700 sm:min-h-8">
+        <Banknote aria-hidden className="h-4 w-4" /> Cargar un pago
+      </Link>
+    </div>
   );
 }

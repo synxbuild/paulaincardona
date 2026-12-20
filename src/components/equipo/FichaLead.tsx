@@ -8,7 +8,7 @@ import { CerrarLead, Resultado, type Cierre } from "./CerrarLead";
 import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO } from "./contenido";
 import type { Lead } from "./lead";
 import { promptDe } from "./prompt";
-import { Reservas } from "./Reservas";
+import { PagosAMano, Reservas } from "./Reservas";
 import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Interes, Pastilla, Seccion } from "./piezas";
 
 /** Everything about one lead: what to know before talking on the left, and what to do next on the right. */
@@ -62,6 +62,7 @@ export function FichaLead({
         </div>
         <Resultado lead={lead} onCorregir={setCierre} />
         <Reservas reservas={lead.reservas} />
+        <PagosAMano lead={lead} />
         <Acciones lead={lead} onCerrar={() => setCierre("vendido")} />
       </header>
       <CerrarLead lead={lead} sueltas={sueltas} como={cierre} onSalir={() => setCierre(null)} />

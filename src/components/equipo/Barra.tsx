@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { BarChart3, Bell, LogOut, RefreshCw, Users } from "lucide-react";
+import { Banknote, BarChart3, Bell, LogOut, RefreshCw, Users } from "lucide-react";
 import { salir } from "@/app/equipo/acciones";
 import { CLOSERS, PERFIL, type Closer } from "./contenido";
 import type { Lead } from "./lead";
@@ -13,6 +13,7 @@ import { Avatar, BOTON_CLARO } from "./piezas";
 const PAGINAS = [
   { href: "/equipo", nombre: "Leads", Icono: Users },
   { href: "/equipo/metricas", nombre: "Métricas", Icono: BarChart3 },
+  { href: "/equipo/ingresos", nombre: "Ingresos", Icono: Banknote },
 ] as const;
 
 /** New leads show up by themselves while the panel is on screen, or behind other tabs if notices are on. */

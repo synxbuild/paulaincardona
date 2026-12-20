@@ -30,9 +30,11 @@ export function Resultado({ lead, onCorregir }: { lead: Lead; onCorregir: (como:
       ? `Pago confirmado en Whop el ${lead.pasos.compro}`
       : lead.venta === null
         ? "Falta anotar qué compró"
-        : lead.reservas.length > 0
-          ? "La reserva está confirmada en Whop. La venta se anotó a mano"
-          : "Anotado a mano: en Whop no hay un pago con su mail";
+        : lead.manuales.some((m) => !m.reserva)
+          ? `Pago anotado a mano el ${lead.manuales.find((m) => !m.reserva)?.cuando}`
+          : lead.reservas.length > 0
+            ? `La reserva está confirmada ${lead.reservas.every((r) => r.manual) ? "a mano" : "en Whop"}. La venta se anotó a mano`
+            : "Anotado a mano: en Whop no hay un pago con su mail";
   const Icono = vendido ? BadgeCheck : CircleSlash;
   return (
     <div className={`mt-4 flex items-center gap-3 rounded-lg py-2 pl-3 pr-2 ${vendido ? "bg-emerald-50 text-emerald-950" : "bg-slate-100 text-slate-800"}`}>
@@ -157,7 +159,7 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
           </label>
           {!lead.pasos.compro && sueltas.length > 0 && (
             <details className="mt-4 rounded-lg bg-slate-50 text-sm">
-              <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium text-slate-800">¿Pagó en Whop con otro mail?</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium text-slate-800">¿Pagó con otro mail?</summary>
               <div className="space-y-2 px-3 pb-3">
                 <p className="text-slate-600">Estos pagos no coinciden con ningún lead. Elegí el suyo y queda confirmado en su ficha.</p>
                 {sueltas.map((c) => {
@@ -206,7 +208,7 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
   );
 }
 
-function Opcion({ grupo, elegida, onElegir, children }: { grupo: string; elegida: boolean; onElegir: () => void; children: React.ReactNode }) {
+export function Opcion({ grupo, elegida, onElegir, children }: { grupo: string; elegida: boolean; onElegir: () => void; children: React.ReactNode }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-slate-300 px-3 py-2 text-sm transition-colors hover:bg-slate-50 has-checked:border-blue-600 has-checked:bg-blue-50 has-focus-visible:ring-2 has-focus-visible:ring-blue-600/40">
       <input type="radio" name={grupo} checked={elegida} onChange={onElegir} className="h-4 w-4 shrink-0 accent-blue-600" />
