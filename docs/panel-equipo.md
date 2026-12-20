@@ -4,7 +4,7 @@ El CRM de las ventas: <https://panel.paulaincardona.com>. Cada aplicación de `/
 sus respuestas, de dónde vino, a qué closer le tocó y todo lo que hizo después. Los closers siguen ahí cada lead y
 la pestaña **Métricas** junta todo para decidir.
 
-Quien solo pidió el roadmap de regalo (`/aplicar-roadmap`) queda aparte, en la pestaña **Solo roadmap**: no está en la cola,
+Quien solo pidió el roadmap de regalo (`/aplicar-roadmap`) queda aparte, en **Estado → Solo roadmap**: no está en la cola,
 no avisa y no cuenta en Métricas. Si un closer la contacta o la persona compra, pasa a la lista con las demás.
 
 No usa GoHighLevel. Supabase tiene un plan gratis que alcanza de sobra para esto.
@@ -69,8 +69,9 @@ menú y en la pestaña del navegador. Con **Activar avisos** (en la computadora)
 se esté en otra pestaña.
 
 **La lista.** El buscador encuentra por nombre, mail, teléfono, código o por lo que la persona escribió («deudas»).
-**Para hoy** junta los que tienen el próximo contacto para hoy o vencido. En **Filtros** se elige por inversión,
-interés, closer y origen. Se actualiza sola cada 45 segundos.
+Siempre a la vista, con cuántos hay: **Todos**, **Para hoy** (el próximo contacto es hoy o ya venció), **Compraron** y
+**Reservaron**. Los demás estados, y **Solo roadmap**, se eligen en **Estado**, al lado del buscador. En **Filtros** (el botón con
+las rayitas) se elige por inversión, interés, closer y origen. Se actualiza sola cada 45 segundos.
 
 **La ficha.** Arriba, abrirle el WhatsApp, ver su roadmap o copiar el link para mandárselo. **Copiar para mi IA** arma un
 texto con todo lo que contó, en qué está y qué ofrecemos, para pegar en ChatGPT, Claude o la que se use: pide el primer
@@ -120,24 +121,26 @@ Cada cambio queda en el historial con su fecha. Como la clave es una sola, no di
 - **De dónde vienen:** cuántos entran, abren y envían el formulario, en qué pregunta se van, y qué trajo cada link.
   Cuenta todo desde el primer día.
 
-**Ingresos.** Es la puerta para todo lo que no llega por Whop: Mercado Pago, transferencia, efectivo. En **Ingresos** el closer
+**Ingresos.** La lista de todo lo que se pagó, de Whop y a mano, y la puerta para lo que no llega por Whop: Mercado Pago,
+transferencia, efectivo. Con **Agregar ingreso** el closer
 carga nombre y apellido, mail, WhatsApp, qué pagó (un ticket o una reserva), cuánto (en pesos, con los dólares que son, o en
 dólares), cuándo y cómo pagó, quién lo carga y, si hay, el comprobante (PDF o foto; las fotos se achican solas, máximo 4 MB).
 Al guardar pasa lo mismo que con una venta de Whop: el lead se cierra (o queda en «Falta que pague» si es una reserva), suma a la
-venta, **se manda el mail de compra** (grupo de MailerLite) y **se le da el acceso** en Tiendup. Cada fila muestra «Mail enviado» o
-«Falta el mail», «Acceso dado» o «Falta el acceso», y **Reintentar** hace solo lo que falta, sin repetir un mail ya enviado.
+venta, **se manda el mail de compra** (grupo de MailerLite) y **se le da el acceso** en Tiendup. Cada fila dice «Enviados»
+o qué falta, y **Reintentar** hace solo eso, sin repetir un mail ya enviado. Sin la clave de Tiendup el acceso se da a mano: después se
+toca **Ya se lo di**.
 
 Con **Editar** se corrige cualquier dato de un ingreso cargado a mano, también el comprobante, y la cuenta de su lead se rehace sola. Corregir
 el monto, el nombre, el WhatsApp o la fecha no manda ningún mail. Con **otro ticket** sale el mail de compra de ese ticket. Con **otro mail**
 el pago pasa al lead de ese mail, y ahí se mandan el mail y el acceso; lo que ya recibió el mail anterior se saca a mano en Tiendup y en
 MailerLite. En los campos de plata el punto de los miles se pone solo, y la coma marca los centavos.
 
-Un ingreso que no iba se **anula**: sale de los totales, de la ficha, de las métricas y de la planilla, y queda tachado con su comprobante; el
+Un ingreso que no iba se **anula** desde **Editar**: sale de los totales, de la ficha, de las métricas y de la planilla, y queda tachado con su comprobante; el
 estado del lead no cambia y el mail y el acceso ya dados no se deshacen. Los de Whop no se editan ni se anulan acá. Si ya hay un pago igual de esa persona en la misma semana, pregunta antes de guardarlo. Desde la ficha del lead, **Cargar
 un pago** abre el formulario con su nombre y mail. Los comprobantes están en el Blob privado (`comprobantes/`) y solo se abren con sesión.
 
 **Accesos que terminan.** El ticket de USD 247 dura 3 meses corridos desde el primer pago (el plan en cuotas cuenta desde la primera)
-y nadie lo corta solo. Esa sección lista a quien lo tiene (de Whop o a mano), de la fecha más cercana a la más lejana, sin quien también
+y nadie lo corta solo. Esa sección, debajo de la lista de **Ingresos** (o arriba, si hay alguien para cortar), muestra a quien lo tiene (de Whop o a mano), de la fecha más cercana a la más lejana, sin quien también
 compró el 777 o el 1997. Los que terminan en 7 días o ya terminaron dicen «Cortar en Tiendup»: se saca el acceso allá y se toca
 **Ya lo corté** (hay **Deshacer** en «Ya cortados»). La fecha también está en la ficha.
 

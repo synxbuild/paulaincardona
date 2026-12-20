@@ -70,8 +70,8 @@ export function FichaLead({
       <CerrarLead lead={lead} sueltas={sueltas} como={cierre} onSalir={() => setCierre(null)} />
 
       {/* Two columns on a wide screen. Below that, the order of a call: what they said, what to do, and then the detail. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-3 sm:p-6 @min-[50rem]:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="contents @min-[50rem]:block @min-[50rem]:space-y-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-3 sm:p-6 @min-[47rem]:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="contents @min-[47rem]:block @min-[47rem]:space-y-4">
           <div className="order-1">
             <Seccion titulo="Con sus palabras">
               <div className="space-y-5">
@@ -107,7 +107,7 @@ export function FichaLead({
           </div>
         </div>
 
-        <div className="contents @min-[50rem]:block @min-[50rem]:space-y-4">
+        <div className="contents @min-[47rem]:block @min-[47rem]:space-y-4">
           <div className="order-2">
             <Seguimiento lead={lead} onCerrar={setCierre} />
           </div>

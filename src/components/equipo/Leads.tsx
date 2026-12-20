@@ -19,15 +19,15 @@ type Vista = "todos" | "hoy" | "reservas" | "roadmap" | Estado;
 type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string };
 const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "" };
 
-/** Who bought and who reserved go first, where they are seen without sliding; the rest, in the order they are worked. */
+/** The four that are looked at all day, always in sight. */
 const VISTAS: [Vista, string][] = [
   ["todos", "Todos"],
   ["hoy", "Para hoy"],
   ["compro", "Compraron"],
   ["reservas", "Reservaron"],
-  ...(Object.entries(ESTADOS) as [Estado, string][]).filter(([id]) => id !== "compro"),
-  ["roadmap", "Solo roadmap"],
 ];
+/** The rest, in the order they are worked. */
+const OTRAS_VISTAS: [Vista, string][] = [...(Object.entries(ESTADOS) as [Estado, string][]).filter(([id]) => id !== "compro"), ["roadmap", "Solo roadmap"]];
 
 const paraHoy = (lead: Lead) => lead.proximo !== null && lead.proximo.urgencia !== "despues";
 /** Who only asked for the gift has a tab of her own: the others are for who applied. */
@@ -114,6 +114,9 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
   const sinFicha = sueltas.flatMap((c) => reservaDe(c) ?? []).filter((r) => palabras.every((p) => plano(r.email).includes(p)));
   const reservasSueltas = vista === "reservas" ? sinFicha : [];
 
+  const cuantosEn = (cual: Vista) => base.filter((l) => enVista(l, cual)).length + (cual === "reservas" ? sinFicha.length : 0);
+  const otra = OTRAS_VISTAS.some(([cual]) => cual === vista) ? vista : "";
+
   const limpiar = () => {
     setVista("todos");
     setFiltros(SIN_FILTROS);
@@ -121,8 +124,8 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
   };
 
   return (
-    <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] 2xl:grid-cols-[24rem_minmax(0,1fr)]">
-      <div className={`min-h-0 flex-col border-r border-slate-200 bg-white ${abierto ? "hidden lg:flex" : "flex"}`}>
+    <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[clamp(24rem,100%-50rem,34rem)_minmax(0,1fr)]">
+      <div className={`@container min-h-0 flex-col border-r border-slate-200 bg-white ${abierto ? "hidden lg:flex" : "flex"}`}>
         <div className="space-y-2 p-3 pb-2">
           {mio && (
             <div role="group" aria-label="De quién" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
@@ -158,16 +161,31 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
             </div>
           )}
           <div className="flex gap-2">
-            <label className="relative min-w-0 grow">
-              <span className="sr-only">Buscar leads</span>
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Buscar por nombre, mail o teléfono</span>
               <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
                 type="search"
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
-                placeholder="Nombre o teléfono"
+                placeholder="Buscar"
                 className={`${CAMPO} ${ALTO} pl-9`}
               />
+            </label>
+            <label className="w-32 shrink-0 @md:w-40">
+              <span className="sr-only">Estado</span>
+              <select
+                value={otra}
+                onChange={(e) => setVista((e.target.value || "todos") as Vista)}
+                className={`${CAMPO} ${ALTO} ${otra ? "border-blue-600 bg-blue-50 font-medium text-blue-800" : ""}`}
+              >
+                <option value="">Estado</option>
+                {OTRAS_VISTAS.map(([cual, nombre]) => (
+                  <option key={cual} value={cual}>
+                    {nombre} ({cuantosEn(cual)})
+                  </option>
+                ))}
+              </select>
             </label>
             <button
               type="button"
@@ -177,7 +195,8 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
               className={`${ALTO} inline-flex items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors ${activos ? "border-blue-600 bg-blue-50 text-blue-800" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}
             >
               <SlidersHorizontal aria-hidden className="h-4 w-4" />
-              Filtros{activos ? ` (${activos})` : ""}
+              <span className="@max-md:sr-only">Filtros</span>
+              {activos > 0 && <span className="tabular-nums">{activos}</span>}
             </button>
           </div>
           <div id="mas-filtros" hidden={!verFiltros} className="space-y-2 rounded-lg bg-slate-50 p-3">
@@ -220,16 +239,16 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
           </div>
         </div>
 
-        <div role="group" aria-label="Estado" className="relative flex shrink-0 gap-1.5 overflow-x-auto border-b border-slate-200 px-3 pb-3 [scrollbar-width:none]">
+        <div role="group" aria-label="Qué leads ver" className="grid shrink-0 grid-cols-4 gap-1.5 border-b border-slate-200 px-3 pb-3">
           {VISTAS.map(([id, nombre]) => (
             <button
               key={id}
               type="button"
               aria-pressed={vista === id}
               onClick={() => setVista(id)}
-              className="min-h-10 shrink-0 whitespace-nowrap rounded-full border border-slate-200 px-3 text-sm text-slate-700 transition-colors hover:bg-slate-50 aria-pressed:border-slate-900 aria-pressed:bg-slate-900 aria-pressed:text-white sm:min-h-8"
+              className="min-w-0 rounded-lg border border-slate-200 px-1 py-1.5 text-center text-xs text-slate-600 transition-colors hover:bg-slate-50 aria-pressed:border-slate-900 aria-pressed:bg-slate-900 aria-pressed:text-white"
             >
-              {nombre} <span className="tabular-nums opacity-70">{base.filter((l) => enVista(l, id)).length + (id === "reservas" ? sinFicha.length : 0)}</span>
+              <span className="block text-base font-semibold leading-tight tabular-nums">{cuantosEn(id)}</span> {nombre}
             </button>
           ))}
         </div>

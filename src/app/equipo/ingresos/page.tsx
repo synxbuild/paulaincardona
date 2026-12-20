@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Every payment, from Whop and loaded by hand, and the form to load the ones that did not come through Whop. Setup: docs/panel-equipo.md
+// Every payment, from Whop and loaded by hand, and the way to add the ones that did not come through Whop. Setup: docs/panel-equipo.md
 export default function IngresosPage({ searchParams }: PageProps<"/equipo/ingresos">) {
   return (
     <Suspense fallback={<div aria-hidden className="min-h-dvh" />}>
@@ -35,18 +35,23 @@ async function Contenido({ buscar }: { buscar: PageProps<"/equipo/ingresos">["se
   const telefonos = new Map((fichas ?? []).map((f) => [f.id, f.telefono]));
   // The sheet of a lead sends her mail, name and phone here already filled in.
   const { email, nombre, telefono } = await buscar;
+  const inicial = {
+    emailInicial: (typeof email === "string" && leerCorreo(email)) || "",
+    telefonoInicial: (typeof telefono === "string" && leerTelefono(telefono)) || "",
+    nombreInicial: typeof nombre === "string" ? nombre.slice(0, 100) : "",
+  };
   return (
     <div className="flex h-dvh flex-col md:flex-row">
       <Barra sinAtender={leads?.filter((l) => l.programa && l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
       <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
         <Ingresos
+          // Another person, another form.
+          key={Object.values(inicial).join("|")}
           filas={ingresos?.map((c) => armarFila(c, nombres, telefonos)) ?? null}
           terminan={armarVencimientos(compras ?? [], nombres, dia)}
           tiendup={tiendupConfigurado()}
           hoy={dia}
-          emailInicial={(typeof email === "string" && leerCorreo(email)) || ""}
-          telefonoInicial={(typeof telefono === "string" && leerTelefono(telefono)) || ""}
-          nombreInicial={typeof nombre === "string" ? nombre.slice(0, 100) : ""}
+          {...inicial}
         />
       </div>
     </div>

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { FileText, Paperclip, Search, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
+import { Check, FileText, MessageCircle, Paperclip, Plus, Search, X } from "lucide-react";
 import { anularIngreso, cortarAcceso, marcarAccesoDado, reintentarEntrega } from "@/app/equipo/acciones";
 import { CampoMonto } from "./CampoMonto";
 import { Opcion } from "./CerrarLead";
@@ -11,7 +11,7 @@ import { CLOSERS, TICKETS, enPesos, type Closer, type Ticket } from "./contenido
 import { LIMITE_ARCHIVO, MEDIOS, leerCorreo, montoEnCampo, type Entrega, type FilaIngreso, type Medio, type Que, type RespuestaIngreso } from "./ingreso";
 import type { FilaVencimiento } from "./vencimientos";
 import { closerDelPerfil, usePerfil } from "./perfil";
-import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Seccion, Vacio } from "./piezas";
+import { ALTO, BOTON, BOTON_CLARO, CAMPO, Vacio } from "./piezas";
 
 const DOLARES = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
 /** Photos are shrunk before they go up: a phone photo is 4 MB or more, and a receipt does not need it. */
@@ -67,7 +67,9 @@ async function preparar(archivo: File): Promise<{ archivo: File } | { error: str
 
 const tamano = (bytes: number) => (bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`);
 
-/** Payments that did not come through Whop: the form to load them, and below it every payment, from Whop and by hand. */
+type Aviso = { texto: string; mal: boolean };
+
+/** Every payment, from Whop and by hand. Adding one and correcting one open over the list: the list is the screen. */
 export function Ingresos({
   filas,
   terminan,
@@ -86,21 +88,219 @@ export function Ingresos({
   nombreInicial: string;
   telefonoInicial: string;
 }) {
+  const vieneConDatos = Boolean(emailInicial || nombreInicial || telefonoInicial);
+  const [agregando, setAgregando] = useState(vieneConDatos);
+  const [visita, setVisita] = useState(0);
+  const [editando, setEditando] = useState<FilaIngreso | null>(null);
+  const [aAnular, setAAnular] = useState<FilaIngreso | null>(null);
+  const [aviso, setAviso] = useState<Aviso | null>(null);
+  const [texto, setTexto] = useState("");
+  // Here and not in the form: while a payment is being saved its window stays open, so the answer is always seen.
+  const guardado = useTransition();
+  const [guardando] = guardado;
+
+  // Whoever comes from the sheet of a lead finds the form open with her data. The router keeps this screen alive
+  // when leaving it, so on the way out it goes back to how it started: coming again from the same lead works too.
+  useEffect(() => {
+    if (!vieneConDatos) return;
+    return () => {
+      setAgregando(true);
+      setVisita((n) => n + 1);
+    };
+  }, [vieneConDatos]);
+
+  const palabras = plano(texto).split(/\s+/).filter(Boolean);
+  const visibles = (filas ?? []).filter((f) => {
+    const datos = plano(`${f.email} ${f.nombre} ${f.lead?.nombre ?? ""} ${f.telefono}`);
+    return palabras.every((p) => datos.includes(p));
+  });
+  const aMano = !tiendup && visibles.some((f) => f.editar && !f.acceso);
+  const hayQueCortar = terminan.some((f) => f.urgente && !f.cortada);
+
   return (
-    <main className="@container mx-auto w-full min-w-0 max-w-5xl space-y-6 p-4 pb-16 sm:p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Ingresos</h1>
-      <Seccion titulo="Ingreso manual">
-        <p className="mb-5 max-w-xl text-sm text-slate-600">Para lo que se pagó por Mercado Pago, transferencia, efectivo… Lo que llega por Whop se anota solo.</p>
-        <Formulario hoy={hoy} emailInicial={emailInicial} nombreInicial={nombreInicial} telefonoInicial={telefonoInicial} />
-      </Seccion>
-      <Terminan filas={terminan} />
-      <Lista filas={filas} tiendup={tiendup} hoy={hoy} />
+    <main className="@container w-full min-w-0 space-y-4 p-4 pb-16 sm:p-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-2xl font-semibold tracking-tight">
+          Ingresos {filas && <span className="ml-1 text-base font-normal tabular-nums tracking-normal text-slate-500">{filas.length}</span>}
+        </h1>
+        <label className="relative w-full @max-2xl:order-last @2xl:w-72">
+          <span className="sr-only">Buscar por nombre, mail o teléfono</span>
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Nombre o mail" className={`${CAMPO} ${ALTO} pl-9`} />
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            setAviso(null);
+            setAgregando(true);
+          }}
+          className={`${BOTON} bg-blue-600 text-white hover:bg-blue-700`}
+        >
+          <Plus aria-hidden className="h-4 w-4" /> Agregar ingreso
+        </button>
+      </div>
+
+      {/* In sight also for whoever was correcting something far down the list. */}
+      <div role="status" className="sticky top-3 z-10 empty:hidden">
+        {aviso && (
+          <p className={`flex items-center gap-3 rounded-lg py-1 pl-4 pr-1 text-sm font-medium shadow-sm ${aviso.mal ? "bg-amber-50 text-amber-950" : "bg-emerald-50 text-emerald-950"}`}>
+            <span className="min-w-0 grow py-2">{aviso.texto}</span>
+            <button type="button" onClick={() => setAviso(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-black/5 sm:h-9 sm:w-9">
+              <X aria-hidden className="h-4 w-4" />
+              <span className="sr-only">Cerrar el aviso</span>
+            </button>
+          </p>
+        )}
+      </div>
+
+      {hayQueCortar && <Terminan filas={terminan} />}
+
+      {!filas ? (
+        <Vacio titulo="No se pudo leer la lista" texto="Probá de nuevo en unos segundos. No se perdió nada." />
+      ) : (
+        <section aria-label="Todos los ingresos" className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          {aMano && <p className="border-b border-slate-100 px-4 py-2.5 text-sm text-slate-600">El acceso se da a mano en Tiendup. Cuando lo des, tocá «Ya se lo di».</p>}
+          {visibles.length === 0 ? (
+            <Vacio
+              titulo={filas.length === 0 ? "Todavía no hay ingresos" : "Nada con esa búsqueda"}
+              texto={filas.length === 0 ? "Los de Whop aparecen solos. Los otros se suman con «Agregar ingreso»." : "Probá con otro mail o nombre."}
+            />
+          ) : (
+            <>
+              <div aria-hidden className={`hidden border-b border-slate-200 px-4 py-2.5 text-sm text-slate-500 @4xl:grid ${COLUMNAS}`}>
+                <span>Quién pagó</span>
+                <span>Qué pagó</span>
+                <span>Cuándo y cómo</span>
+                <span>Mail y acceso</span>
+              </div>
+              <ul className="divide-y divide-slate-100">
+                {visibles.map((f) => (
+                  <Fila key={f.pago} fila={f} tiendup={tiendup} onEditar={() => setEditando(f)} />
+                ))}
+              </ul>
+            </>
+          )}
+          {filas.length >= 1000 && <p className="border-t border-slate-100 px-4 py-2.5 text-sm text-slate-600">Se muestran los 1.000 más nuevos.</p>}
+        </section>
+      )}
+
+      {!hayQueCortar && terminan.length > 0 && <Terminan filas={terminan} />}
+
+      {/* Always there, so closing it by mistake does not lose what was written. */}
+      <Ventana titulo="Agregar ingreso" salir="Cerrar" abierta={agregando} fija={guardando} onSalir={() => setAgregando(false)}>
+        <Formulario
+          key={visita}
+          hoy={hoy}
+          tiendup={tiendup}
+          guardado={guardado}
+          emailInicial={emailInicial}
+          nombreInicial={nombreInicial}
+          telefonoInicial={telefonoInicial}
+          onListo={(nuevo) => {
+            setAviso(nuevo);
+            setAgregando(false);
+          }}
+        />
+      </Ventana>
+      <Ventana titulo="Editar ingreso" salir="Salir sin guardar" abierta={editando !== null} fija={guardando} onSalir={() => setEditando(null)}>
+        {editando && (
+          <Formulario
+            key={editando.pago}
+            hoy={hoy}
+            tiendup={tiendup}
+            guardado={guardado}
+            emailInicial={editando.email}
+            nombreInicial={editando.nombre}
+            telefonoInicial={editando.telefono}
+            corregir={{
+              fila: editando,
+              onAnular: () => {
+                setAAnular(editando);
+                setEditando(null);
+              },
+            }}
+            onListo={(nuevo) => {
+              setAviso(nuevo);
+              setEditando(null);
+            }}
+          />
+        )}
+      </Ventana>
+      <Ventana chica titulo="¿Anular este ingreso?" salir="Salir sin anular" abierta={aAnular !== null} onSalir={() => setAAnular(null)}>
+        {aAnular && <Anular key={aAnular.pago} fila={aAnular} onSalir={() => setAAnular(null)} />}
+      </Ventana>
     </main>
   );
 }
 
+const SOLA = "sola";
+
+/** A window over the page. On the phone, the ones with a form take the whole screen. */
+function Ventana({
+  titulo,
+  salir,
+  abierta,
+  chica = false,
+  fija = false,
+  onSalir,
+  children,
+}: {
+  titulo: string;
+  /** What leaving means, for whoever does not see the X. */
+  salir: string;
+  abierta: boolean;
+  chica?: boolean;
+  /** It cannot be closed for now. */
+  fija?: boolean;
+  onSalir: () => void;
+  children: ReactNode;
+}) {
+  const ventana = useRef<HTMLDialogElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!abierta) return;
+    const esta = ventana.current;
+    if (!esta) return;
+    esta.returnValue = "";
+    esta.showModal();
+    // Also when leaving the screen: the router keeps it alive, and an open window would block the next one.
+    return () => esta.close(SOLA);
+  }, [abierta]);
+
+  return (
+    <dialog
+      ref={ventana}
+      aria-labelledby={id}
+      onCancel={(e) => {
+        if (fija) e.preventDefault();
+      }}
+      onClose={(e) => {
+        // Only when the person closed it.
+        if (!e.currentTarget.open && e.currentTarget.returnValue !== SOLA) onSalir();
+      }}
+      className={`m-auto overflow-y-auto overscroll-contain bg-white text-slate-900 backdrop:bg-slate-900/50 ${
+        chica
+          ? "max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] rounded-xl"
+          : "max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none sm:max-h-[calc(100dvh-2rem)] sm:w-[min(46rem,calc(100vw-2rem))] sm:rounded-xl"
+      }`}
+    >
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white px-5 pb-3 pt-4">
+        <h2 id={id} className="text-xl font-semibold tracking-tight">
+          {titulo}
+        </h2>
+        <button type="button" disabled={fija} onClick={onSalir} className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-50">
+          <X aria-hidden className="h-5 w-5" />
+          <span className="sr-only">{salir}</span>
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+
 /** What happened with the mail and the access, in plain words. */
-function contarEntrega(entrega: Entrega | null): { texto: string; mal: boolean } {
+function contarEntrega(entrega: Entrega | null): Aviso {
   if (!entrega) return { texto: "No se pudo comprobar el mail ni el acceso: tocá «Reintentar» en la lista.", mal: true };
   const mail = { hecho: "Mail de compra enviado.", fallo: "No se pudo mandar el mail: tocá «Reintentar» en la lista.", "sin-configurar": "El mail todavía no está configurado para esto." }[entrega.mail];
   const acceso = {
@@ -114,21 +314,28 @@ function contarEntrega(entrega: Entrega | null): { texto: string; mal: boolean }
 /** Loads a payment or, with «corregir», changes one that is already in the list. */
 function Formulario({
   hoy,
+  tiendup,
+  guardado: [guardando, guardar],
   emailInicial,
   nombreInicial,
   telefonoInicial,
   corregir,
+  onListo,
 }: {
   hoy: string;
+  tiendup: boolean;
+  guardado: ReturnType<typeof useTransition>;
   emailInicial: string;
   nombreInicial: string;
   telefonoInicial: string;
-  corregir?: { fila: FilaIngreso; onListo: () => void };
+  corregir?: { fila: FilaIngreso; onAnular: () => void };
+  /** Saved: what happened, to say it over the list. */
+  onListo: (aviso: Aviso) => void;
 }) {
   const router = useRouter();
   const fila = corregir?.fila;
   const previo = fila?.editar;
-  const campoArchivo = useId();
+  const campoMonto = useId();
   const [id, setId] = useState(() => fila?.pago.replace("manual-", "") ?? nuevoId());
   const [email, setEmail] = useState(emailInicial);
   const [nombre, setNombre] = useState(nombreInicial);
@@ -148,8 +355,6 @@ function Formulario({
   const [vuelta, setVuelta] = useState(0);
   const [preparando, setPreparando] = useState(false);
   const [falla, setFalla] = useState("");
-  const [aviso, setAviso] = useState<{ texto: string; mal: boolean } | null>(null);
-  const [guardando, guardar] = useTransition();
   // A reservation is always in pesos.
   const moneda = que === "reserva" ? "ars" : pagoEn;
   const pideEquivalente = moneda === "ars" && que !== "";
@@ -186,7 +391,6 @@ function Formulario({
     e.preventDefault();
     if (!listo || guardando || preparando) return;
     setFalla("");
-    setAviso(null);
     const datos = new FormData();
     datos.set("id", id);
     datos.set("email", email);
@@ -211,14 +415,13 @@ function Formulario({
           setRepetido(Boolean(cuerpo && !cuerpo.ok && cuerpo.repetido));
           return;
         }
-        if (corregir) {
-          router.refresh();
-          if (cuerpo.sinTelefono) setFalla("Se guardó todo menos el WhatsApp: falta actualizar la base de datos.");
-          else corregir.onListo();
-          return;
-        }
-        const { texto, mal } = contarEntrega(cuerpo.entrega);
-        setAviso({ texto: `${cuerpo.lead ? `Guardado. Quedó en el lead de ${cuerpo.lead}.` : "Guardado. Ese mail no tiene un lead, así que queda suelto en la lista."}${cuerpo.sinTelefono ? " El WhatsApp no se guardó: falta actualizar la base de datos." : ""} ${texto}`, mal: mal || cuerpo.sinTelefono });
+        router.refresh();
+        // «null» after a correction that had nothing to send is not a failure.
+        const entrega = !corregir || otroMail || otroTicket || cuerpo.entrega ? contarEntrega(cuerpo.entrega) : null;
+        const donde = corregir ? "Cambios guardados." : cuerpo.lead ? `Guardado en el lead de ${cuerpo.lead}.` : "Guardado. Ese mail no tiene un lead: queda suelto en la lista.";
+        const sinTelefono = cuerpo.sinTelefono && "El WhatsApp no se guardó: falta actualizar la base de datos.";
+        onListo({ texto: [donde, sinTelefono, entrega?.texto].filter(Boolean).join(" "), mal: cuerpo.sinTelefono || Boolean(entrega?.mal) });
+        if (corregir) return;
         // The next payment is another form: it gets its own id.
         setId(nuevoId());
         setEmail("");
@@ -232,7 +435,6 @@ function Formulario({
         setRepetido(false);
         setArchivo(null);
         setVuelta((n) => n + 1);
-        router.refresh();
       } catch {
         // Nothing arrived, or the answer did not: sending it again with the same id never saves it twice.
         setFalla("No se pudo conectar. Probá de nuevo: no se va a guardar dos veces.");
@@ -241,310 +443,261 @@ function Formulario({
   }
 
   return (
-    <form onSubmit={enviar} onChange={() => setRepetido(false)} className="max-w-xl space-y-5">
-      <label className="block">
-        <span className="text-sm text-slate-600">Nombre y apellido</span>
-        <input
-          type="text"
-          autoComplete="off"
-          required
-          maxLength={100}
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          placeholder="Ana López"
-          className={`${CAMPO} ${ALTO} mt-1`}
-        />
-      </label>
+    <form onSubmit={enviar} onChange={() => setRepetido(false)}>
+      <div className="space-y-6 px-5 pb-6 pt-1">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo nombre="Nombre y apellido">
+            <input type="text" autoComplete="off" required maxLength={100} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ana López" className={`${CAMPO} ${ALTO}`} />
+          </Campo>
+          <Campo nombre="WhatsApp, con código de área">
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              required
+              maxLength={30}
+              value={telefono}
+              onChange={(e) => setTelefono(e.target.value)}
+              placeholder="11 2345-6789, o +34… si es de afuera"
+              className={`${CAMPO} ${ALTO}`}
+            />
+          </Campo>
+          <Campo nombre="Mail de quien pagó" ancho="sm:col-span-2">
+            <input
+              type="email"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nombre@mail.com"
+              className={`${CAMPO} ${ALTO}`}
+            />
+          </Campo>
+        </div>
 
-      <label className="block">
-        <span className="text-sm text-slate-600">Mail de quien pagó</span>
-        <input
-          type="email"
-          inputMode="email"
-          autoCapitalize="none"
-          autoCorrect="off"
-          autoComplete="off"
-          spellCheck={false}
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="nombre@mail.com"
-          className={`${CAMPO} ${ALTO} mt-1`}
-        />
-      </label>
-
-      <label className="block">
-        <span className="text-sm text-slate-600">WhatsApp</span>
-        <input
-          type="tel"
-          inputMode="tel"
-          autoComplete="off"
-          required
-          maxLength={30}
-          value={telefono}
-          onChange={(e) => setTelefono(e.target.value)}
-          placeholder="11 2345-6789"
-          className={`${CAMPO} ${ALTO} mt-1`}
-        />
-        <span className="mt-1 block text-sm text-slate-600">Con código de área. Si es de otro país, empezá con + y el código del país.</span>
-      </label>
-
-      <fieldset>
-        <legend className="text-sm text-slate-600">Qué pagó</legend>
-        <div className="mt-2 space-y-2">
-          {(Object.entries(TICKETS) as [Ticket, (typeof TICKETS)[Ticket]][]).map(([ticket, { nombre, detalle, precio }]) => (
-            <Opcion
-              key={ticket}
-              grupo="que"
-              elegida={que === ticket}
-              onElegir={() => elegir(ticket, pagoEn)}
-            >
+        <fieldset>
+          <legend className="text-sm text-slate-600">Qué pagó</legend>
+          <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+            {(Object.entries(TICKETS) as [Ticket, (typeof TICKETS)[Ticket]][]).map(([ticket, { nombre, detalle, precio }]) => (
+              <Opcion key={ticket} grupo="que" elegida={que === ticket} onElegir={() => elegir(ticket, pagoEn)}>
+                <span className="min-w-0 grow">
+                  <span className="block font-medium">{nombre}</span>
+                  <span className="block text-slate-600">{detalle}</span>
+                </span>
+                <span className="shrink-0 font-semibold tabular-nums">USD {DOLARES.format(precio)}</span>
+              </Opcion>
+            ))}
+            <Opcion grupo="que" elegida={que === "reserva"} onElegir={() => elegir("reserva", "ars")}>
               <span className="min-w-0 grow">
-                <span className="block font-medium">{nombre}</span>
-                <span className="block text-slate-600">{detalle}</span>
+                <span className="block font-medium">Reserva</span>
+                <span className="block text-slate-600">Para guardar su lugar, en pesos</span>
               </span>
-              <span className="shrink-0 font-semibold tabular-nums">USD {DOLARES.format(precio)}</span>
             </Opcion>
-          ))}
-          <Opcion grupo="que" elegida={que === "reserva"} onElegir={() => elegir("reserva", "ars")}>
-            <span className="min-w-0 grow">
-              <span className="block font-medium">Reserva</span>
-              <span className="block text-slate-600">Para guardar su lugar, en pesos. No suma a lo vendido hasta que paga el ticket</span>
-            </span>
-          </Opcion>
-        </div>
-      </fieldset>
+          </div>
+        </fieldset>
 
-      <div>
-        <div role="group" aria-label="Moneda" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
-          {(
-            [
-              ["ars", "Pesos"],
-              ["usd", "Dólares"],
-            ] as const
-          ).map(([id, nombre]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={moneda === id}
-              disabled={que === "reserva" && id === "usd"}
-              onClick={() => (que === "" ? setPagoEn(id) : elegir(que, id))}
-              className="min-h-11 rounded-md text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-50 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm"
-            >
-              {nombre}
-            </button>
-          ))}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor={campoMonto} className="mb-1 block text-sm text-slate-600">
+              Cuánto pagó, en {moneda === "usd" ? "dólares" : "pesos"}
+            </label>
+            <div className="flex gap-2">
+              <CampoMonto id={campoMonto} valor={monto} onCambio={setMonto} placeholder={moneda === "usd" ? "777" : "150.000"} className={`${CAMPO} ${ALTO} min-w-0`} />
+              <div role="group" aria-label="Moneda" className="flex shrink-0 gap-1 rounded-lg bg-slate-100 p-1">
+                {(
+                  [
+                    ["ars", "Pesos"],
+                    ["usd", "Dólares"],
+                  ] as const
+                ).map(([id, nombre]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={moneda === id}
+                    disabled={que === "reserva" && id === "usd"}
+                    onClick={() => (que === "" ? setPagoEn(id) : elegir(que, id))}
+                    className="rounded-md px-2.5 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-50 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm"
+                  >
+                    {nombre}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          {pideEquivalente && (
+            <Campo nombre="Cuántos dólares son" ayuda={que === "reserva" ? "Lo que valían ese día." : "Si pagó solo una parte, poné cuántos dólares son."}>
+              <CampoMonto valor={equivalente} onCambio={setEquivalente} placeholder="187" className={`${CAMPO} ${ALTO}`} />
+            </Campo>
+          )}
         </div>
-        <label className="mt-3 block">
-          <span className="text-sm text-slate-600">Cuánto pagó, en {moneda === "usd" ? "dólares" : "pesos"}</span>
-          <CampoMonto valor={monto} onCambio={setMonto} placeholder={moneda === "usd" ? "Por ejemplo: 777" : "Por ejemplo: 150.000"} className={`${CAMPO} ${ALTO} mt-1`} />
-        </label>
-        {pideEquivalente && (
-          <label className="mt-3 block">
-            <span className="text-sm text-slate-600">Cuántos dólares son</span>
-            <CampoMonto valor={equivalente} onCambio={setEquivalente} placeholder="Por ejemplo: 187" className={`${CAMPO} ${ALTO} mt-1`} />
-            <span className="mt-1 block text-sm text-slate-600">{que === "reserva" ? "El panel suma todo en dólares: poné lo que valía ese día." : "Si pagó el ticket completo, dejá el precio. Si pagó una parte, poné cuántos dólares son."}</span>
-          </label>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Campo nombre="Cuándo pagó">
+            <input type="date" required max={hoy} value={cuando || hoy} onChange={(e) => setCuando(e.target.value)} className={`${CAMPO} ${ALTO}`} />
+          </Campo>
+          <Campo nombre="Cómo pagó">
+            <select value={medio} onChange={(e) => setMedio(e.target.value as Medio | "")} className={`${CAMPO} ${ALTO}`}>
+              <option value="">Elegí una opción</option>
+              {Object.entries(MEDIOS).map(([cual, texto]) => (
+                <option key={cual} value={cual}>
+                  {texto}
+                </option>
+              ))}
+            </select>
+          </Campo>
+          <Campo nombre="Quién lo carga">
+            <select value={closer} onChange={(e) => setElegido(e.target.value as Closer | "")} className={`${CAMPO} ${ALTO}`}>
+              <option value="">Elegí tu nombre</option>
+              {Object.entries(CLOSERS).map(([cual, nombre]) => (
+                <option key={cual} value={cual}>
+                  {nombre}
+                </option>
+              ))}
+            </select>
+          </Campo>
+        </div>
+
+        <div>
+          <Campo nombre="Comprobante, en PDF o foto" ayuda={fila?.comprobante ? "Ya tiene uno. Si adjuntás otro, lo reemplaza." : undefined}>
+            <input
+              key={vuelta}
+              type="file"
+              accept="application/pdf,image/*"
+              onChange={(e) => void elegirArchivo(e.target.files?.[0])}
+              className={`${CAMPO} ${ALTO} cursor-pointer py-1 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-800 max-sm:py-1.5`}
+            />
+          </Campo>
+          <p role="status" className="mt-1 flex items-center gap-1.5 text-sm text-slate-600 empty:hidden">
+            {preparando ? (
+              "Preparando el archivo…"
+            ) : archivo ? (
+              <>
+                <Paperclip aria-hidden className="h-4 w-4 shrink-0" /> Listo para guardar: {tamano(archivo.size)}
+              </>
+            ) : null}
+          </p>
+        </div>
+      </div>
+
+      {/* What saving does, next to the button that does it. */}
+      <div className="sticky bottom-0 border-t border-slate-200 bg-white px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {falla && (
+          <p role="alert" className="mb-3 text-sm font-medium text-red-700">
+            {falla}
+          </p>
         )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className={`min-w-0 grow basis-64 text-sm ${fila && !otroMail && !otroTicket ? "text-slate-600" : "text-amber-900"}`}>
+            {!fila
+              ? `Al guardar le llega el mail de compra${tiendup ? " y el acceso al curso" : ""}: revisá que el mail esté bien escrito.`
+              : otroMail
+                ? "Al guardar, el mail de compra y el acceso van al mail nuevo. Al anterior sacale el acceso a mano en Tiendup."
+                : otroTicket
+                  ? "Al guardar se le manda el mail de compra de lo que elegiste ahora."
+                  : "Este cambio no le manda ningún mail."}
+          </p>
+          {corregir && (
+            <button type="button" disabled={guardando} onClick={corregir.onAnular} className={`${BOTON} text-red-700 hover:bg-red-50`}>
+              Anular
+            </button>
+          )}
+          <button type="submit" disabled={!listo || guardando || preparando} className={`${BOTON} grow bg-blue-600 text-white hover:bg-blue-700 sm:grow-0`}>
+            {guardando ? "Guardando…" : repetido ? "Guardar igual" : fila ? "Guardar cambios" : "Guardar ingreso"}
+          </button>
+        </div>
       </div>
-
-      <label className="block">
-        <span className="text-sm text-slate-600">Cuándo pagó</span>
-        <input type="date" required max={hoy} value={cuando || hoy} onChange={(e) => setCuando(e.target.value)} className={`${CAMPO} ${ALTO} mt-1`} />
-      </label>
-
-      <label className="block">
-        <span className="text-sm text-slate-600">Cómo pagó</span>
-        <select value={medio} onChange={(e) => setMedio(e.target.value as Medio | "")} className={`${CAMPO} ${ALTO} mt-1`}>
-          <option value="">Elegí una opción</option>
-          {Object.entries(MEDIOS).map(([cual, texto]) => (
-            <option key={cual} value={cual}>
-              {texto}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="block">
-        <span className="text-sm text-slate-600">Quién lo carga</span>
-        <select value={closer} onChange={(e) => setElegido(e.target.value as Closer | "")} className={`${CAMPO} ${ALTO} mt-1`}>
-          <option value="">Elegí tu nombre</option>
-          {Object.entries(CLOSERS).map(([cual, nombre]) => (
-            <option key={cual} value={cual}>
-              {nombre}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <div>
-        <label htmlFor={campoArchivo} className="text-sm font-medium text-slate-900">
-          Comprobante
-        </label>
-        <p className="mt-0.5 text-sm text-slate-600">
-          {fila?.comprobante ? "Ya tiene uno. Si adjuntás otro, lo reemplaza." : "Adjuntalo: queda guardado y se puede abrir cuando haga falta."} PDF, o foto o captura.
-        </p>
-        <input
-          key={vuelta}
-          id={campoArchivo}
-          type="file"
-          accept="application/pdf,image/*"
-          onChange={(e) => void elegirArchivo(e.target.files?.[0])}
-          className={`${CAMPO} ${ALTO} mt-2 cursor-pointer py-1.5 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-800`}
-        />
-        <p role="status" className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600">
-          {preparando ? (
-            "Preparando el archivo…"
-          ) : archivo ? (
-            <>
-              <Paperclip aria-hidden className="h-4 w-4 shrink-0" /> Listo para guardar: {tamano(archivo.size)}
-            </>
-          ) : null}
-        </p>
-      </div>
-
-      <p className={`rounded-lg px-3 py-2 text-sm ${fila && !otroMail && !otroTicket ? "bg-slate-50 text-slate-700" : "bg-amber-50 text-amber-950"}`}>
-        {!fila
-          ? "Al guardar se manda el mail de compra a ese mail y se le da el acceso al curso. Revisá que esté bien escrito."
-          : otroMail
-            ? "Al guardar se manda el mail de compra al mail nuevo y se le da el acceso. Lo que ya recibió el mail anterior no se deshace: sacale el acceso a mano en Tiendup."
-            : otroTicket
-              ? "Al guardar se le manda el mail de compra de lo que elegiste ahora."
-              : "Este cambio no le manda ningún mail."}
-      </p>
-
-      {falla && (
-        <p role="alert" className="text-sm font-medium text-red-700">
-          {falla}
-        </p>
-      )}
-      {aviso && (
-        <p role="status" className={`text-sm font-medium ${aviso.mal ? "text-amber-900" : "text-emerald-800"}`}>
-          {aviso.texto}
-        </p>
-      )}
-      <button type="submit" disabled={!listo || guardando || preparando} className={`${BOTON} w-full bg-blue-600 text-white hover:bg-blue-700 sm:w-auto`}>
-        {guardando ? "Guardando…" : repetido ? "Guardar igual" : fila ? "Guardar cambios" : "Guardar ingreso"}
-      </button>
     </form>
   );
 }
 
-function Lista({ filas, tiendup, hoy }: { filas: FilaIngreso[] | null; tiendup: boolean; hoy: string }) {
-  const [texto, setTexto] = useState("");
-  const [aEditar, setAEditar] = useState<FilaIngreso | null>(null);
-  const [aAnular, setAAnular] = useState<FilaIngreso | null>(null);
-  if (!filas) return <Vacio titulo="No se pudo leer la lista" texto="Probá de nuevo en unos segundos. No se perdió nada." />;
-  const palabras = plano(texto).split(/\s+/).filter(Boolean);
-  const visibles = filas.filter((f) => {
-    const datos = plano(`${f.email} ${f.nombre} ${f.lead?.nombre ?? ""} ${f.telefono}`);
-    return palabras.every((p) => datos.includes(p));
-  });
-
+function Campo({ nombre, ayuda, ancho = "", children }: { nombre: string; ayuda?: string; ancho?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby="todos-los-ingresos" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="todos-los-ingresos" className="text-sm font-semibold text-slate-900">
-          Todos los ingresos <span className="font-normal tabular-nums text-slate-600">{filas.length}</span>
-        </h2>
-        <label className="relative w-full sm:w-72">
-          <span className="sr-only">Buscar por mail o nombre</span>
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Mail o nombre" className={`${CAMPO} ${ALTO} pl-9`} />
-        </label>
-      </div>
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        {visibles.length === 0 ? (
-          <Vacio titulo={filas.length === 0 ? "Todavía no hay ingresos" : "Nada con esa búsqueda"} texto={filas.length === 0 ? "Los de Whop aparecen solos. Los otros, cargalos arriba." : "Probá con otro mail o nombre."} />
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {visibles.map((f) => (
-              <Fila key={f.pago} fila={f} tiendup={tiendup} onEditar={() => setAEditar(f)} onAnular={() => setAAnular(f)} />
-            ))}
-          </ul>
-        )}
-      </div>
-      <p className="text-sm text-slate-600">Se muestran los 1.000 más nuevos.</p>
-      <Editar fila={aEditar} hoy={hoy} onSalir={() => setAEditar(null)} />
-      <Anular fila={aAnular} onSalir={() => setAAnular(null)} />
-    </section>
+    <label className={`block min-w-0 ${ancho}`}>
+      <span className="mb-1 block text-sm text-slate-600">{nombre}</span>
+      {children}
+      {ayuda && <span className="mt-1 block text-sm text-slate-600">{ayuda}</span>}
+    </label>
   );
 }
 
-function Fila({ fila: f, tiendup, onEditar, onAnular }: { fila: FilaIngreso; tiendup: boolean; onEditar: () => void; onAnular: () => void }) {
-  const tachado = f.anulada ? "text-slate-500 line-through" : "";
+/** The same columns for the titles and for every row. */
+const COLUMNAS = "@4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.7fr)_8.5rem] gap-x-6";
+
+/** One payment: who, what, when, and whether something is missing. On the phone, one thing under the other. */
+function Fila({ fila: f, tiendup, onEditar }: { fila: FilaIngreso; tiendup: boolean; onEditar: () => void }) {
+  const nombre = f.nombre || f.lead?.nombre || f.email;
+  const tachado = f.anulada ? "line-through opacity-60" : "";
+  // It can be joined to a lead with another name: somebody else paid for her.
+  const deOtra = f.lead && f.nombre && plano(f.lead.nombre) !== plano(f.nombre) ? f.lead.nombre : "";
+  const pesos = f.pesos !== null && !f.que.includes(enPesos(f.pesos)) && enPesos(f.pesos);
+  const ICONO = "grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-slate-100 sm:h-9 sm:w-9";
   return (
-    <li className="grid gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[7.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,auto)] md:items-start">
-      <p className={`text-sm tabular-nums text-slate-600 ${tachado}`}>{f.cuando}</p>
-      <div className={`min-w-0 text-sm ${tachado}`}>
-        <p className="font-medium text-slate-900 [overflow-wrap:anywhere]">{f.nombre || f.email}</p>
-        {f.nombre && <p className="text-slate-600 [overflow-wrap:anywhere]">{f.email}</p>}
-        <p className="mt-0.5 text-slate-600">
+    <li className={`grid grid-cols-[minmax(0,1fr)_auto] gap-y-1 px-4 py-3 text-sm text-slate-600 @4xl:items-center ${COLUMNAS}`}>
+      <div className={`min-w-0 ${tachado}`}>
+        <p className="font-medium text-slate-900 [overflow-wrap:anywhere]">
           {f.lead ? (
-            <Link href={`/equipo?lead=${f.lead.id}`} className="font-medium text-blue-700 underline-offset-2 hover:underline">
-              {f.lead.nombre}
+            <Link href={`/equipo?lead=${f.lead.id}`} prefetch={false} className="underline-offset-2 hover:text-blue-700 hover:underline">
+              {nombre}
             </Link>
           ) : (
-            "Sin lead"
-          )}
-          {f.chat && (
-            <>
-              {" · "}
-              <a href={f.chat} target="_blank" rel="noreferrer" className="font-medium text-emerald-800 underline-offset-2 hover:underline">
-                WhatsApp {f.telefono}
-              </a>
-            </>
+            nombre
           )}
         </p>
+        <p className="[overflow-wrap:anywhere]">{[nombre !== f.email && f.email, !f.lead && "Sin lead", deOtra && `Lead: ${deOtra}`].filter(Boolean).join(" · ")}</p>
       </div>
-      <div className={`min-w-0 text-sm ${tachado}`}>
+      <div className={`flex min-w-0 flex-wrap gap-x-2 @max-4xl:col-span-2 @max-4xl:row-start-2 @4xl:block ${tachado}`}>
         <p className="font-medium text-slate-900">{f.que}</p>
-        <p className="mt-0.5 tabular-nums text-slate-600">
-          {[f.dolares !== null && `USD ${DOLARES.format(f.dolares)}`, f.pesos !== null && (f.dolares !== null ? `pagó ${enPesos(f.pesos)}` : enPesos(f.pesos))].filter(Boolean).join(" · ") || "Sin monto"}
-        </p>
+        <p className="tabular-nums">{[f.dolares !== null && `USD ${DOLARES.format(f.dolares)}`, pesos].filter(Boolean).join(" · ") || (f.pesos === null && "Sin monto")}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm md:justify-end">
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${f.origen === "manual" ? "bg-amber-50 text-amber-900" : "bg-slate-100 text-slate-700"}`}>{f.origen === "manual" ? f.medio || "A mano" : "Whop"}</span>
-        {f.anulada && <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800">Anulado</span>}
-        {f.cargo && (
-          <span className="text-slate-600">
-            <Avatar closer={f.cargo} conNombre />
-          </span>
+      <div className={`flex min-w-0 flex-wrap gap-x-2 @max-4xl:col-span-2 @max-4xl:row-start-3 @4xl:block ${tachado}`}>
+        <p className="tabular-nums">{f.cuando}</p>
+        <p>{[f.medio, f.cargo && CLOSERS[f.cargo]].filter(Boolean).join(" · ")}</p>
+      </div>
+      <div className="min-w-0 @max-4xl:col-span-2 @max-4xl:row-start-4">{f.anulada ? <span className="font-medium text-red-700">Anulado</span> : f.editar && <Entregas fila={f} tiendup={tiendup} />}</div>
+      <div className="flex items-center justify-end @max-4xl:col-start-2 @max-4xl:row-start-1 @4xl:grid @4xl:grid-cols-[2.25rem_2.25rem_4rem]">
+        {f.chat && (
+          <a href={f.chat} target="_blank" rel="noreferrer" title={`WhatsApp ${f.telefono}`} className={`${ICONO} text-emerald-700`}>
+            <MessageCircle aria-hidden className="h-4 w-4" />
+            <span className="sr-only">
+              Abrir el WhatsApp de {nombre}, {f.telefono}
+            </span>
+          </a>
         )}
         {f.comprobante && (
-          <a href={`/equipo/ingresos/comprobante/${f.pago}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-blue-700 sm:min-h-9">
-            <FileText aria-hidden className="h-4 w-4" /> Ver comprobante
+          <a href={`/equipo/ingresos/comprobante/${f.pago}`} target="_blank" rel="noreferrer" title="Ver comprobante" className={`${ICONO} text-slate-600 @4xl:col-start-2`}>
+            <FileText aria-hidden className="h-4 w-4" />
+            <span className="sr-only">Ver el comprobante de {nombre}</span>
           </a>
         )}
         {f.editar && (
-          <>
-            <button type="button" onClick={onEditar} aria-label={`Editar el ingreso de ${f.nombre || f.email}`} className="inline-flex min-h-11 items-center px-1 font-medium text-blue-700 sm:min-h-9">
-              Editar
-            </button>
-            <button type="button" onClick={onAnular} aria-label={`Anular el ingreso de ${f.nombre || f.email}`} className="inline-flex min-h-11 items-center px-1 font-medium text-red-700 sm:min-h-9">
-              Anular
-            </button>
-          </>
+          <button type="button" onClick={onEditar} aria-label={`Editar el ingreso de ${nombre}`} className="min-h-11 rounded-lg px-2.5 font-medium text-blue-700 transition-colors hover:bg-blue-50 sm:min-h-9 @4xl:col-start-3">
+            Editar
+          </button>
         )}
       </div>
-      {f.origen === "manual" && !f.anulada && <Entregas fila={f} tiendup={tiendup} />}
     </li>
   );
 }
 
-/** Whether the purchase mail and the access went out, and the way to do what is missing. */
+/** Quiet when everything went out. If something is missing it says what, next to the way to do it. */
 function Entregas({ fila: f, tiendup }: { fila: FilaIngreso; tiendup: boolean }) {
   const [trabajando, trabajar] = useTransition();
   const [aviso, setAviso] = useState("");
-  const falta = !f.mail || !f.acceso;
-  const pastilla = (listo: boolean, si: string, no: string) => (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${listo ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>{listo ? si : no}</span>
-  );
+  const accion = "min-h-11 rounded-lg px-1.5 font-medium text-blue-700 disabled:opacity-50 sm:min-h-8";
+  if (f.mail && f.acceso)
+    return (
+      <p className="flex items-center gap-1.5 text-emerald-800">
+        <Check aria-hidden className="h-4 w-4 shrink-0" /> Enviados
+      </p>
+    );
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm md:col-span-full">
-      {pastilla(f.mail, "Mail enviado", "Falta el mail")}
-      {pastilla(f.acceso, "Acceso dado", "Falta el acceso")}
-      {falta && (
+    <div className="flex flex-wrap items-center gap-x-2">
+      <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-900">{f.mail ? "Falta el acceso" : f.acceso ? "Falta el mail" : "Faltan mail y acceso"}</span>
+      {(!f.mail || tiendup) && (
         <button
           type="button"
           disabled={trabajando}
@@ -554,33 +707,29 @@ function Entregas({ fila: f, tiendup }: { fila: FilaIngreso; tiendup: boolean })
               setAviso(r ? contarEntrega(r).texto : "No se pudo. Probá de nuevo.");
             })
           }
-          className="inline-flex min-h-11 items-center px-1 font-medium text-blue-700 disabled:opacity-50 sm:min-h-9"
+          className={accion}
         >
-          {trabajando ? "Reintentando…" : "Reintentar"}
+          {trabajando ? "Un momento…" : "Reintentar"}
         </button>
       )}
       {!f.acceso && !tiendup && (
-        <>
-          <span className="text-slate-600">El acceso hay que darlo a mano en Tiendup.</span>
-          <button
-            type="button"
-            disabled={trabajando}
-            onClick={() =>
-              trabajar(async () => {
-                setAviso((await marcarAccesoDado(f.pago).catch(() => false)) ? "" : "No se pudo marcar. Probá de nuevo.");
-              })
-            }
-            className="inline-flex min-h-11 items-center px-1 font-medium text-blue-700 disabled:opacity-50 sm:min-h-9"
-          >
-            Ya se lo di
-          </button>
-        </>
+        <button
+          type="button"
+          disabled={trabajando}
+          title="Ya le diste el acceso a mano en Tiendup"
+          onClick={() =>
+            trabajar(async () => {
+              setAviso((await marcarAccesoDado(f.pago).catch(() => false)) ? "" : "No se pudo marcar. Probá de nuevo.");
+            })
+          }
+          className={accion}
+        >
+          Ya se lo di
+        </button>
       )}
-      {aviso && (
-        <span role="status" className="text-slate-700">
-          {aviso}
-        </span>
-      )}
+      <span role="status" className="basis-full text-slate-700 empty:hidden">
+        {aviso}
+      </span>
     </div>
   );
 }
@@ -634,104 +783,42 @@ function Terminan({ filas }: { filas: FilaVencimiento[] }) {
   );
 }
 
-/** The same form, with what was loaded already in it. */
-function Editar({ fila, hoy, onSalir }: { fila: FilaIngreso | null; hoy: string; onSalir: () => void }) {
-  const ventana = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    if (fila) ventana.current?.showModal();
-    else ventana.current?.close();
-  }, [fila]);
-
-  return (
-    <dialog
-      ref={ventana}
-      aria-labelledby="editar-ingreso"
-      onClose={onSalir}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 text-slate-900 backdrop:bg-slate-900/50"
-    >
-      {fila && (
-        <>
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <h2 id="editar-ingreso" className="text-xl font-semibold tracking-tight">
-              Editar ingreso
-            </h2>
-            <button type="button" onClick={onSalir} className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100">
-              <X aria-hidden className="h-5 w-5" />
-              <span className="sr-only">Salir sin guardar</span>
-            </button>
-          </div>
-          <Formulario key={fila.pago} hoy={hoy} emailInicial={fila.email} nombreInicial={fila.nombre} telefonoInicial={fila.telefono} corregir={{ fila, onListo: onSalir }} />
-        </>
-      )}
-    </dialog>
-  );
-}
-
 /** Asks before voiding: it takes the payment out of every total. */
-function Anular({ fila, onSalir }: { fila: FilaIngreso | null; onSalir: () => void }) {
-  const ventana = useRef<HTMLDialogElement>(null);
+function Anular({ fila, onSalir }: { fila: FilaIngreso; onSalir: () => void }) {
   const [anulando, anular] = useTransition();
   const [falla, setFalla] = useState("");
-
-  useEffect(() => {
-    if (fila) ventana.current?.showModal();
-    else ventana.current?.close();
-  }, [fila]);
-
   return (
-    <dialog
-      ref={ventana}
-      aria-labelledby="anular-ingreso"
-      onClose={() => {
-        setFalla("");
-        onSalir();
-      }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 text-slate-900 backdrop:bg-slate-900/50"
-    >
-      {fila && (
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <h2 id="anular-ingreso" className="text-xl font-semibold tracking-tight">
-              ¿Anular este ingreso?
-            </h2>
-            <button type="button" onClick={onSalir} className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100">
-              <X aria-hidden className="h-5 w-5" />
-              <span className="sr-only">Salir sin anular</span>
-            </button>
-          </div>
-          <p className="mt-3 text-sm font-medium [overflow-wrap:anywhere]">
-            {fila.email} · {fila.que}
-          </p>
-          <p className="mt-3 text-sm text-slate-600">
-            Sale de los totales, de la ficha y de las métricas. En la lista queda como «Anulado», con su comprobante. El estado del lead no cambia: si hace falta, corregilo en su ficha. El mail ya enviado y el acceso ya dado no se deshacen: sacalo a mano en Tiendup.
-          </p>
-          {falla && (
-            <p role="alert" className="mt-3 text-sm font-medium text-red-700">
-              {falla}
-            </p>
-          )}
-          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={onSalir} className={BOTON_CLARO}>
-              Volver
-            </button>
-            <button
-              type="button"
-              disabled={anulando}
-              onClick={() =>
-                anular(async () => {
-                  const resultado = await anularIngreso(fila.pago).catch(() => "fallo" as const);
-                  if (resultado === "bien") onSalir();
-                  else setFalla(resultado === "sin-recalcular" ? "Se anuló, pero no se pudo corregir el monto de su ficha. Revisalo ahí." : "No se pudo anular. Probá de nuevo.");
-                })
-              }
-              className={`${BOTON} bg-red-700 text-white hover:bg-red-800`}
-            >
-              {anulando ? "Anulando…" : "Anular ingreso"}
-            </button>
-          </div>
-        </div>
+    <div className="px-5 pb-5">
+      <p className="text-sm font-medium [overflow-wrap:anywhere]">
+        {fila.nombre || fila.email} · {fila.que}
+      </p>
+      <p className="mt-3 text-sm text-slate-600">
+        Deja de sumar y queda tachado en la lista, con su comprobante. El estado del lead no cambia: si hace falta, corregilo en su ficha. El mail que ya le llegó no se deshace, y el acceso que ya tenga hay que sacarlo a mano en Tiendup.
+      </p>
+      {falla && (
+        <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+          {falla}
+        </p>
       )}
-    </dialog>
+      <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" onClick={onSalir} className={BOTON_CLARO}>
+          Volver
+        </button>
+        <button
+          type="button"
+          disabled={anulando}
+          onClick={() =>
+            anular(async () => {
+              const resultado = await anularIngreso(fila.pago).catch(() => "fallo" as const);
+              if (resultado === "bien") onSalir();
+              else setFalla(resultado === "sin-recalcular" ? "Se anuló, pero no se pudo corregir el monto de su ficha. Revisalo ahí." : "No se pudo anular. Probá de nuevo.");
+            })
+          }
+          className={`${BOTON} bg-red-700 text-white hover:bg-red-800`}
+        >
+          {anulando ? "Anulando…" : "Anular ingreso"}
+        </button>
+      </div>
+    </div>
   );
 }

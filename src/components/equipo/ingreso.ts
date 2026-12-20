@@ -231,7 +231,7 @@ export type FilaIngreso = {
   editar: { que: Que | ""; moneda: "usd" | "ars"; monto: string; equivalente: string; medio: Medio | ""; dia: string } | null;
 };
 
-const CUANDO = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const CUANDO = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 export function armarFila(c: IngresoGuardado, nombres: Map<string, string>, telefonos = new Map<string, string>()): FilaIngreso {
   const nombre = c.aplicacion ? nombres.get(c.aplicacion) : undefined;
@@ -248,7 +248,7 @@ export function armarFila(c: IngresoGuardado, nombres: Map<string, string>, tele
     nombre: c.nombre ?? "",
     telefono,
     chat: telefono && linkChat(telefono),
-    medio: esMedio(c.medio) ? MEDIOS[c.medio] : "Whop",
+    medio: esMedio(c.medio) ? MEDIOS[c.medio] : manual ? "A mano" : "Whop",
     dolares: c.monto,
     // A reservation from Whop only says its pesos in its «nivel».
     pesos: c.pesos ?? leerReserva(c.nivel)?.pesos ?? null,

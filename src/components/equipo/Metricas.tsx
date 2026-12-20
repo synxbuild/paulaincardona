@@ -113,16 +113,16 @@ export function Metricas({
   const sueltas = dia || closer ? [] : compras;
 
   return (
-    <main className="@container mx-auto w-full min-w-0 max-w-5xl space-y-6 p-4 pb-16 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Métricas</h1>
-        {/* A file, not a page: it must not be opened by the router. */}
-        <a href="/equipo/planilla" download className={BOTON_CLARO}>
-          <Download aria-hidden className="h-4 w-4" /> Descargar planilla
-        </a>
-      </div>
-
+    <main className="@container w-full min-w-0 space-y-6 p-4 pb-16 sm:p-6">
+      {/* With room, everything in one row. */}
       <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full items-center justify-between gap-3 @6xl:contents">
+          <h1 className="text-2xl font-semibold tracking-tight @6xl:mr-3">Métricas</h1>
+          {/* A file, not a page: it must not be opened by the router. */}
+          <a href="/equipo/planilla" download className={`${BOTON_CLARO} @6xl:order-last`}>
+            <Download aria-hidden className="h-4 w-4" /> Descargar planilla
+          </a>
+        </div>
         <div role="group" aria-label="Qué mirar" className="grid w-full grid-cols-3 gap-1 rounded-lg bg-slate-200/70 p-1 @2xl:mr-auto @2xl:w-auto">
           {(Object.entries(VISTAS) as [Vista, string][]).map(([id, nombre]) => (
             <button
@@ -139,7 +139,7 @@ export function Metricas({
         {/* Links and visits are counted since the first day, for the whole team: there is nothing to filter there. */}
         {vista !== "origen" && (
           <>
-            <label className="min-w-0 flex-1 basis-32 @2xl:flex-none">
+            <label className="min-w-0 flex-1 basis-32 @2xl:flex-none @6xl:w-44">
               <span className="sr-only">Día en que aplicaron</span>
               <select value={dia} onChange={(e) => setDia(e.target.value)} className={`${CAMPO} ${ALTO}`}>
                 <option value="">Todos los días</option>
@@ -230,98 +230,103 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
         </div>
       </section>
 
-      {compradores.length > 0 && (
-        <Tarjeta titulo="Quiénes compraron" nota="Tocá un nombre para abrir su ficha.">
-          <ul className="-my-1 divide-y divide-slate-100">
-            {compradores.map((l) => (
-              <li key={l.id}>
-                <Link href={`/equipo?lead=${l.id}`} prefetch={false} className="-mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
-                  <Avatar closer={l.asignada} />
-                  <span className="min-w-0 grow">
-                    <span className="block font-medium text-blue-700 [overflow-wrap:anywhere]">{l.nombre}</span>
-                    <span className="block text-sm text-slate-600">{l.ticket ? TICKETS[l.ticket].nombre : "Sin ticket anotado"}</span>
-                  </span>
-                  <span className="shrink-0 whitespace-nowrap tabular-nums">{l.venta ? dolares(l.venta) : "Sin monto"}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Tarjeta>
-      )}
-
-      {sueltas.length > 0 && (
-        <Tarjeta titulo="Compras sin aplicación" nota="Pagaron con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
-          <ul className="space-y-2 text-sm">
-            {sueltas.map((c) => (
-              <li key={c.pago} className="flex justify-between gap-3">
-                <span className="min-w-0 truncate">{c.email}</span>
-                <span className="shrink-0 tabular-nums">{c.monto === null ? `Nivel ${c.nivel}` : dolares(Number(c.monto))}</span>
-              </li>
-            ))}
-          </ul>
-        </Tarjeta>
-      )}
-
-      {equipo.length > 0 && (
-        <Tarjeta titulo="El equipo">
-          <Tabla columnas={["Closer", "Leads", "Sin atender", "Agendaron", "Compraron", "Vendido"]}>
-            {equipo.map(({ id, suyos }) => {
-              const faltan = cuantos(suyos, sinAtender);
-              return (
-                <Fila
-                  key={id ?? "nadie"}
-                  titulo={<Avatar closer={id} conNombre />}
-                  valores={[
-                    suyos.length,
-                    faltan > 0 ? (
-                      <span key="faltan" className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
-                        {faltan}
+      <Columnas>
+        <>
+          {compradores.length > 0 && (
+            <Tarjeta titulo="Quiénes compraron" nota="Tocá un nombre para abrir su ficha.">
+              <ul className="-my-1 divide-y divide-slate-100">
+                {compradores.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/equipo?lead=${l.id}`} prefetch={false} className="-mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
+                      <Avatar closer={l.asignada} />
+                      <span className="min-w-0 grow">
+                        <span className="block font-medium text-blue-700 [overflow-wrap:anywhere]">{l.nombre}</span>
+                        <span className="block text-sm text-slate-600">{l.ticket ? TICKETS[l.ticket].nombre : "Sin ticket anotado"}</span>
                       </span>
-                    ) : (
-                      0
-                    ),
-                    cuantos(suyos, agendo),
-                    cuantos(suyos, compro),
-                    dolares(vendido(suyos)),
-                  ]}
-                />
-              );
-            })}
-          </Tabla>
-        </Tarjeta>
-      )}
+                      <span className="shrink-0 whitespace-nowrap tabular-nums">{l.venta ? dolares(l.venta) : "Sin monto"}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Tarjeta>
+          )}
 
-      {reservas.length > 0 && (
-        <Tarjeta titulo="Reservas" nota="Lo que pagaron para guardar su lugar, en pesos argentinos. No se suma a «Vendido» hasta que la compra se completa.">
-          <Tabla columnas={["Para qué ticket", "Reservas", "Pagaron"]}>
-            {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin definir"]].map(([id, nombre]) => {
-              const suyas = reservas.filter((r) => r.ticket === id);
-              return suyas.length > 0 && <Fila key={nombre} titulo={nombre} valores={[suyas.length, enPesos(suyas.reduce((suma, r) => suma + r.pesos, 0))]} />;
-            })}
-          </Tabla>
-        </Tarjeta>
-      )}
+          {sueltas.length > 0 && (
+            <Tarjeta titulo="Compras sin aplicación" nota="Pagaron con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
+              <ul className="space-y-2 text-sm">
+                {sueltas.map((c) => (
+                  <li key={c.pago} className="flex justify-between gap-3">
+                    <span className="min-w-0 truncate">{c.email}</span>
+                    <span className="shrink-0 tabular-nums">{c.monto === null ? `Nivel ${c.nivel}` : dolares(Number(c.monto))}</span>
+                  </li>
+                ))}
+              </ul>
+            </Tarjeta>
+          )}
+        </>
+        <>
+          {equipo.length > 0 && (
+            <Tarjeta titulo="El equipo">
+              <Tabla columnas={["Closer", "Leads", "Sin atender", "Agendaron", "Compraron", "Vendido"]}>
+                {equipo.map(({ id, suyos }) => {
+                  const faltan = cuantos(suyos, sinAtender);
+                  return (
+                    <Fila
+                      key={id ?? "nadie"}
+                      titulo={<Avatar closer={id} conNombre />}
+                      valores={[
+                        suyos.length,
+                        faltan > 0 ? (
+                          <span key="faltan" className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
+                            {faltan}
+                          </span>
+                        ) : (
+                          0
+                        ),
+                        cuantos(suyos, agendo),
+                        cuantos(suyos, compro),
+                        dolares(vendido(suyos)),
+                      ]}
+                    />
+                  );
+                })}
+              </Tabla>
+            </Tarjeta>
+          )}
 
-      {compraron > 0 && (
-        <Tarjeta titulo="Qué se vendió">
-          <Tabla columnas={["Ticket", "Ventas", "Total"]}>
-            {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin ticket anotado"]].map(([id, nombre]) => {
-              const suyos = leads.filter((l) => compro(l) && l.ticket === id);
-              const deWhop = sueltas.filter((c) => c.nivel === id);
-              const ventas = suyos.length + new Set(deWhop.map((c) => c.email)).size;
-              // «Without a ticket» only shows up when there is something to fix.
-              if (ventas === 0 && id === null) return null;
-              return <Fila key={nombre} titulo={nombre} valores={[ventas, dolares(vendido(suyos) + deWhop.reduce((suma, c) => suma + Number(c.monto ?? 0), 0))]} />;
-            })}
-          </Tabla>
-        </Tarjeta>
-      )}
+          {compraron > 0 && (
+            <Tarjeta titulo="Qué se vendió">
+              <Tabla columnas={["Ticket", "Ventas", "Total"]}>
+                {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin ticket anotado"]].map(([id, nombre]) => {
+                  const suyos = leads.filter((l) => compro(l) && l.ticket === id);
+                  const deWhop = sueltas.filter((c) => c.nivel === id);
+                  const ventas = suyos.length + new Set(deWhop.map((c) => c.email)).size;
+                  // «Without a ticket» only shows up when there is something to fix.
+                  if (ventas === 0 && id === null) return null;
+                  return <Fila key={nombre} titulo={nombre} valores={[ventas, dolares(vendido(suyos) + deWhop.reduce((suma, c) => suma + Number(c.monto ?? 0), 0))]} />;
+                })}
+              </Tabla>
+            </Tarjeta>
+          )}
 
-      {motivos.length > 0 && (
-        <Tarjeta titulo="Por qué no avanzan">
-          <Barras filas={motivos} total={motivos.reduce((suma, m) => suma + m.valor, 0)} />
-        </Tarjeta>
-      )}
+          {reservas.length > 0 && (
+            <Tarjeta titulo="Reservas" nota="Lo que pagaron para guardar su lugar, en pesos argentinos. No se suma a «Vendido» hasta que la compra se completa.">
+              <Tabla columnas={["Para qué ticket", "Reservas", "Pagaron"]}>
+                {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin definir"]].map(([id, nombre]) => {
+                  const suyas = reservas.filter((r) => r.ticket === id);
+                  return suyas.length > 0 && <Fila key={nombre} titulo={nombre} valores={[suyas.length, enPesos(suyas.reduce((suma, r) => suma + r.pesos, 0))]} />;
+                })}
+              </Tabla>
+            </Tarjeta>
+          )}
+
+          {motivos.length > 0 && (
+            <Tarjeta titulo="Por qué no avanzan">
+              <Barras filas={motivos} total={motivos.reduce((suma, m) => suma + m.valor, 0)} />
+            </Tarjeta>
+          )}
+        </>
+      </Columnas>
     </>
   );
 }
@@ -353,7 +358,7 @@ function Personas({ leads }: { leads: Lead[] }) {
   ];
 
   return (
-    <>
+    <Columnas>
       <Tarjeta titulo="Lo que más se repite" nota="Tocá una pregunta para ver todas las respuestas.">
         <div className="-my-1 divide-y divide-slate-100">
           {preguntas.map(([pregunta, filas]) => (
@@ -362,7 +367,7 @@ function Personas({ leads }: { leads: Lead[] }) {
         </div>
       </Tarjeta>
       <Palabras leads={leads} />
-    </>
+    </Columnas>
   );
 }
 
@@ -376,7 +381,7 @@ function Pregunta({ pregunta, filas, total }: { pregunta: string; filas: Renglon
       <summary className="-mx-2 flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
         <span className="grid min-w-0 grow gap-x-4 gap-y-0.5 @2xl:grid-cols-[14rem_minmax(0,1fr)] @2xl:items-baseline">
           <span className="text-sm text-slate-600">{pregunta}</span>
-          <span className="font-medium text-slate-900 [overflow-wrap:anywhere] group-open:opacity-0 max-@2xl:group-open:hidden">{primera.nombre}</span>
+          <span className="font-medium text-slate-900 [overflow-wrap:anywhere] group-open:opacity-0 @max-2xl:group-open:hidden">{primera.nombre}</span>
         </span>
         <span className="shrink-0 text-lg font-semibold tabular-nums group-open:invisible">{parte(primera.valor, total)}</span>
         <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
@@ -408,66 +413,79 @@ function DeDonde({ leads, embudo }: { leads: Lead[]; embudo: TramoEmbudo[] }) {
     );
 
   return (
-    <>
-      {entraron > 0 && (
-        <Tarjeta titulo="De la visita a la aplicación">
-          <Barras
-            total={entraron}
-            filas={[
-              { nombre: "Entraron a la página", valor: entraron },
-              { nombre: "Abrieron el formulario", valor: llegaron(embudo, 1) },
-              { nombre: "Lo enviaron", valor: llegaron(embudo, PASO_ENVIADA) },
-            ]}
-          />
-          {peor.seFueron > 0 && (
-            <details className="group mt-6 rounded-lg bg-slate-50">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2.5 text-sm text-slate-700 [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0 grow">
-                  Donde más se van es en <strong className="font-semibold text-slate-900">«{peor.nombre}»</strong>: ahí {peor.seFueron === 1 ? "dejó" : "dejaron"} {NUMERO.format(peor.seFueron)} de{" "}
-                  {NUMERO.format(peor.valor)}.
-                </span>
-                <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
-              </summary>
-              <div className="px-4 pb-4">
-                <Tabla columnas={["Pregunta", "La vieron", "Se fueron ahí"]}>
-                  {preguntas.map(({ nombre, valor, seFueron }, i) => (
-                    <Fila key={nombre} titulo={`${i + 1}. ${nombre}`} valores={[NUMERO.format(valor), seFueron > 0 ? NUMERO.format(seFueron) : "–"]} />
-                  ))}
-                </Tabla>
-              </div>
-            </details>
-          )}
-        </Tarjeta>
-      )}
+    <Columnas>
+      <>
+        {entraron > 0 && (
+          <Tarjeta titulo="De la visita a la aplicación">
+            <Barras
+              total={entraron}
+              filas={[
+                { nombre: "Entraron a la página", valor: entraron },
+                { nombre: "Abrieron el formulario", valor: llegaron(embudo, 1) },
+                { nombre: "Lo enviaron", valor: llegaron(embudo, PASO_ENVIADA) },
+              ]}
+            />
+            {peor.seFueron > 0 && (
+              <details className="group mt-6 rounded-lg bg-slate-50">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2.5 text-sm text-slate-700 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 grow">
+                    Donde más se van es en <strong className="font-semibold text-slate-900">«{peor.nombre}»</strong>: ahí {peor.seFueron === 1 ? "dejó" : "dejaron"} {NUMERO.format(peor.seFueron)} de{" "}
+                    {NUMERO.format(peor.valor)}.
+                  </span>
+                  <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="px-4 pb-4">
+                  <Tabla columnas={["Pregunta", "La vieron", "Se fueron ahí"]}>
+                    {preguntas.map(({ nombre, valor, seFueron }, i) => (
+                      <Fila key={nombre} titulo={`${i + 1}. ${nombre}`} valores={[NUMERO.format(valor), seFueron > 0 ? NUMERO.format(seFueron) : "–"]} />
+                    ))}
+                  </Tabla>
+                </div>
+              </details>
+            )}
+          </Tarjeta>
+        )}
 
-      {links.some(({ link }) => link) && (
-        <Tarjeta titulo="Links y QR" nota="Qué trajo cada link que compartieron.">
-          <Tabla columnas={["Link", "Entraron", "Aplicaron", "Compraron", "Vendido"]}>
-            {links.map(({ link, visitas, suyos }) => (
-              <Fila
-                key={link}
-                titulo={link ? link.replaceAll("/", " · ") : "Sin marca"}
-                valores={[NUMERO.format(llegaron(visitas, 0)), NUMERO.format(llegaron(visitas, PASO_ENVIADA)), cuantos(suyos, compro), dolares(vendido(suyos))]}
-              />
-            ))}
-          </Tabla>
-        </Tarjeta>
-      )}
-
-      {fuentes.length > 0 && (
-        <Tarjeta titulo="Cómo conocieron la página" nota="Lo primero que trajo a cada lead.">
-          <Tabla columnas={["Origen", "Leads", "Compraron", "Vendido"]}>
-            {fuentes.map(({ nombre, suyos }) => (
-              <Fila key={nombre} titulo={nombre} valores={[suyos.length, cuantos(suyos, compro), dolares(vendido(suyos))]} />
-            ))}
-          </Tabla>
-        </Tarjeta>
-      )}
-    </>
+        {fuentes.length > 0 && (
+          <Tarjeta titulo="Cómo conocieron la página" nota="Lo primero que trajo a cada lead.">
+            <Tabla columnas={["Origen", "Leads", "Compraron", "Vendido"]}>
+              {fuentes.map(({ nombre, suyos }) => (
+                <Fila key={nombre} titulo={nombre} valores={[suyos.length, cuantos(suyos, compro), dolares(vendido(suyos))]} />
+              ))}
+            </Tabla>
+          </Tarjeta>
+        )}
+      </>
+      <>
+        {links.some(({ link }) => link) && (
+          <Tarjeta titulo="Links y QR" nota="Qué trajo cada link que compartieron.">
+            <Tabla columnas={["Link", "Entraron", "Aplicaron", "Compraron", "Vendido"]}>
+              {links.map(({ link, visitas, suyos }) => (
+                <Fila
+                  key={link}
+                  titulo={link ? link.replaceAll("/", " · ") : "Sin marca"}
+                  valores={[NUMERO.format(llegaron(visitas, 0)), NUMERO.format(llegaron(visitas, PASO_ENVIADA)), cuantos(suyos, compro), dolares(vendido(suyos))]}
+                />
+              ))}
+            </Tabla>
+          </Tarjeta>
+        )}
+      </>
+    </Columnas>
   );
 }
 
 /* ---------- Pieces ---------- */
+
+/** Two columns where there is room, each as tall as it needs. If one has nothing to show, the other takes it all. */
+function Columnas({ children }: { children: [ReactNode, ReactNode] }) {
+  return (
+    <div className="flex flex-col gap-6 @5xl:flex-row @5xl:items-start">
+      <div className="min-w-0 flex-1 space-y-6 empty:hidden">{children[0]}</div>
+      <div className="min-w-0 flex-1 space-y-6 empty:hidden">{children[1]}</div>
+    </div>
+  );
+}
 
 function Tarjeta({ titulo, nota, children }: { titulo: string; nota?: string; children: ReactNode }) {
   return (
