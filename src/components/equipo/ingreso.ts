@@ -3,6 +3,7 @@
 import type { IngresoGuardado } from "@/lib/panel";
 import { linkChat } from "@/lib/whatsapp";
 import { TICKETS, enPesos, esCloser, esTicket, leerReserva, type Closer, type Ticket } from "./contenido";
+import { diaDe } from "./vencimientos";
 
 export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** El «pago» de un ingreso manual: lo arma el servidor con el id que genera el formulario. */
@@ -36,14 +37,52 @@ export const RUTA_COMPROBANTE = /^comprobantes\/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-
 /** «1.997» y «1,997» marcan miles, no centavos: igual que en el resto del panel. */
 const CON_MILES = /^\d{1,3}([.,]\d{3})+$/;
 
-/** Un monto positivo con hasta dos decimales. Null si no se entiende. */
+/** Lo escrito, como número con hasta dos decimales: «1.997», «187,5» o «1.234,50». NaN si no se entiende. */
+export function aNumero(texto: string): number {
+  const limpio = texto.trim().replace(/,$/, "");
+  const sinMiles = CON_MILES.test(limpio) ? limpio.replace(/[.,]/g, "") : /^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(limpio) ? limpio.replaceAll(".", "") : limpio;
+  const numero = sinMiles.replace(",", ".");
+  return /^\d+(\.\d{1,2})?$/.test(numero) ? Number(numero) : NaN;
+}
+
+/** Un monto positivo. Null si no se entiende. */
 export function leerMonto(texto: string): number | null {
-  const limpio = texto.trim();
-  const numero = CON_MILES.test(limpio) ? limpio.replace(/[.,]/g, "") : limpio.replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(numero)) return null;
-  const monto = Number(numero);
+  const monto = aNumero(texto);
   return monto > 0 ? monto : null;
 }
+
+/** Lo que quedó después de borrar un pedazo de lo de antes. */
+function esBorrado(texto: string, antes: string): boolean {
+  if (texto.length >= antes.length) return false;
+  let iguales = 0;
+  while (iguales < texto.length && texto[iguales] === antes[iguales]) iguales++;
+  return antes.endsWith(texto.slice(iguales));
+}
+
+/**
+ * Lo que se va escribiendo en un campo de plata, con el punto de los miles puesto solo: «100000» queda «100.000».
+ * La coma marca los centavos. Un punto recién escrito también, hasta que lo siguen tres números: ahí eran miles.
+ * «antes»: lo que decía el campo, para no confundir un punto escrito con uno que quedó al borrar.
+ */
+export function escribirMonto(texto: string, antes = ""): string {
+  // Sin la coma, los centavos se pegarían a los pesos: «100,50» no puede pasar a ser «10.050».
+  if (antes.includes(",") && antes.replace(",", "") === texto) return antes.split(",")[0];
+  const limpio = texto.replace(/[^\d.,]/g, "");
+  const conComa = esBorrado(texto, antes) ? limpio : limpio.replace(/\.(\d{0,2})$/, ",$1");
+  const coma = conComa.lastIndexOf(",");
+  let entero = (coma < 0 ? conComa : conComa.slice(0, coma)).replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  let centavos = coma < 0 ? null : conComa.slice(coma + 1).replace(/\D/g, "");
+  if (centavos?.length === 3 && Number(entero) > 0) {
+    entero += centavos;
+    centavos = null;
+  }
+  if (entero === "" && centavos === null) return "";
+  const miles = (entero || "0").replace(/\B(?=(\d{3})+$)/g, ".");
+  return centavos === null ? miles : `${miles},${centavos.slice(0, 2)}`;
+}
+
+/** Un monto guardado, como se muestra en un campo. */
+export const montoEnCampo = (monto: number | null) => (monto === null ? "" : escribirMonto(String(monto)));
 
 export function leerCorreo(texto: string): string | null {
   const correo = texto.trim().toLowerCase();
@@ -147,6 +186,16 @@ export function aCompra({ id, que, moneda, monto, equivalente, email, nombre, te
   };
 }
 
+type Pagado = { email: string; nivel: string; monto: number | null; pesos?: number | null };
+const claveDe = (nivel: string) => (leerReserva(nivel) ? "reserva" : nivel);
+
+/** Qué toca una corrección. Con otro mail o otro ticket hay que volver a entregar; con otro monto, rehacer la cuenta del lead. */
+export const queCambia = (antes: Pagado, ahora: Pagado) => ({
+  mail: antes.email.toLowerCase() !== ahora.email.toLowerCase(),
+  ticket: claveDe(antes.nivel) !== claveDe(ahora.nivel),
+  monto: Number(antes.monto ?? 0) !== Number(ahora.monto ?? 0) || Number(antes.pesos ?? 0) !== Number(ahora.pesos ?? 0),
+});
+
 /** Lo que dice una compra, en palabras: el ticket, o «Reserva $100.000». */
 export function queDice(nivel: string): string {
   const reserva = leerReserva(nivel);
@@ -178,6 +227,8 @@ export type FilaIngreso = {
   mail: boolean;
   acceso: boolean;
   anulada: boolean;
+  /** Lo que se cargó, como va en el formulario, para corregirlo. Null en los de Whop y en los anulados. */
+  editar: { que: Que | ""; moneda: "usd" | "ars"; monto: string; equivalente: string; medio: Medio | ""; dia: string } | null;
 };
 
 const CUANDO = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -185,6 +236,8 @@ const CUANDO = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/B
 export function armarFila(c: IngresoGuardado, nombres: Map<string, string>, telefonos = new Map<string, string>()): FilaIngreso {
   const nombre = c.aplicacion ? nombres.get(c.aplicacion) : undefined;
   const telefono = c.telefono || (c.aplicacion && telefonos.get(c.aplicacion)) || "";
+  const manual = c.pago.startsWith("manual-");
+  const pesos = c.pesos ?? null;
   return {
     pago: c.pago,
     fecha: c.fecha,
@@ -199,11 +252,22 @@ export function armarFila(c: IngresoGuardado, nombres: Map<string, string>, tele
     dolares: c.monto,
     // A reservation from Whop only says its pesos in its «nivel».
     pesos: c.pesos ?? leerReserva(c.nivel)?.pesos ?? null,
-    origen: c.pago.startsWith("manual-") ? "manual" : "whop",
+    origen: manual ? "manual" : "whop",
     cargo: c.cargada_por ?? null,
     comprobante: Boolean(c.comprobante),
     mail: Boolean(c.mail_en),
     acceso: Boolean(c.acceso_en),
     anulada: Boolean(c.anulada),
+    editar:
+      manual && !c.anulada
+        ? {
+            que: leerReserva(c.nivel) ? "reserva" : esTicket(c.nivel) ? c.nivel : "",
+            moneda: pesos === null ? "usd" : "ars",
+            monto: montoEnCampo(pesos ?? c.monto),
+            equivalente: pesos === null ? "" : montoEnCampo(c.monto),
+            medio: esMedio(c.medio) ? c.medio : "",
+            dia: diaDe(c.fecha),
+          }
+        : null,
   };
 }

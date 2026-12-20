@@ -141,8 +141,8 @@ export function reservaDe({ pago, email, nivel, fecha }: CompraGuardada): Reserv
 /** «vigentes»: todos los pagos que cuentan, de Whop y a mano, o null si no se pudieron leer. De ahí salen sus reservas. */
 export function armarLead(fichaCruda: FichaGuardada, hoy: string, vigentes: CompraGuardada[] | null): Lead {
   const compras = vigentes ?? [];
-  // Un pago a mano que se anuló ya no cuenta, y no está entre los vigentes.
-  const pagos = vigentes && new Set(vigentes.map((c) => c.pago));
+  // Un pago a mano que se anuló, o que al corregirlo pasó a otra persona, ya no es suyo.
+  const pagos = vigentes && new Set(vigentes.filter((c) => c.aplicacion === fichaCruda.id).map((c) => c.pago));
   const ficha = { ...fichaCruda, movimientos: fichaCruda.movimientos.filter((m) => !pagos || !esDePagoAnulado(m, pagos)) };
   const r = Object.fromEntries(ficha.respuestas.map((x) => [x.id ?? idDe(x.pregunta), x.respuesta]));
   const primero = (tipo: Movimiento["tipo"]) => {

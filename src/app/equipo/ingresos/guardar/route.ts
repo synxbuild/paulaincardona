@@ -1,8 +1,8 @@
-import { LIMITE_ARCHIVO, aCompra, extensionDe, validarIngreso, type RespuestaIngreso } from "@/components/equipo/ingreso";
+import { LIMITE_ARCHIVO, aCompra, extensionDe, queCambia, validarIngreso, type RespuestaIngreso } from "@/components/equipo/ingreso";
 import { entregar } from "@/lib/entrega";
 import { borrarComprobante, guardarComprobante, hayAlmacen, rutaDe } from "@/lib/comprobantes";
 import { escribirDia, diaDe } from "@/components/equipo/vencimientos";
-import { existeCompra, guardarCompra, hoy, pagoParecido } from "@/lib/panel";
+import { corregirCompra, existeCompra, guardarCompra, hoy, leerCompraCruda, pagoParecido } from "@/lib/panel";
 import { haySesion } from "@/lib/panel-sesion";
 
 const responder = (cuerpo: RespuestaIngreso, status = 200) => Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
@@ -24,6 +24,7 @@ function mismoOrigen(request: Request): boolean {
  * Saves a payment loaded by hand, with its receipt if it comes with one. It is a route and not a server action
  * because of the size: a photo does not fit in an action (1 MB). Every field is checked again here.
  * The receipt goes up first, under the id of the form; if the payment is not saved afterwards, it is deleted again.
+ * «editar»: it corrects the payment with that id instead of adding one.
  */
 export async function POST(request: Request): Promise<Response> {
   if (!(await haySesion())) return falla("Se cerró la sesión. Entrá de nuevo al panel.", 401);
@@ -50,17 +51,45 @@ export async function POST(request: Request): Promise<Response> {
   if (bytes && !extension) return falla("Ese archivo no sirve. Mandá un PDF, o una foto o captura en JPG, PNG o WEBP.", 415);
 
   const compra = aCompra(ingreso);
-  const yaEsta = await existeCompra(compra.pago);
+  const editar = datos.get("editar") === "1";
+  const antes = editar ? await leerCompraCruda(compra.pago) : null;
+  if (editar && (!antes || antes.anulada)) return falla("No se pudo leer ese ingreso, o alguien ya lo anuló. Recargá la página.", 409);
+  const yaEsta = editar ? false : await existeCompra(compra.pago);
   if (yaEsta === null) return falla("No se pudo comprobar el pago. Probá de nuevo en unos segundos.", 502);
+  const cambia = antes && queCambia(antes, compra);
 
   // Two people can load the same transfer: that would double the money, so the closer has to say it is another one.
-  const parecido = yaEsta || datos.get("confirmado") === "1" ? null : await pagoParecido(compra);
+  const preguntar = datos.get("confirmado") !== "1" && !yaEsta && (!cambia || cambia.mail || cambia.ticket || cambia.monto);
+  const parecido = preguntar ? await pagoParecido(compra) : null;
   if (parecido) return responder({ ok: false, repetido: true, error: `Ya hay un pago igual de esta persona, del ${escribirDia(diaDe(parecido))}. Si es otro pago, tocá «Guardar igual».` }, 409);
 
   // A retry of something already saved: the receipt is already there, only the lead may be missing.
-  const subir = bytes && extension && !yaEsta ? { bytes, ruta: rutaDe(ingreso.id, extension), extension } : null;
+  // A correction writes another file, so the one it replaces is still there if something fails.
+  const subir = bytes && extension && !yaEsta ? { bytes, ruta: rutaDe(antes ? crypto.randomUUID() : ingreso.id, extension), extension } : null;
   if (subir && !(hayAlmacen() && (await guardarComprobante(subir.ruta, subir.bytes, subir.extension)))) {
     return falla("No se pudo subir el comprobante. Probá de nuevo, y si sigue así guardá el ingreso sin archivo.", 502);
+  }
+
+  if (antes && cambia) {
+    // The same day keeps its time, so the order of the list does not change.
+    const dia = ingreso.fecha ? diaDe(ingreso.fecha) : hoy();
+    const fecha = dia === diaDe(antes.fecha) ? antes.fecha : (ingreso.fecha ?? new Date().toISOString());
+    const nueva = { ...compra, fecha, cargada_por: ingreso.closer, ...(subir ? { comprobante: subir.ruta } : {}) };
+    let resultado = await corregirCompra(antes, nueva);
+    const sinTelefono = resultado === "sin-migrar";
+    if (sinTelefono) resultado = await corregirCompra(antes, { ...nueva, telefono: undefined });
+    if (resultado === "fallo" || resultado === "sin-migrar") {
+      // Only if it is certain that the payment does not point to it.
+      const ahora = subir && (await leerCompraCruda(compra.pago));
+      if (subir && ahora && ahora.comprobante !== subir.ruta) await borrarComprobante(subir.ruta);
+      else if (subir) console.error(`COMPROBANTE_SIN_VERIFICAR ${subir.ruta}`);
+      return falla("No se guardó el cambio. Probá de nuevo en unos segundos.", 502);
+    }
+    if (subir && antes.comprobante) await borrarComprobante(antes.comprobante);
+    // Only what that change asks for: correcting an amount never sends a mail.
+    const entrega = cambia.mail || cambia.ticket ? await entregar(compra.pago) : null;
+    if (resultado === "sin-cerrar") return falla("El cambio quedó guardado, pero no se pudo actualizar la ficha del lead. Revisá ahí el monto y el estado.", 502);
+    return responder({ ok: true, lead: null, entrega, sinTelefono });
   }
 
   const todo = { ...compra, comprobante: subir?.ruta ?? null, cargada_por: ingreso.closer };

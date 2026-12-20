@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { FileText, Paperclip, Search, X } from "lucide-react";
 import { anularIngreso, cortarAcceso, marcarAccesoDado, reintentarEntrega } from "@/app/equipo/acciones";
+import { CampoMonto } from "./CampoMonto";
 import { Opcion } from "./CerrarLead";
 import { CLOSERS, TICKETS, enPesos, type Closer, type Ticket } from "./contenido";
-import { LIMITE_ARCHIVO, MEDIOS, type Entrega, type FilaIngreso, type Medio, type Que, type RespuestaIngreso } from "./ingreso";
+import { LIMITE_ARCHIVO, MEDIOS, leerCorreo, montoEnCampo, type Entrega, type FilaIngreso, type Medio, type Que, type RespuestaIngreso } from "./ingreso";
 import type { FilaVencimiento } from "./vencimientos";
 import { closerDelPerfil, usePerfil } from "./perfil";
 import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Seccion, Vacio } from "./piezas";
@@ -88,9 +89,12 @@ export function Ingresos({
   return (
     <main className="@container mx-auto w-full min-w-0 max-w-5xl space-y-6 p-4 pb-16 sm:p-6">
       <h1 className="text-2xl font-semibold tracking-tight">Ingresos</h1>
-      <Formulario hoy={hoy} emailInicial={emailInicial} nombreInicial={nombreInicial} telefonoInicial={telefonoInicial} />
+      <Seccion titulo="Ingreso manual">
+        <p className="mb-5 max-w-xl text-sm text-slate-600">Para lo que se pagó por Mercado Pago, transferencia, efectivo… Lo que llega por Whop se anota solo.</p>
+        <Formulario hoy={hoy} emailInicial={emailInicial} nombreInicial={nombreInicial} telefonoInicial={telefonoInicial} />
+      </Seccion>
       <Terminan filas={terminan} />
-      <Lista filas={filas} tiendup={tiendup} />
+      <Lista filas={filas} tiendup={tiendup} hoy={hoy} />
     </main>
   );
 }
@@ -107,22 +111,38 @@ function contarEntrega(entrega: Entrega | null): { texto: string; mal: boolean }
   return { texto: `${mail} ${acceso}`, mal: entrega.mail !== "hecho" || entrega.acceso !== "hecho" };
 }
 
-function Formulario({ hoy, emailInicial, nombreInicial, telefonoInicial }: { hoy: string; emailInicial: string; nombreInicial: string; telefonoInicial: string }) {
+/** Loads a payment or, with «corregir», changes one that is already in the list. */
+function Formulario({
+  hoy,
+  emailInicial,
+  nombreInicial,
+  telefonoInicial,
+  corregir,
+}: {
+  hoy: string;
+  emailInicial: string;
+  nombreInicial: string;
+  telefonoInicial: string;
+  corregir?: { fila: FilaIngreso; onListo: () => void };
+}) {
   const router = useRouter();
-  const [id, setId] = useState(nuevoId);
+  const fila = corregir?.fila;
+  const previo = fila?.editar;
+  const campoArchivo = useId();
+  const [id, setId] = useState(() => fila?.pago.replace("manual-", "") ?? nuevoId());
   const [email, setEmail] = useState(emailInicial);
   const [nombre, setNombre] = useState(nombreInicial);
   const [telefono, setTelefono] = useState(telefonoInicial);
-  const [medio, setMedio] = useState<Medio | "">("");
-  const [que, setQue] = useState<Que | "">("");
-  const [pagoEn, setPagoEn] = useState<"usd" | "ars">("ars");
-  const [monto, setMonto] = useState("");
-  const [equivalente, setEquivalente] = useState("");
-  const [cuando, setCuando] = useState("");
+  const [medio, setMedio] = useState<Medio | "">(previo?.medio ?? "");
+  const [que, setQue] = useState<Que | "">(previo?.que ?? "");
+  const [pagoEn, setPagoEn] = useState<"usd" | "ars">(previo?.moneda ?? "ars");
+  const [monto, setMonto] = useState(previo?.monto ?? "");
+  const [equivalente, setEquivalente] = useState(previo?.equivalente ?? "");
+  const [cuando, setCuando] = useState(previo?.dia ?? "");
   const [repetido, setRepetido] = useState(false);
   // Whoever is using the panel comes already chosen.
   const mio = closerDelPerfil(usePerfil());
-  const [elegido, setElegido] = useState<Closer | "">("");
+  const [elegido, setElegido] = useState<Closer | "">(fila?.cargo ?? "");
   const closer = elegido || mio || "";
   const [archivo, setArchivo] = useState<File | null>(null);
   const [vuelta, setVuelta] = useState(0);
@@ -133,11 +153,14 @@ function Formulario({ hoy, emailInicial, nombreInicial, telefonoInicial }: { hoy
   // A reservation is always in pesos.
   const moneda = que === "reserva" ? "ars" : pagoEn;
   const pideEquivalente = moneda === "ars" && que !== "";
+  // With another email or another ticket the mail goes out again; with anything else, nothing does.
+  const otroMail = fila !== undefined && leerCorreo(email) !== fila.email.toLowerCase();
+  const otroTicket = previo != null && que !== previo.que;
   const listo = email.trim() !== "" && nombre.trim() !== "" && telefono.trim() !== "" && medio !== "" && que !== "" && monto.trim() !== "" && (!pideEquivalente || equivalente.trim() !== "") && closer !== "";
 
   // The price of the ticket comes already written in the field that goes in dollars.
   function elegir(nuevo: Que, en: "usd" | "ars") {
-    const precio = nuevo === "reserva" ? "" : String(TICKETS[nuevo].precio);
+    const precio = nuevo === "reserva" ? "" : montoEnCampo(TICKETS[nuevo].precio);
     setQue(nuevo);
     setPagoEn(en);
     setEquivalente(en === "ars" ? precio : "");
@@ -177,6 +200,7 @@ function Formulario({ hoy, emailInicial, nombreInicial, telefonoInicial }: { hoy
     datos.set("cuando", cuando || hoy);
     datos.set("closer", closer);
     if (repetido) datos.set("confirmado", "1");
+    if (corregir) datos.set("editar", "1");
     if (archivo) datos.set("comprobante", archivo, archivo.name);
     guardar(async () => {
       try {
@@ -185,6 +209,12 @@ function Formulario({ hoy, emailInicial, nombreInicial, telefonoInicial }: { hoy
         if (!cuerpo?.ok) {
           setFalla(cuerpo?.error ?? "No se guardó. Probá de nuevo en unos segundos.");
           setRepetido(Boolean(cuerpo && !cuerpo.ok && cuerpo.repetido));
+          return;
+        }
+        if (corregir) {
+          router.refresh();
+          if (cuerpo.sinTelefono) setFalla("Se guardó todo menos el WhatsApp: falta actualizar la base de datos.");
+          else corregir.onListo();
           return;
         }
         const { texto, mal } = contarEntrega(cuerpo.entrega);
@@ -211,207 +241,198 @@ function Formulario({ hoy, emailInicial, nombreInicial, telefonoInicial }: { hoy
   }
 
   return (
-    <Seccion titulo="Ingreso manual">
-      <form onSubmit={enviar} onChange={() => setRepetido(false)} className="max-w-xl space-y-5">
-        <p className="text-sm text-slate-600">Para lo que se pagó por Mercado Pago, transferencia, efectivo… Lo que llega por Whop se anota solo.</p>
+    <form onSubmit={enviar} onChange={() => setRepetido(false)} className="max-w-xl space-y-5">
+      <label className="block">
+        <span className="text-sm text-slate-600">Nombre y apellido</span>
+        <input
+          type="text"
+          autoComplete="off"
+          required
+          maxLength={100}
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          placeholder="Ana López"
+          className={`${CAMPO} ${ALTO} mt-1`}
+        />
+      </label>
 
-        <label className="block">
-          <span className="text-sm text-slate-600">Nombre y apellido</span>
-          <input
-            type="text"
-            autoComplete="off"
-            required
-            maxLength={100}
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            placeholder="Ana López"
-            className={`${CAMPO} ${ALTO} mt-1`}
-          />
-        </label>
+      <label className="block">
+        <span className="text-sm text-slate-600">Mail de quien pagó</span>
+        <input
+          type="email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="nombre@mail.com"
+          className={`${CAMPO} ${ALTO} mt-1`}
+        />
+      </label>
 
-        <label className="block">
-          <span className="text-sm text-slate-600">Mail de quien pagó</span>
-          <input
-            type="email"
-            inputMode="email"
-            autoCapitalize="none"
-            autoCorrect="off"
-            autoComplete="off"
-            spellCheck={false}
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="nombre@mail.com"
-            className={`${CAMPO} ${ALTO} mt-1`}
-          />
-        </label>
+      <label className="block">
+        <span className="text-sm text-slate-600">WhatsApp</span>
+        <input
+          type="tel"
+          inputMode="tel"
+          autoComplete="off"
+          required
+          maxLength={30}
+          value={telefono}
+          onChange={(e) => setTelefono(e.target.value)}
+          placeholder="11 2345-6789"
+          className={`${CAMPO} ${ALTO} mt-1`}
+        />
+        <span className="mt-1 block text-sm text-slate-600">Con código de área. Si es de otro país, empezá con + y el código del país.</span>
+      </label>
 
-        <label className="block">
-          <span className="text-sm text-slate-600">WhatsApp</span>
-          <input
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-            required
-            maxLength={30}
-            value={telefono}
-            onChange={(e) => setTelefono(e.target.value)}
-            placeholder="11 2345-6789"
-            className={`${CAMPO} ${ALTO} mt-1`}
-          />
-          <span className="mt-1 block text-sm text-slate-600">Con código de área. Si es de otro país, empezá con + y el código del país.</span>
-        </label>
-
-        <fieldset>
-          <legend className="text-sm text-slate-600">Qué pagó</legend>
-          <div className="mt-2 space-y-2">
-            {(Object.entries(TICKETS) as [Ticket, (typeof TICKETS)[Ticket]][]).map(([ticket, { nombre, detalle, precio }]) => (
-              <Opcion
-                key={ticket}
-                grupo="que"
-                elegida={que === ticket}
-                onElegir={() => elegir(ticket, pagoEn)}
-              >
-                <span className="min-w-0 grow">
-                  <span className="block font-medium">{nombre}</span>
-                  <span className="block text-slate-600">{detalle}</span>
-                </span>
-                <span className="shrink-0 font-semibold tabular-nums">USD {precio}</span>
-              </Opcion>
-            ))}
-            <Opcion grupo="que" elegida={que === "reserva"} onElegir={() => elegir("reserva", "ars")}>
+      <fieldset>
+        <legend className="text-sm text-slate-600">Qué pagó</legend>
+        <div className="mt-2 space-y-2">
+          {(Object.entries(TICKETS) as [Ticket, (typeof TICKETS)[Ticket]][]).map(([ticket, { nombre, detalle, precio }]) => (
+            <Opcion
+              key={ticket}
+              grupo="que"
+              elegida={que === ticket}
+              onElegir={() => elegir(ticket, pagoEn)}
+            >
               <span className="min-w-0 grow">
-                <span className="block font-medium">Reserva</span>
-                <span className="block text-slate-600">Para guardar su lugar, en pesos. No suma a lo vendido hasta que paga el ticket</span>
+                <span className="block font-medium">{nombre}</span>
+                <span className="block text-slate-600">{detalle}</span>
               </span>
+              <span className="shrink-0 font-semibold tabular-nums">USD {DOLARES.format(precio)}</span>
             </Opcion>
-          </div>
-        </fieldset>
+          ))}
+          <Opcion grupo="que" elegida={que === "reserva"} onElegir={() => elegir("reserva", "ars")}>
+            <span className="min-w-0 grow">
+              <span className="block font-medium">Reserva</span>
+              <span className="block text-slate-600">Para guardar su lugar, en pesos. No suma a lo vendido hasta que paga el ticket</span>
+            </span>
+          </Opcion>
+        </div>
+      </fieldset>
 
-        <div>
-          <div role="group" aria-label="Moneda" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
-            {(
-              [
-                ["ars", "Pesos"],
-                ["usd", "Dólares"],
-              ] as const
-            ).map(([id, nombre]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={moneda === id}
-                disabled={que === "reserva" && id === "usd"}
-                onClick={() => (que === "" ? setPagoEn(id) : elegir(que, id))}
-                className="min-h-11 rounded-md text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-50 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm"
-              >
-                {nombre}
-              </button>
-            ))}
-          </div>
+      <div>
+        <div role="group" aria-label="Moneda" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+          {(
+            [
+              ["ars", "Pesos"],
+              ["usd", "Dólares"],
+            ] as const
+          ).map(([id, nombre]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={moneda === id}
+              disabled={que === "reserva" && id === "usd"}
+              onClick={() => (que === "" ? setPagoEn(id) : elegir(que, id))}
+              className="min-h-11 rounded-md text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-50 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm"
+            >
+              {nombre}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 block">
+          <span className="text-sm text-slate-600">Cuánto pagó, en {moneda === "usd" ? "dólares" : "pesos"}</span>
+          <CampoMonto valor={monto} onCambio={setMonto} placeholder={moneda === "usd" ? "Por ejemplo: 777" : "Por ejemplo: 150.000"} className={`${CAMPO} ${ALTO} mt-1`} />
+        </label>
+        {pideEquivalente && (
           <label className="mt-3 block">
-            <span className="text-sm text-slate-600">Cuánto pagó, en {moneda === "usd" ? "dólares" : "pesos"}</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              value={monto}
-              onChange={(e) => setMonto(e.target.value)}
-              placeholder={moneda === "usd" ? "Por ejemplo: 777" : "Por ejemplo: 150.000"}
-              className={`${CAMPO} ${ALTO} mt-1`}
-            />
+            <span className="text-sm text-slate-600">Cuántos dólares son</span>
+            <CampoMonto valor={equivalente} onCambio={setEquivalente} placeholder="Por ejemplo: 187" className={`${CAMPO} ${ALTO} mt-1`} />
+            <span className="mt-1 block text-sm text-slate-600">{que === "reserva" ? "El panel suma todo en dólares: poné lo que valía ese día." : "Si pagó el ticket completo, dejá el precio. Si pagó una parte, poné cuántos dólares son."}</span>
           </label>
-          {pideEquivalente && (
-            <label className="mt-3 block">
-              <span className="text-sm text-slate-600">Cuántos dólares son</span>
-              <input
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                value={equivalente}
-                onChange={(e) => setEquivalente(e.target.value)}
-                placeholder="Por ejemplo: 187"
-                className={`${CAMPO} ${ALTO} mt-1`}
-              />
-              <span className="mt-1 block text-sm text-slate-600">{que === "reserva" ? "El panel suma todo en dólares: poné lo que valía ese día." : "Si pagó el ticket completo, dejá el precio. Si pagó una parte, poné cuántos dólares son."}</span>
-            </label>
-          )}
-        </div>
-
-        <label className="block">
-          <span className="text-sm text-slate-600">Cuándo pagó</span>
-          <input type="date" required max={hoy} value={cuando || hoy} onChange={(e) => setCuando(e.target.value)} className={`${CAMPO} ${ALTO} mt-1`} />
-        </label>
-
-        <label className="block">
-          <span className="text-sm text-slate-600">Cómo pagó</span>
-          <select value={medio} onChange={(e) => setMedio(e.target.value as Medio | "")} className={`${CAMPO} ${ALTO} mt-1`}>
-            <option value="">Elegí una opción</option>
-            {Object.entries(MEDIOS).map(([cual, texto]) => (
-              <option key={cual} value={cual}>
-                {texto}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="block">
-          <span className="text-sm text-slate-600">Quién lo carga</span>
-          <select value={closer} onChange={(e) => setElegido(e.target.value as Closer | "")} className={`${CAMPO} ${ALTO} mt-1`}>
-            <option value="">Elegí tu nombre</option>
-            {Object.entries(CLOSERS).map(([cual, nombre]) => (
-              <option key={cual} value={cual}>
-                {nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div>
-          <label htmlFor="comprobante" className="text-sm font-medium text-slate-900">
-            Comprobante
-          </label>
-          <p className="mt-0.5 text-sm text-slate-600">Adjuntalo: queda guardado y se puede abrir cuando haga falta. PDF, o foto o captura.</p>
-          <input
-            key={vuelta}
-            id="comprobante"
-            type="file"
-            accept="application/pdf,image/*"
-            onChange={(e) => void elegirArchivo(e.target.files?.[0])}
-            className={`${CAMPO} ${ALTO} mt-2 cursor-pointer py-1.5 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-800`}
-          />
-          <p role="status" className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600">
-            {preparando ? (
-              "Preparando el archivo…"
-            ) : archivo ? (
-              <>
-                <Paperclip aria-hidden className="h-4 w-4 shrink-0" /> Listo para guardar: {tamano(archivo.size)}
-              </>
-            ) : null}
-          </p>
-        </div>
-
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">Al guardar se manda el mail de compra a ese mail y se le da el acceso al curso. Revisá que esté bien escrito.</p>
-
-        {falla && (
-          <p role="alert" className="text-sm font-medium text-red-700">
-            {falla}
-          </p>
         )}
-        {aviso && (
-          <p role="status" className={`text-sm font-medium ${aviso.mal ? "text-amber-900" : "text-emerald-800"}`}>
-            {aviso.texto}
-          </p>
-        )}
-        <button type="submit" disabled={!listo || guardando || preparando} className={`${BOTON} w-full bg-blue-600 text-white hover:bg-blue-700 sm:w-auto`}>
-          {guardando ? "Guardando…" : repetido ? "Guardar igual" : "Guardar ingreso"}
-        </button>
-      </form>
-    </Seccion>
+      </div>
+
+      <label className="block">
+        <span className="text-sm text-slate-600">Cuándo pagó</span>
+        <input type="date" required max={hoy} value={cuando || hoy} onChange={(e) => setCuando(e.target.value)} className={`${CAMPO} ${ALTO} mt-1`} />
+      </label>
+
+      <label className="block">
+        <span className="text-sm text-slate-600">Cómo pagó</span>
+        <select value={medio} onChange={(e) => setMedio(e.target.value as Medio | "")} className={`${CAMPO} ${ALTO} mt-1`}>
+          <option value="">Elegí una opción</option>
+          {Object.entries(MEDIOS).map(([cual, texto]) => (
+            <option key={cual} value={cual}>
+              {texto}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="block">
+        <span className="text-sm text-slate-600">Quién lo carga</span>
+        <select value={closer} onChange={(e) => setElegido(e.target.value as Closer | "")} className={`${CAMPO} ${ALTO} mt-1`}>
+          <option value="">Elegí tu nombre</option>
+          {Object.entries(CLOSERS).map(([cual, nombre]) => (
+            <option key={cual} value={cual}>
+              {nombre}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div>
+        <label htmlFor={campoArchivo} className="text-sm font-medium text-slate-900">
+          Comprobante
+        </label>
+        <p className="mt-0.5 text-sm text-slate-600">
+          {fila?.comprobante ? "Ya tiene uno. Si adjuntás otro, lo reemplaza." : "Adjuntalo: queda guardado y se puede abrir cuando haga falta."} PDF, o foto o captura.
+        </p>
+        <input
+          key={vuelta}
+          id={campoArchivo}
+          type="file"
+          accept="application/pdf,image/*"
+          onChange={(e) => void elegirArchivo(e.target.files?.[0])}
+          className={`${CAMPO} ${ALTO} mt-2 cursor-pointer py-1.5 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-800`}
+        />
+        <p role="status" className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600">
+          {preparando ? (
+            "Preparando el archivo…"
+          ) : archivo ? (
+            <>
+              <Paperclip aria-hidden className="h-4 w-4 shrink-0" /> Listo para guardar: {tamano(archivo.size)}
+            </>
+          ) : null}
+        </p>
+      </div>
+
+      <p className={`rounded-lg px-3 py-2 text-sm ${fila && !otroMail && !otroTicket ? "bg-slate-50 text-slate-700" : "bg-amber-50 text-amber-950"}`}>
+        {!fila
+          ? "Al guardar se manda el mail de compra a ese mail y se le da el acceso al curso. Revisá que esté bien escrito."
+          : otroMail
+            ? "Al guardar se manda el mail de compra al mail nuevo y se le da el acceso. Lo que ya recibió el mail anterior no se deshace: sacale el acceso a mano en Tiendup."
+            : otroTicket
+              ? "Al guardar se le manda el mail de compra de lo que elegiste ahora."
+              : "Este cambio no le manda ningún mail."}
+      </p>
+
+      {falla && (
+        <p role="alert" className="text-sm font-medium text-red-700">
+          {falla}
+        </p>
+      )}
+      {aviso && (
+        <p role="status" className={`text-sm font-medium ${aviso.mal ? "text-amber-900" : "text-emerald-800"}`}>
+          {aviso.texto}
+        </p>
+      )}
+      <button type="submit" disabled={!listo || guardando || preparando} className={`${BOTON} w-full bg-blue-600 text-white hover:bg-blue-700 sm:w-auto`}>
+        {guardando ? "Guardando…" : repetido ? "Guardar igual" : fila ? "Guardar cambios" : "Guardar ingreso"}
+      </button>
+    </form>
   );
 }
 
-function Lista({ filas, tiendup }: { filas: FilaIngreso[] | null; tiendup: boolean }) {
+function Lista({ filas, tiendup, hoy }: { filas: FilaIngreso[] | null; tiendup: boolean; hoy: string }) {
   const [texto, setTexto] = useState("");
+  const [aEditar, setAEditar] = useState<FilaIngreso | null>(null);
   const [aAnular, setAAnular] = useState<FilaIngreso | null>(null);
   if (!filas) return <Vacio titulo="No se pudo leer la lista" texto="Probá de nuevo en unos segundos. No se perdió nada." />;
   const palabras = plano(texto).split(/\s+/).filter(Boolean);
@@ -438,18 +459,19 @@ function Lista({ filas, tiendup }: { filas: FilaIngreso[] | null; tiendup: boole
         ) : (
           <ul className="divide-y divide-slate-100">
             {visibles.map((f) => (
-              <Fila key={f.pago} fila={f} tiendup={tiendup} onAnular={() => setAAnular(f)} />
+              <Fila key={f.pago} fila={f} tiendup={tiendup} onEditar={() => setAEditar(f)} onAnular={() => setAAnular(f)} />
             ))}
           </ul>
         )}
       </div>
       <p className="text-sm text-slate-600">Se muestran los 1.000 más nuevos.</p>
+      <Editar fila={aEditar} hoy={hoy} onSalir={() => setAEditar(null)} />
       <Anular fila={aAnular} onSalir={() => setAAnular(null)} />
     </section>
   );
 }
 
-function Fila({ fila: f, tiendup, onAnular }: { fila: FilaIngreso; tiendup: boolean; onAnular: () => void }) {
+function Fila({ fila: f, tiendup, onEditar, onAnular }: { fila: FilaIngreso; tiendup: boolean; onEditar: () => void; onAnular: () => void }) {
   const tachado = f.anulada ? "text-slate-500 line-through" : "";
   return (
     <li className="grid gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[7.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,auto)] md:items-start">
@@ -494,10 +516,15 @@ function Fila({ fila: f, tiendup, onAnular }: { fila: FilaIngreso; tiendup: bool
             <FileText aria-hidden className="h-4 w-4" /> Ver comprobante
           </a>
         )}
-        {f.origen === "manual" && !f.anulada && (
-          <button type="button" onClick={onAnular} className="inline-flex min-h-11 items-center px-1 font-medium text-red-700 sm:min-h-9">
-            Anular
-          </button>
+        {f.editar && (
+          <>
+            <button type="button" onClick={onEditar} aria-label={`Editar el ingreso de ${f.nombre || f.email}`} className="inline-flex min-h-11 items-center px-1 font-medium text-blue-700 sm:min-h-9">
+              Editar
+            </button>
+            <button type="button" onClick={onAnular} aria-label={`Anular el ingreso de ${f.nombre || f.email}`} className="inline-flex min-h-11 items-center px-1 font-medium text-red-700 sm:min-h-9">
+              Anular
+            </button>
+          </>
         )}
       </div>
       {f.origen === "manual" && !f.anulada && <Entregas fila={f} tiendup={tiendup} />}
@@ -604,6 +631,40 @@ function Terminan({ filas }: { filas: FilaVencimiento[] }) {
         </details>
       )}
     </details>
+  );
+}
+
+/** The same form, with what was loaded already in it. */
+function Editar({ fila, hoy, onSalir }: { fila: FilaIngreso | null; hoy: string; onSalir: () => void }) {
+  const ventana = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (fila) ventana.current?.showModal();
+    else ventana.current?.close();
+  }, [fila]);
+
+  return (
+    <dialog
+      ref={ventana}
+      aria-labelledby="editar-ingreso"
+      onClose={onSalir}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 text-slate-900 backdrop:bg-slate-900/50"
+    >
+      {fila && (
+        <>
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <h2 id="editar-ingreso" className="text-xl font-semibold tracking-tight">
+              Editar ingreso
+            </h2>
+            <button type="button" onClick={onSalir} className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100">
+              <X aria-hidden className="h-5 w-5" />
+              <span className="sr-only">Salir sin guardar</span>
+            </button>
+          </div>
+          <Formulario key={fila.pago} hoy={hoy} emailInicial={fila.email} nombreInicial={fila.nombre} telefonoInicial={fila.telefono} corregir={{ fila, onListo: onSalir }} />
+        </>
+      )}
+    </dialog>
   );
 }
 

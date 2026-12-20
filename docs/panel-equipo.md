@@ -125,9 +125,15 @@ carga nombre y apellido, mail, WhatsApp, qué pagó (un ticket o una reserva), c
 dólares), cuándo y cómo pagó, quién lo carga y, si hay, el comprobante (PDF o foto; las fotos se achican solas, máximo 4 MB).
 Al guardar pasa lo mismo que con una venta de Whop: el lead se cierra (o queda en «Falta que pague» si es una reserva), suma a la
 venta, **se manda el mail de compra** (grupo de MailerLite) y **se le da el acceso** en Tiendup. Cada fila muestra «Mail enviado» o
-«Falta el mail», «Acceso dado» o «Falta el acceso», y **Reintentar** hace solo lo que falta, sin repetir un mail ya enviado. Un ingreso
-mal cargado se **anula**: sale de los totales, de la ficha, de las métricas y de la planilla, y queda tachado con su comprobante; el
-estado del lead no cambia y el mail y el acceso ya dados no se deshacen. Los de Whop no se anulan acá. Si ya hay un pago igual de esa persona en la misma semana, pregunta antes de guardarlo. Desde la ficha del lead, **Cargar
+«Falta el mail», «Acceso dado» o «Falta el acceso», y **Reintentar** hace solo lo que falta, sin repetir un mail ya enviado.
+
+Con **Editar** se corrige cualquier dato de un ingreso cargado a mano, también el comprobante, y la cuenta de su lead se rehace sola. Corregir
+el monto, el nombre, el WhatsApp o la fecha no manda ningún mail. Con **otro ticket** sale el mail de compra de ese ticket. Con **otro mail**
+el pago pasa al lead de ese mail, y ahí se mandan el mail y el acceso; lo que ya recibió el mail anterior se saca a mano en Tiendup y en
+MailerLite. En los campos de plata el punto de los miles se pone solo, y la coma marca los centavos.
+
+Un ingreso que no iba se **anula**: sale de los totales, de la ficha, de las métricas y de la planilla, y queda tachado con su comprobante; el
+estado del lead no cambia y el mail y el acceso ya dados no se deshacen. Los de Whop no se editan ni se anulan acá. Si ya hay un pago igual de esa persona en la misma semana, pregunta antes de guardarlo. Desde la ficha del lead, **Cargar
 un pago** abre el formulario con su nombre y mail. Los comprobantes están en el Blob privado (`comprobantes/`) y solo se abren con sesión.
 
 **Accesos que terminan.** El ticket de USD 247 dura 3 meses corridos desde el primer pago (el plan en cuotas cuenta desde la primera)

@@ -6,7 +6,7 @@ import { ENTRADA, LARGO_NOTA_EQUIPO, esCloser, esEstado, esMotivo, esTicket } fr
 import { DIAS, idNota } from "@/components/roadmap/diario";
 import { armarRoadmap } from "@/components/roadmap/perfiles";
 import { leerDiario } from "@/lib/aplicaciones";
-import { PAGO_MANUAL, type Entrega } from "@/components/equipo/ingreso";
+import { PAGO_MANUAL, aNumero, type Entrega } from "@/components/equipo/ingreso";
 import { entregar } from "@/lib/entrega";
 import { actualizarFicha, anotar, anularCompra, definirReserva, leerLinkRoadmap, marcarCompra, unirCompra, type Seguimiento } from "@/lib/panel";
 import { abrirSesion, cerrarSesion, haySesion } from "@/lib/panel-sesion";
@@ -26,8 +26,6 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** What a date and time field sends. It is always Argentine time, wherever the closer is. */
 const FECHA_Y_HORA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const VENTA_MAXIMA = 100_000;
-/** «1.997» or «1,997»: here the separator marks the thousands, not the cents. */
-const CON_MILES = /^\d{1,3}([.,]\d{3})+$/;
 
 export async function entrar(_anterior: EstadoEntrada, datos: FormData): Promise<EstadoEntrada> {
   if (!(await abrirSesion(String(datos.get("clave") ?? "").slice(0, 200)))) {
@@ -68,8 +66,7 @@ function validar(cambios: Cambios): Partial<Seguimiento> | null {
     validos.proximo = fecha?.toISOString() ?? null;
   }
   if (venta !== undefined) {
-    const texto = venta.trim();
-    const monto = texto === "" ? null : Number(CON_MILES.test(texto) ? texto.replace(/[.,]/g, "") : texto.replace(",", "."));
+    const monto = venta.trim() === "" ? null : aNumero(venta);
     if (monto !== null && !(monto >= 0 && monto <= VENTA_MAXIMA)) return null;
     validos.venta = monto;
   }

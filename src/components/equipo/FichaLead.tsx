@@ -4,8 +4,10 @@ import { useEffect, useOptimistic, useState, useTransition, type ReactNode } fro
 import { ArrowLeft, ArrowRight, Check, CheckCheck, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply, Sparkles } from "lucide-react";
 import { agregarNota, guardarSeguimiento, leerPractica, marcarContacto, type Cambios, type DiaDePractica } from "@/app/equipo/acciones";
 import type { CompraGuardada } from "@/lib/panel";
+import { CampoMonto } from "./CampoMonto";
 import { CerrarLead, Resultado, type Cierre } from "./CerrarLead";
 import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO } from "./contenido";
+import { montoEnCampo } from "./ingreso";
 import type { Lead } from "./lead";
 import { promptDe } from "./prompt";
 import { PagosAMano, Reservas } from "./Reservas";
@@ -326,7 +328,7 @@ function Practica({ lead }: { lead: Lead }) {
 /** What the team decides about the lead. Every field saves by itself. */
 function Seguimiento({ lead, onCerrar }: { lead: Lead; onCerrar: (como: Cierre) => void }) {
   const [actual, adelantar] = useOptimistic(
-    { estado: lead.estado as string, asignada: lead.asignada ?? "", proximo: lead.proximo?.campo ?? "", venta: lead.venta === null ? "" : String(lead.venta) },
+    { estado: lead.estado as string, asignada: lead.asignada ?? "", proximo: lead.proximo?.campo ?? "", venta: montoEnCampo(lead.venta) },
     (previo, cambios: Cambios) => ({ ...previo, ...cambios }),
   );
   const [guardando, guardar] = useTransition();
@@ -361,7 +363,7 @@ function Seguimiento({ lead, onCerrar }: { lead: Lead; onCerrar: (como: Cierre) 
         </Campo>
         {actual.estado === "pago" && (
           <Campo nombre="Monto acordado, en USD">
-            <Confirmable key={actual.venta} tipo="text" valor={actual.venta} onGuardar={(venta) => cambiar({ venta })} placeholder="Por ejemplo: 777" />
+            <Confirmable key={actual.venta} tipo="monto" valor={actual.venta} onGuardar={(venta) => cambiar({ venta })} placeholder="Por ejemplo: 777" />
           </Campo>
         )}
         <Campo nombre="Closer">
@@ -401,21 +403,18 @@ function Opciones({ valor, opciones, vacia, onCambio }: { valor: string; opcione
 }
 
 /** A field that is typed: it saves with its button or with Enter, never halfway through writing. */
-function Confirmable({ tipo, valor, placeholder, onGuardar }: { tipo: "text" | "datetime-local"; valor: string; placeholder?: string; onGuardar: (valor: string) => void }) {
+function Confirmable({ tipo, valor, placeholder, onGuardar }: { tipo: "monto" | "datetime-local"; valor: string; placeholder?: string; onGuardar: (valor: string) => void }) {
   const [texto, setTexto] = useState(valor);
+  const comun = {
+    placeholder,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" && texto !== valor) onGuardar(texto);
+    },
+    className: `${CAMPO} ${ALTO} min-w-0`,
+  };
   return (
     <span className="flex gap-2">
-      <input
-        type={tipo}
-        inputMode={tipo === "text" ? "decimal" : undefined}
-        value={texto}
-        placeholder={placeholder}
-        onChange={(e) => setTexto(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && texto !== valor) onGuardar(texto);
-        }}
-        className={`${CAMPO} ${ALTO} min-w-0`}
-      />
+      {tipo === "monto" ? <CampoMonto {...comun} valor={texto} onCambio={setTexto} /> : <input {...comun} type={tipo} value={texto} onChange={(e) => setTexto(e.target.value)} />}
       {texto !== valor && (
         <button type="button" onClick={() => onGuardar(texto)} className={`${BOTON} shrink-0 bg-blue-600 text-white hover:bg-blue-700`}>
           Guardar

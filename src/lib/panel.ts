@@ -1,7 +1,7 @@
 import "server-only";
 
-import { esCloser, leerReserva, nivelDeReserva, type Closer, type Estado, type Motivo, type Ticket } from "@/components/equipo/contenido";
-import { queDice } from "@/components/equipo/ingreso";
+import { TICKETS, esCloser, esTicket, leerReserva, nivelDeReserva, type Closer, type Estado, type Motivo, type Ticket } from "@/components/equipo/contenido";
+import { queCambia, queDice } from "@/components/equipo/ingreso";
 import type { Calificacion } from "@/components/aplicar/preguntas";
 
 /**
@@ -235,6 +235,13 @@ export async function pagoParecido({ pago, email, nivel, monto, pesos, fecha }: 
   return igual?.fecha ?? null;
 }
 
+/** The lead with that email: null if there is none, undefined if it could not be read. */
+async function leadDe(email: string): Promise<{ id: string; nombre: string } | null | undefined> {
+  const suyos = await leer<{ id: string; inversion: string; nombre: string }>(`aplicaciones?select=id,inversion,nombre&email=eq.${encodeURIComponent(email)}&order=fecha.desc&limit=20`);
+  // Her application goes before the gift she may have asked for later, which does not ask the investment.
+  return suyos ? (suyos.find((l) => l.inversion) ?? suyos[0] ?? null) : undefined;
+}
+
 /**
  * A sale in Whop, or a payment loaded by hand: goes to the lead with that email, if there is one. The same sale
  * twice counts once. «estricto» (by hand): if the lead cannot be looked up, nothing is saved, so it is not left loose by mistake.
@@ -243,10 +250,8 @@ export async function guardarCompra(
   compra: { pago: string; email: string; nivel: string; monto: number | null; fecha?: string } & Partial<DeMano>,
   estricto = false,
 ): Promise<ResultadoCompra> {
-  const suyos = await leer<{ id: string; inversion: string; nombre: string }>(`aplicaciones?select=id,inversion,nombre&email=eq.${encodeURIComponent(compra.email)}&order=fecha.desc&limit=20`);
-  if (!suyos && estricto) return { resultado: "fallo", lead: null };
-  // Her application goes before the gift she may have asked for later, which does not ask the investment.
-  const lead = (suyos ?? []).find((l) => l.inversion) ?? suyos?.at(0);
+  const lead = await leadDe(compra.email);
+  if (lead === undefined && estricto) return { resultado: "fallo", lead: null };
   const { respuesta: guardada, codigo } = await pedir("compras?on_conflict=pago", {
     method: "POST",
     headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
@@ -300,7 +305,12 @@ export async function unirCompra(id: string, pago: string): Promise<boolean> {
   });
   const [compra] = ((await respuesta?.json().catch(() => null)) ?? []) as { pago: string; nivel: string }[];
   if (!compra) return false;
-  if (await asentarCompra(id, compra)) return true;
+  // One loaded by hand may have been hers before a correction took it away: what her history says is not enough there.
+  const reserva = leerReserva(compra.nivel) !== null;
+  const bien = pago.startsWith("manual-")
+    ? (await anotar(id, reserva ? "reserva" : "compro", pago)) !== "fallo" && (await acomodarLead(id, { cerrar: !reserva, reabrir: false, sumar: true }))
+    : await asentarCompra(id, compra);
+  if (bien) return true;
   await pedir(`${suya}&aplicacion=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ aplicacion: null }) });
   return false;
 }
@@ -404,6 +414,101 @@ export async function anularCompra(pago: string): Promise<"bien" | "sin-recalcul
   if (quedan && (await actualizarFicha(compra.aplicacion, { venta: total || null }))) return "bien";
   console.error(`INGRESO_SIN_RECALCULAR ${pago}`);
   return "sin-recalcular";
+}
+
+const enPalabras = ({ nivel, monto }: { nivel: string; monto: number | null }) => `${queDice(nivel)}${monto ? `, USD ${Number(monto)}` : ""}`;
+
+/**
+ * Corrects a payment loaded by hand, in its own row. With another email it moves to the lead with that email, and
+ * both leads are added up again. The caller delivers again when the email or the ticket changed: here only the
+ * marks of what had gone out are cleared. «sin-cerrar»: corrected, but a lead could not be updated.
+ */
+export async function corregirCompra(
+  antes: CompraCruda,
+  compra: { pago: string; email: string; nivel: string; monto: number | null; fecha: string } & Partial<DeMano>,
+): Promise<ResultadoCompra["resultado"]> {
+  const cambia = queCambia(antes, compra);
+  const reserva = leerReserva(compra.nivel);
+  // The ticket a reservation is for is chosen in the sheet, not in this form: it is kept.
+  const nivel = reserva ? nivelDeReserva(reserva.pesos, leerReserva(antes.nivel)?.ticket) : compra.nivel;
+
+  let aplicacion = antes.aplicacion;
+  if (cambia.mail) {
+    const lead = await leadDe(compra.email);
+    if (lead === undefined) return "fallo";
+    if (lead) aplicacion = lead.id;
+    else if (aplicacion) {
+      // Somebody joined it by hand to a lead with another email: that still holds. If it got there by the email, it does not.
+      const [suyo] = (await leer<{ email: string }>(`aplicaciones?select=email&id=eq.${aplicacion}&limit=1`)) ?? [];
+      if (!suyo) return "fallo";
+      if (suyo.email.toLowerCase() === antes.email.toLowerCase()) aplicacion = null;
+    }
+  }
+
+  const { respuesta, codigo } = await pedir(`compras?pago=eq.${encodeURIComponent(compra.pago)}&anulada=is.null&select=pago`, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({
+      ...compra,
+      nivel,
+      aplicacion,
+      ...(cambia.mail || cambia.ticket ? { mail_en: null } : {}),
+      ...(cambia.mail ? { acceso_en: null, cortada: null } : {}),
+    }),
+  });
+  const filas: unknown = await respuesta?.json().catch(() => null);
+  if (codigo) return SIN_COLUMNA.includes(codigo) ? "sin-migrar" : "fallo";
+  // Without an answer it may have been saved all the same: then the leads still have to be added up.
+  if (!Array.isArray(filas) ? !(await quedoAsi({ ...compra, nivel })) : filas.length !== 1) return "fallo";
+
+  const eraTicket = !leerReserva(antes.nivel);
+  const seFue = antes.aplicacion !== aplicacion;
+  let bien = true;
+  if (antes.aplicacion && seFue) {
+    await anotar(antes.aplicacion, "nota", `Se corrigió un pago anotado a mano: no era de esta persona (${enPalabras(antes)})`, "equipo");
+    bien = await acomodarLead(antes.aplicacion, { cerrar: false, reabrir: eraTicket, sumar: true });
+  }
+  if (aplicacion && (seFue || cambia.ticket || cambia.monto)) {
+    if (seFue) await anotar(aplicacion, reserva ? "reserva" : "compro", compra.pago);
+    else await anotar(aplicacion, "nota", `Se corrigió un pago anotado a mano. Antes: ${enPalabras(antes)}. Ahora: ${enPalabras({ nivel, monto: compra.monto })}`, "equipo");
+    const cerrar = !reserva && (seFue || !eraTicket);
+    bien = (await acomodarLead(aplicacion, { cerrar, reabrir: !seFue && eraTicket, sumar: cerrar || seFue || cambia.monto })) && bien;
+  }
+  if (!bien) console.error(`INGRESO_SIN_RECALCULAR ${compra.pago}`);
+  return bien ? "guardada" : "sin-cerrar";
+}
+
+/** Does the table already hold this correction? */
+async function quedoAsi(compra: { pago: string; email: string; nivel: string; monto: number | null; fecha: string } & Partial<DeMano>): Promise<boolean> {
+  const ahora = await leerCompraCruda(compra.pago);
+  if (!ahora || ahora.anulada || Object.values(queCambia(ahora, compra)).some(Boolean) || Date.parse(ahora.fecha) !== Date.parse(compra.fecha)) return false;
+  return (["nombre", "telefono", "medio", "cargada_por", "comprobante"] as const).every((campo) => compra[campo] === undefined || (ahora[campo] ?? null) === compra[campo]);
+}
+
+type Acomodo = { cerrar: boolean; reabrir: boolean; sumar: boolean };
+/** With one retry: by now the payment is already corrected, and nothing else would add the lead up again. */
+const acomodarLead = async (id: string, como: Acomodo) => (await acomodarUnaVez(id, como)) || (await acomodarUnaVez(id, como));
+
+/**
+ * Leaves a lead as her payments say, after one was corrected. «cerrar»: she has a ticket she did not have.
+ * «reabrir»: the payment that changed was a ticket, so without any other the sale is gone. If it was not, a sale
+ * that a closer typed by hand stays as it is. «sumar»: the money changed too, not only which ticket it was.
+ */
+async function acomodarUnaVez(id: string, { cerrar, reabrir, sumar }: Acomodo): Promise<boolean> {
+  const quedan = (await leer<CompraCruda>(`compras?select=*&aplicacion=eq.${id}`))?.filter((c) => !c.anulada);
+  const [lead] = (await leer<{ estado: Estado; venta: number | null }>(`aplicaciones?select=estado,venta&id=eq.${id}&limit=1`)) ?? [];
+  if (!quedan || !lead) return false;
+  const tickets = quedan.map((c) => c.nivel).filter(esTicket);
+  if (tickets.length > 0) {
+    const total = sumar ? quedan.reduce((suma, c) => suma + Number(c.monto ?? 0), 0) : Number(lead.venta ?? 0);
+    if (sumar && !(await actualizarFicha(id, { venta: total || null, ...(cerrar ? { estado: "compro", motivo: null } : {}) }))) return false;
+    // By the team: the same ticket and amount can come back, and what the person does counts once per detail.
+    const mayor = tickets.reduce((a, b) => (TICKETS[b].precio > TICKETS[a].precio ? b : a));
+    return (await anotar(id, "venta", `${mayor}:${total}`, "equipo")) !== "fallo";
+  }
+  if (reabrir) return lead.estado !== "compro" || actualizarFicha(id, { estado: quedan.length > 0 ? "pago" : "contactada", venta: null });
+  if (quedan.length > 0) return lead.estado === "compro" || lead.estado === "pago" || actualizarFicha(id, { estado: "pago", motivo: null });
+  return lead.estado !== "pago" || actualizarFicha(id, { estado: "contactada" });
 }
 
 // ---------- Form funnel ----------

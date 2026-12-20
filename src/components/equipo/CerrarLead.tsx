@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { BadgeCheck, CircleSlash, X } from "lucide-react";
 import { guardarSeguimiento, unirPago } from "@/app/equipo/acciones";
 import type { CompraGuardada } from "@/lib/panel";
+import { CampoMonto } from "./CampoMonto";
 import { MOTIVOS, TICKETS, enPesos, leerReserva, type Motivo, type Ticket } from "./contenido";
+import { montoEnCampo } from "./ingreso";
 import type { Lead } from "./lead";
 import { ALTO, BOTON, BOTON_CLARO, CAMPO } from "./piezas";
 
@@ -76,7 +78,7 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
   // What was reserved comes already chosen.
   const reservado = lead.reservas.find((r) => r.ticket)?.ticket ?? null;
   const [ticket, setTicket] = useState<Ticket | "">(lead.ticket ?? reservado ?? "");
-  const [monto, setMonto] = useState(lead.estado === "compro" && lead.venta !== null ? String(lead.venta) : reservado ? String(TICKETS[reservado].precio) : "");
+  const [monto, setMonto] = useState(montoEnCampo(lead.estado === "compro" && lead.venta !== null ? lead.venta : reservado ? TICKETS[reservado].precio : null));
   const [motivo, setMotivo] = useState<Motivo | "">(lead.motivo ?? "");
   const [guardando, guardar] = useTransition();
   const [falla, setFalla] = useState("");
@@ -141,7 +143,7 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
                   elegida={ticket === id}
                   onElegir={() => {
                     setTicket(id);
-                    setMonto(String(precio));
+                    setMonto(montoEnCampo(precio));
                   }}
                 >
                   <span className="min-w-0 grow">
@@ -155,7 +157,7 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
           </fieldset>
           <label className="mt-4 block">
             <span className="text-sm text-slate-600">Cuánto pagó, en USD</span>
-            <input type="text" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="Por ejemplo: 777" className={`${CAMPO} ${ALTO} mt-1`} />
+            <CampoMonto valor={monto} onCambio={setMonto} placeholder="Por ejemplo: 777" className={`${CAMPO} ${ALTO} mt-1`} />
           </label>
           {!lead.pasos.compro && sueltas.length > 0 && (
             <details className="mt-4 rounded-lg bg-slate-50 text-sm">
