@@ -1,7 +1,7 @@
 // Lo que el closer pega en su propia IA: quién es la persona, qué contó, en qué quedó y qué necesita él ahora.
 
 import { PREGUNTAS } from "@/components/aplicar/preguntas";
-import { CAMINOS, ESTADOS, MOTIVOS, OFERTAS, TEMPERATURAS } from "./contenido";
+import { CAMINOS, ESTADOS, MOTIVOS, OFERTAS, TEMPERATURAS, TICKETS, enPesos } from "./contenido";
 import type { Lead } from "./lead";
 
 const PEDIDO_WHATSAPP = [
@@ -58,6 +58,7 @@ export function promptDe(lead: Lead): string {
     ...renglon("Estado", ESTADOS[lead.estado]),
     ...renglon("Motivo", lead.motivo && MOTIVOS[lead.motivo]),
     ...renglon("Aplicó", lead.cuando),
+    ...lead.reservas.flatMap((r) => renglon("Reservó su lugar", `${enPesos(r.pesos)} argentinos, ${r.ticket ? `para ${TICKETS[r.ticket].nombre}` : "todavía sin definir para qué opción"}. Falta que pague el resto`)),
     ...renglon("Abrió WhatsApp desde la web", pasos.whatsapp),
     ...renglon("Escribió", pasos.escribio),
     ...renglon("Agendó la llamada", pasos.agendo),

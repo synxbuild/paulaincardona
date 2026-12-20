@@ -16,6 +16,12 @@ const NIVEL_POR_PRODUCTO: Record<string, Nivel> = {
   prod_AmTGOrOH5RlVd: "1997",
 };
 
+/** What secures a place, in pesos. Which ticket it is for is something only the closer knows: it is chosen in the panel. */
+const RESERVA_POR_PRODUCTO: Record<string, number> = {
+  prod_qZsTPpttVJoXE: 50_000,
+  prod_Ehn20BFRYvyUh: 100_000,
+};
+
 const TOLERANCIA_S = 5 * 60;
 
 /**
@@ -38,11 +44,15 @@ export function firmaValida(cabeceras: Headers, cuerpo: string, secreto: string,
   });
 }
 
-export type Compra = { pago: string; email: string; nivel: Nivel | null; monto: number | null };
+/** Either a tier or a reservation, with its pesos. Neither: a product that is not from this launch. */
+export type Compra = { pago: string; email: string; nivel: Nivel | null; reserva: number | null; monto: number | null };
+
+type Importe = number | { amount?: string; currency?: string } | null | undefined;
 
 /**
  * The payment inside a `payment.succeeded` event. Older API versions nest the product and the email, and
- * send the total as a number instead of { amount, currency }. Only amounts in dollars are kept.
+ * send the totals as numbers instead of { amount, currency }. The amount kept is always in dollars: what was
+ * charged in another currency comes with its value in «usd_total».
  */
 export function leerCompra(datos: unknown): Compra {
   const pago = (datos ?? {}) as {
@@ -51,13 +61,21 @@ export function leerCompra(datos: unknown): Compra {
     user?: { email?: string | null } | null;
     line_items?: { product_id?: string | null }[] | null;
     product?: { id?: string } | null;
-    total?: number | { amount?: string; currency?: string } | null;
+    total?: Importe;
+    usd_total?: Importe;
     currency?: string | null;
   };
   const productos = [...(pago.line_items ?? []).map((item) => item.product_id), pago.product?.id];
-  const nivel = productos.map((id) => (id ? NIVEL_POR_PRODUCTO[id] : undefined)).find(Boolean) ?? null;
-  const { total } = pago;
-  const [cantidad, moneda] = typeof total === "object" ? [total?.amount, total?.currency] : [total, pago.currency];
-  const monto = moneda?.toLowerCase() === "usd" && Number(cantidad) > 0 ? Number(cantidad) : null;
-  return { pago: pago.id ?? "", email: (pago.customer_email ?? pago.user?.email ?? "").trim().toLowerCase(), nivel, monto };
+  const segun = <T,>(lista: Record<string, T>) => productos.map((id) => (id ? lista[id] : undefined)).find(Boolean) ?? null;
+  const enDolares = (importe: Importe, moneda: string | null | undefined) => {
+    const [cantidad, en] = typeof importe === "object" ? [importe?.amount, importe?.currency] : [importe, moneda];
+    return en?.toLowerCase() === "usd" && Number(cantidad) > 0 ? Number(cantidad) : null;
+  };
+  return {
+    pago: pago.id ?? "",
+    email: (pago.customer_email ?? pago.user?.email ?? "").trim().toLowerCase(),
+    nivel: segun(NIVEL_POR_PRODUCTO),
+    reserva: segun(RESERVA_POR_PRODUCTO),
+    monto: enDolares(pago.total, pago.currency) ?? enDolares(pago.usd_total, "usd"),
+  };
 }

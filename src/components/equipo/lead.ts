@@ -2,11 +2,14 @@
 // salen siempre en hora de Argentina y el navegador no tiene que calcular nada.
 
 import { PREGUNTAS, type Camino, type Temperatura } from "@/components/aplicar/preguntas";
-import type { FichaGuardada, Movimiento, Origen, Utm } from "@/lib/panel";
+import type { CompraGuardada, FichaGuardada, Movimiento, Origen, Utm } from "@/lib/panel";
 import { linkChat } from "@/lib/whatsapp";
-import { CLOSERS, ESTADOS, TICKETS, esTicket, type Closer, type Estado, type Motivo, type Ticket } from "./contenido";
+import { CLOSERS, ESTADOS, TICKETS, esTicket, leerReserva, type Closer, type Estado, type Motivo, type Ticket } from "./contenido";
 
 export type Hecho = { texto: string; cuando: string; nota?: string };
+
+/** Lo que pagó en Whop para guardar su lugar. El ticket lo define el closer. */
+export type Reserva = { pago: string; email: string; pesos: number; ticket: Ticket | null; cuando: string };
 
 export type Lead = {
   id: string;
@@ -40,6 +43,7 @@ export type Lead = {
   venta: number | null;
   /** Qué compró. Null si todavía no se anotó. */
   ticket: Ticket | null;
+  reservas: Reserva[];
   /** Próximo contacto: para el campo de fecha, escrito, y si ya hay que hacerlo. */
   proximo: { campo: string; cuando: string; urgencia: "vencido" | "hoy" | "despues" } | null;
   chat: string;
@@ -119,7 +123,14 @@ function describir(utm: Utm | undefined): string {
   return [utm.source && canal(utm.source), utm.medium, utm.campaign, utm.content, utm.term].filter(Boolean).join(" · ");
 }
 
-export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
+/** Null si esa compra es de un ticket. */
+export function reservaDe({ pago, email, nivel, fecha }: CompraGuardada): Reserva | null {
+  const reserva = leerReserva(nivel);
+  return reserva && { pago, email, ...reserva, cuando: escribir(fecha) };
+}
+
+/** «compras»: todas las de Whop. De ahí salen sus reservas. */
+export function armarLead(ficha: FichaGuardada, hoy: string, compras: CompraGuardada[]): Lead {
   const r = Object.fromEntries(ficha.respuestas.map((x) => [x.id ?? idDe(x.pregunta), x.respuesta]));
   const primero = (tipo: Movimiento["tipo"]) => {
     const hechos = ficha.movimientos.filter((m) => m.tipo === tipo);
@@ -156,6 +167,7 @@ export function armarLead(ficha: FichaGuardada, hoy: string): Lead {
     motivo: ficha.motivo,
     venta: ficha.venta === null ? null : Number(ficha.venta),
     ticket: ficha.estado === "compro" ? ticketDe(ficha) : null,
+    reservas: compras.flatMap((c) => (c.aplicacion === ficha.id ? (reservaDe(c) ?? []) : [])),
     proximo: ficha.proximo ? proximoDe(ficha.proximo, ficha.estado, hoy) : null,
     chat: linkChat(ficha.telefono),
     roadmap: ficha.roadmap_url ?? null,
@@ -253,6 +265,7 @@ const DE_LA_PERSONA: Partial<Record<Movimiento["tipo"], string>> = {
   firma: "Firmó su decisión en el roadmap",
   pdf: "Guardó su roadmap en PDF",
   practica: "Escribió en su práctica diaria",
+  reserva: "Reservó su lugar en Whop",
   compro: "Pagó en Whop",
 };
 

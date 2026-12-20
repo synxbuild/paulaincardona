@@ -6,25 +6,26 @@ import { BookOpen, CalendarCheck, CalendarClock, MessageCircle, Search, SlidersH
 import { PREGUNTAS } from "@/components/aplicar/preguntas";
 import type { CompraGuardada } from "@/lib/panel";
 import { cierreDe } from "./CerrarLead";
-import { CLOSERS, ESTADOS, TEMPERATURAS, type Estado } from "./contenido";
+import { CLOSERS, ESTADOS, TEMPERATURAS, TICKETS, enPesos, type Estado } from "./contenido";
 import { FichaLead } from "./FichaLead";
-import type { Lead } from "./lead";
+import { reservaDe, type Lead } from "./lead";
 import { closerDelPerfil, leToca, usePerfil } from "./perfil";
 import { ALTO, Avatar, BOTON, CAMPO, Interes, Pastilla, Vacio } from "./piezas";
+import { TicketDeReserva } from "./Reservas";
 
 const SIN_CLOSER = "nadie";
 
-type Vista = "todos" | "hoy" | "roadmap" | Estado;
+type Vista = "todos" | "hoy" | "reservas" | "roadmap" | Estado;
 type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string };
 const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "" };
 
 /** In the order they are worked. */
-const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ...(Object.entries(ESTADOS) as [Estado, string][]), ["roadmap", "Solo roadmap"]];
+const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ["reservas", "Reservaron"], ...(Object.entries(ESTADOS) as [Estado, string][]), ["roadmap", "Solo roadmap"]];
 
 const paraHoy = (lead: Lead) => lead.proximo !== null && lead.proximo.urgencia !== "despues";
 /** Who only asked for the gift has a tab of her own: the others are for who applied. */
 const enVista = (lead: Lead, vista: Vista) =>
-  !lead.programa || vista === "roadmap" ? !lead.programa && vista === "roadmap" : vista === "todos" ? true : vista === "hoy" ? paraHoy(lead) : lead.estado === vista;
+  !lead.programa || vista === "roadmap" ? !lead.programa && vista === "roadmap" : vista === "todos" ? true : vista === "hoy" ? paraHoy(lead) : vista === "reservas" ? lead.reservas.length > 0 : lead.estado === vista;
 
 /** After this many minutes without an answer, the waiting time turns red. */
 const ESPERA_LARGA = 30;
@@ -101,6 +102,10 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
   if (palabras.length > 0) visibles.sort((a, b) => Number(esElla(b, palabras)) - Number(esElla(a, palabras)));
   // And she shows up even if the filters leave her out.
   const enOtros = palabras.length > 0 && visibles.length === 0 ? leads.filter((l) => coincide(l, palabras)) : [];
+
+  // They paid with an email that is in no lead: they have no closer, so the whole team sees them.
+  const sinFicha = sueltas.flatMap((c) => reservaDe(c) ?? []).filter((r) => palabras.every((p) => plano(r.email).includes(p)));
+  const reservasSueltas = vista === "reservas" ? sinFicha : [];
 
   const limpiar = () => {
     setVista("todos");
@@ -217,16 +222,33 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
               onClick={() => setVista(id)}
               className="min-h-10 shrink-0 whitespace-nowrap rounded-full border border-slate-200 px-3 text-sm text-slate-700 transition-colors hover:bg-slate-50 aria-pressed:border-slate-900 aria-pressed:bg-slate-900 aria-pressed:text-white sm:min-h-8"
             >
-              {nombre} <span className="tabular-nums opacity-70">{base.filter((l) => enVista(l, id)).length}</span>
+              {nombre} <span className="tabular-nums opacity-70">{base.filter((l) => enVista(l, id)).length + (id === "reservas" ? sinFicha.length : 0)}</span>
             </button>
           ))}
         </div>
 
-        {visibles.length > 0 ? (
+        {visibles.length + reservasSueltas.length > 0 ? (
           <ul className="relative min-h-0 grow divide-y divide-slate-100 overflow-y-auto overscroll-contain">
             {visibles.map((lead) => (
               <Fila key={lead.id} lead={lead} abierto={lead === abierto} />
             ))}
+            {reservasSueltas.length > 0 && (
+              <li className="p-4">
+                <p className="text-sm font-medium text-slate-900">Reservaron sin completar el formulario</p>
+                <p className="mt-0.5 text-sm text-slate-600">O pagaron con otro mail. Si sabés de quién es, abrí su ficha, tocá «Cerrar lead» y elegí el pago.</p>
+                <ul className="mt-3 space-y-3">
+                  {reservasSueltas.map((r) => (
+                    <li key={r.pago} className="rounded-lg bg-cyan-50 p-3 text-sm text-cyan-950">
+                      <p className="font-medium [overflow-wrap:anywhere]">{r.email}</p>
+                      <p className="mb-3 mt-0.5">
+                        {enPesos(r.pesos)} · {r.cuando}
+                      </p>
+                      <TicketDeReserva {...r} />
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )}
             {!completo && <li className="p-4 text-sm text-slate-600">Se muestran los 1.000 más nuevos. Los anteriores están en Supabase.</li>}
           </ul>
         ) : enOtros.length > 0 ? (
@@ -288,6 +310,8 @@ function Filtro({ nombre, valor, opciones, onCambio }: { nombre: string; valor: 
 function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
   const { pasos, proximo } = lead;
   const cierre = cierreDe(lead);
+  const reservado = lead.reservas.reduce((suma, r) => suma + r.pesos, 0);
+  const para = lead.reservas.find((r) => r.ticket)?.ticket;
   return (
     <li className="[contain-intrinsic-size:auto_7.5rem] [content-visibility:auto]">
       <a
@@ -315,6 +339,8 @@ function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
           {/* Once closed, what she bought (or why not) matters more than what she said she would invest. */}
           {cierre ? (
             <span className="font-medium text-slate-900">{cierre}</span>
+          ) : reservado > 0 ? (
+            <span className="font-medium text-slate-900">{["Reservó " + enPesos(reservado), para && TICKETS[para].nombre].filter(Boolean).join(" · ")}</span>
           ) : (
             <>
               {lead.programa && <span>{lead.inversion}</span>}

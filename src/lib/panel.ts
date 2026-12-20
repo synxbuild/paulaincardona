@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Closer, Estado, Motivo } from "@/components/equipo/contenido";
+import { leerReserva, nivelDeReserva, type Closer, type Estado, type Motivo, type Ticket } from "@/components/equipo/contenido";
 import type { Calificacion } from "@/components/aplicar/preguntas";
 
 /**
@@ -47,7 +47,7 @@ export type Ficha = Calificacion & {
 };
 
 /** What the person does on the web. */
-export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitulo" | "termino" | "firma" | "pdf" | "practica" | "compro";
+export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitulo" | "termino" | "firma" | "pdf" | "practica" | "reserva" | "compro";
 /** What the team does in the panel. */
 export type TipoEquipo = "chat" | "escribio" | "nota" | "estado" | "asignada" | "proximo" | "venta";
 
@@ -62,6 +62,7 @@ export type Seguimiento = {
 };
 
 export type FichaGuardada = Ficha & Seguimiento & { movimientos: Movimiento[] };
+/** «nivel»: the ticket, or a reservation as nivelDeReserva writes it. «monto»: in dollars. */
 export type CompraGuardada = { pago: string; fecha: string; email: string; nivel: string; monto: number | null; aplicacion: string | null };
 
 /** How many leads the panel shows: Supabase never returns more than 1.000 rows at once. */
@@ -205,11 +206,20 @@ export async function guardarCompra(compra: { pago: string; email: string; nivel
   if (guardada && lead) await asentarCompra(lead.id, compra);
 }
 
-/** Closes the lead with a sale from Whop. False if the lead could not be updated: nothing is noted then. */
+/**
+ * Closes the lead with a sale from Whop. A reservation leaves her waiting for the rest instead. False if the
+ * lead could not be updated: nothing is noted then.
+ */
 async function asentarCompra(id: string, { pago, nivel }: { pago: string; nivel: string }): Promise<boolean> {
   // Whop repeats the notice for days if the mail fails: by then a closer may have corrected the lead by hand.
-  const anotada = await leer(`movimientos?select=id&aplicacion=eq.${id}&tipo=eq.compro&detalle=eq.${encodeURIComponent(pago)}&limit=1`);
+  const esReserva = leerReserva(nivel) !== null;
+  const anotada = await leer(`movimientos?select=id&aplicacion=eq.${id}&tipo=eq.${esReserva ? "reserva" : "compro"}&detalle=eq.${encodeURIComponent(pago)}&limit=1`);
   if (anotada && anotada.length > 0) return true;
+  if (esReserva) {
+    // Whoever already bought stays as she is.
+    await actualizarFicha(id, { estado: "pago", motivo: null }, ["nueva", "contactada", "agendada", "ausente", "descartada"]);
+    return (await anotar(id, "reserva", pago)) !== "fallo";
+  }
   // Adds up everything she bought: an upgrade does not erase the first sale.
   const compras = await leer<{ monto: number | null }>(`compras?select=monto&aplicacion=eq.${id}`);
   const total = compras?.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
@@ -236,6 +246,20 @@ export async function unirCompra(id: string, pago: string): Promise<boolean> {
   if (await asentarCompra(id, compra)) return true;
   await pedir(`${suya}&aplicacion=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ aplicacion: null }) });
   return false;
+}
+
+/** Which ticket a reservation is for, or none yet. False if there is no such reservation or it could not be saved. */
+export async function definirReserva(pago: string, ticket: Ticket | null): Promise<boolean> {
+  const suya = `compras?pago=eq.${encodeURIComponent(pago)}`;
+  const [compra] = (await leer<{ nivel: string }>(`${suya}&select=nivel&limit=1`)) ?? [];
+  const reserva = compra && leerReserva(compra.nivel);
+  if (!reserva) return false;
+  const { respuesta } = await pedir(suya, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ nivel: nivelDeReserva(reserva.pesos, ticket) }),
+  });
+  return respuesta !== null;
 }
 
 export function leerCompras(): Promise<CompraGuardada[] | null> {

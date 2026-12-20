@@ -62,8 +62,8 @@ create table if not exists public.compras (
   pago text primary key,
   fecha timestamptz not null default now(),
   email text not null,
-  nivel text not null,
-  monto numeric(10, 2),
+  nivel text not null, -- the ticket, or a reservation: see nivelDeReserva in src/components/equipo/contenido.ts
+  monto numeric(10, 2), -- in USD
   aplicacion uuid references public.aplicaciones (id) on delete set null -- null: she bought without applying, or with another email
 );
 

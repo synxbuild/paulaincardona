@@ -8,6 +8,7 @@ import { CerrarLead, Resultado, type Cierre } from "./CerrarLead";
 import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO } from "./contenido";
 import type { Lead } from "./lead";
 import { promptDe } from "./prompt";
+import { Reservas } from "./Reservas";
 import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Interes, Pastilla, Seccion } from "./piezas";
 
 /** Everything about one lead: what to know before talking on the left, and what to do next on the right. */
@@ -60,6 +61,7 @@ export function FichaLead({
           </span>
         </div>
         <Resultado lead={lead} onCorregir={setCierre} />
+        <Reservas reservas={lead.reservas} />
         <Acciones lead={lead} onCerrar={() => setCierre("vendido")} />
       </header>
       <CerrarLead lead={lead} sueltas={sueltas} como={cierre} onSalir={() => setCierre(null)} />
@@ -444,6 +446,7 @@ function Recorrido({ lead, porWhatsapp }: { lead: Lead; porWhatsapp: boolean }) 
       : []) as [string, string][]),
     ...((pasos.firma ? [["Firmó su decisión", pasos.firma]] : []) as [string, string][]),
     ...((pasos.pdf ? [["Guardó el PDF", pasos.pdf]] : []) as [string, string][]),
+    ...lead.reservas.slice(-1).map((r): [string, string] => ["Reservó su lugar", r.cuando]),
     ["Compró", pasos.compro || (lead.estado === "compro" ? "Sí" : "")],
   ];
 

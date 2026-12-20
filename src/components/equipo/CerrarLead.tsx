@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { BadgeCheck, CircleSlash, X } from "lucide-react";
 import { guardarSeguimiento, unirPago } from "@/app/equipo/acciones";
 import type { CompraGuardada } from "@/lib/panel";
-import { MOTIVOS, TICKETS, type Motivo, type Ticket } from "./contenido";
+import { MOTIVOS, TICKETS, enPesos, leerReserva, type Motivo, type Ticket } from "./contenido";
 import type { Lead } from "./lead";
 import { ALTO, BOTON, BOTON_CLARO, CAMPO } from "./piezas";
 
@@ -30,7 +30,9 @@ export function Resultado({ lead, onCorregir }: { lead: Lead; onCorregir: (como:
       ? `Pago confirmado en Whop el ${lead.pasos.compro}`
       : lead.venta === null
         ? "Falta anotar qué compró"
-        : "Anotado a mano: en Whop no hay un pago con su mail";
+        : lead.reservas.length > 0
+          ? "La reserva está confirmada en Whop. La venta se anotó a mano"
+          : "Anotado a mano: en Whop no hay un pago con su mail";
   const Icono = vendido ? BadgeCheck : CircleSlash;
   return (
     <div className={`mt-4 flex items-center gap-3 rounded-lg py-2 pl-3 pr-2 ${vendido ? "bg-emerald-50 text-emerald-950" : "bg-slate-100 text-slate-800"}`}>
@@ -69,8 +71,10 @@ export function CerrarLead({ lead, sueltas, como, onSalir }: { lead: Lead; suelt
 
 function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: CompraGuardada[]; inicial: Cierre; onSalir: () => void }) {
   const [como, setComo] = useState<Cierre>(inicial);
-  const [ticket, setTicket] = useState<Ticket | "">(lead.ticket ?? "");
-  const [monto, setMonto] = useState(lead.estado === "compro" && lead.venta !== null ? String(lead.venta) : "");
+  // What was reserved comes already chosen.
+  const reservado = lead.reservas.find((r) => r.ticket)?.ticket ?? null;
+  const [ticket, setTicket] = useState<Ticket | "">(lead.ticket ?? reservado ?? "");
+  const [monto, setMonto] = useState(lead.estado === "compro" && lead.venta !== null ? String(lead.venta) : reservado ? String(TICKETS[reservado].precio) : "");
   const [motivo, setMotivo] = useState<Motivo | "">(lead.motivo ?? "");
   const [guardando, guardar] = useTransition();
   const [falla, setFalla] = useState("");
@@ -155,21 +159,24 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
             <details className="mt-4 rounded-lg bg-slate-50 text-sm">
               <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium text-slate-800">¿Pagó en Whop con otro mail?</summary>
               <div className="space-y-2 px-3 pb-3">
-                <p className="text-slate-600">Estos pagos no coinciden con ningún lead. Elegí el suyo y la venta queda confirmada.</p>
-                {sueltas.map((c) => (
-                  <button
-                    key={c.pago}
-                    type="button"
-                    disabled={guardando}
-                    onClick={() => enviar(() => unirPago(lead.id, c.pago), "No se pudo unir ese pago. Puede que alguien ya lo haya usado: probá de nuevo.")}
-                    className={`${BOTON_CLARO} w-full gap-3`}
-                  >
-                    <span className="min-w-0 grow truncate text-left">{c.email}</span>
-                    <span className="shrink-0 tabular-nums">
-                      {c.monto === null ? `Nivel ${c.nivel}` : `USD ${NUMERO.format(Number(c.monto))}`} · {DIA.format(new Date(c.fecha))}
-                    </span>
-                  </button>
-                ))}
+                <p className="text-slate-600">Estos pagos no coinciden con ningún lead. Elegí el suyo y queda confirmado en su ficha.</p>
+                {sueltas.map((c) => {
+                  const reserva = leerReserva(c.nivel);
+                  return (
+                    <button
+                      key={c.pago}
+                      type="button"
+                      disabled={guardando}
+                      onClick={() => enviar(() => unirPago(lead.id, c.pago), "No se pudo unir ese pago. Puede que alguien ya lo haya usado: probá de nuevo.")}
+                      className={`${BOTON_CLARO} w-full gap-3`}
+                    >
+                      <span className="min-w-0 grow truncate text-left">{c.email}</span>
+                      <span className="shrink-0 tabular-nums">
+                        {reserva ? `Reserva ${enPesos(reserva.pesos)}` : c.monto === null ? `Nivel ${c.nivel}` : `USD ${NUMERO.format(Number(c.monto))}`} · {DIA.format(new Date(c.fecha))}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </details>
           )}

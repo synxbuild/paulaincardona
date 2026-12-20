@@ -75,7 +75,7 @@ el equipo de Paula: no pegarlo en una IA ni reenviarlo. Por eso no va en **Copia
 | En conversación | Ya se escribieron. Se pone solo al tocar **Me escribió** |
 | Llamada agendada | Se pone solo cuando reserva en Calendly |
 | No se presentó | Tenía llamada y no fue |
-| Falta que pague | Dijo que sí y falta el pago |
+| Falta que pague | Dijo que sí y falta el pago. Se pone solo cuando paga una reserva |
 | Compró | Se pone solo, con el ticket y el monto, cuando paga en Whop con el mismo mail. Si no, con **Cerrar lead** |
 | No avanza | Con **Cerrar lead** se elige el motivo: así se ve por qué se pierden |
 
@@ -86,6 +86,15 @@ el equipo de Paula: no pegarlo en una IA ni reenviarlo. Por eso no va en **Copia
 Arriba de la ficha queda el resultado y si Whop confirmó el pago. Si la persona pagó con otro mail, en esa misma ventana
 **¿Pagó en Whop con otro mail?** muestra los pagos sin dueño: al elegir el suyo, la venta queda confirmada y no se cuenta
 dos veces. Quien sube de ticket cuenta como una sola venta: el último ticket, con todo lo que pagó. Los tickets y sus precios están en `TICKETS` (`src/components/equipo/contenido.ts`).
+
+**Reservas.** Quien paga una de las dos reservas de Whop (50.000 o 100.000 pesos) con el mail de su aplicación pasa sola a
+«Falta que pague», y su ficha muestra cuánto reservó. Whop no sabe para qué ticket es: lo elige el closer en
+**Para qué ticket es**, que se guarda solo y se puede cambiar. Cuando después paga el ticket en Whop, el lead pasa a «Compró»
+y el monto suma la reserva, en dólares. Si el resto se paga por fuera de Whop, se anota con **Cerrar lead**.
+
+Todas están en la pestaña **Reservaron**. Al final de esa lista aparecen las que no coinciden con ningún lead, porque
+pagaron con otro mail o no completaron el formulario. Se unen desde la ficha, igual que una venta: **Cerrar lead** y
+**¿Pagó en Whop con otro mail?**. En **Métricas** las reservas van aparte, en pesos, y no se suman a lo vendido.
 
 Cada cambio queda en el historial con su fecha. Como la clave es una sola, no dice quién lo hizo.
 

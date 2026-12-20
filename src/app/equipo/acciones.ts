@@ -6,7 +6,7 @@ import { ENTRADA, LARGO_NOTA_EQUIPO, esCloser, esEstado, esMotivo, esTicket } fr
 import { DIAS, idNota } from "@/components/roadmap/diario";
 import { armarRoadmap } from "@/components/roadmap/perfiles";
 import { leerDiario } from "@/lib/aplicaciones";
-import { actualizarFicha, anotar, leerLinkRoadmap, unirCompra, type Seguimiento } from "@/lib/panel";
+import { actualizarFicha, anotar, definirReserva, leerLinkRoadmap, unirCompra, type Seguimiento } from "@/lib/panel";
 import { abrirSesion, cerrarSesion, haySesion } from "@/lib/panel-sesion";
 import { leerToken } from "@/lib/roadmap-token";
 import { conTrato } from "@/lib/trato";
@@ -94,6 +94,14 @@ export async function unirPago(id: string, pago: string): Promise<boolean> {
   if (!(await haySesion()) || typeof id !== "string" || !UUID.test(id) || typeof pago !== "string" || !pago) return false;
   const bien = await unirCompra(id, pago);
   // Either way: if it failed, somebody may have taken it, and the list has to say so.
+  refresh();
+  return bien;
+}
+
+/** Which ticket a reservation is for. An empty one leaves it undefined again. */
+export async function elegirTicketDeReserva(pago: string, ticket: string): Promise<boolean> {
+  if (!(await haySesion()) || typeof pago !== "string" || !pago || (ticket !== "" && !esTicket(ticket))) return false;
+  const bien = await definirReserva(pago, ticket === "" ? null : ticket);
   refresh();
   return bien;
 }

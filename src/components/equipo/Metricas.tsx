@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, Download } from "lucide-react";
 import { PASO_ENVIADA, PREGUNTAS, PREGUNTAS_PROGRAMA, pasoDe } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
-import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, type Closer } from "./contenido";
-import type { Lead } from "./lead";
+import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, enPesos, leerReserva, type Closer } from "./contenido";
+import { reservaDe, type Lead } from "./lead";
 import { closerDelPerfil, usePerfil } from "./perfil";
 import { ALTO, Avatar, BOTON_CLARO, CAMPO, Vacio } from "./piezas";
 
@@ -97,7 +97,7 @@ export function Metricas({
 }: {
   leads: Lead[];
   embudo: TramoEmbudo[] | null;
-  /** Sales whose email did not match any application. */
+  /** Sales and reservations whose email did not match any application. */
   compras: CompraGuardada[];
 }) {
   const [vista, setVista] = useState<Vista>("ventas");
@@ -181,7 +181,10 @@ export function Metricas({
 
 /* ---------- How much was sold, and by whom ---------- */
 
-function Ventas({ leads, sueltas }: { leads: Lead[]; sueltas: CompraGuardada[] }) {
+function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuardada[] }) {
+  // A reservation is not a sale yet: it is counted apart.
+  const sueltas = pagos.filter((c) => !leerReserva(c.nivel));
+  const reservas = [...leads.flatMap((l) => l.reservas), ...pagos.flatMap((c) => reservaDe(c) ?? [])];
   const total = leads.length;
   // People, not payments: whoever pays in two parts bought once.
   const sinFicha = new Set(sueltas.map((c) => c.email)).size;
@@ -249,6 +252,17 @@ function Ventas({ leads, sueltas }: { leads: Lead[]; sueltas: CompraGuardada[] }
                   ]}
                 />
               );
+            })}
+          </Tabla>
+        </Tarjeta>
+      )}
+
+      {reservas.length > 0 && (
+        <Tarjeta titulo="Reservas" nota="Lo que pagaron para guardar su lugar, en pesos argentinos. No se suma a «Vendido» hasta que la compra se completa.">
+          <Tabla columnas={["Para qué ticket", "Reservas", "Pagaron"]}>
+            {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin definir"]].map(([id, nombre]) => {
+              const suyas = reservas.filter((r) => r.ticket === id);
+              return suyas.length > 0 && <Fila key={nombre} titulo={nombre} valores={[suyas.length, enPesos(suyas.reduce((suma, r) => suma + r.pesos, 0))]} />;
             })}
           </Tabla>
         </Tarjeta>

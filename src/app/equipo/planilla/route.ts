@@ -1,6 +1,6 @@
 import { CAMINOS, CLOSERS, ESTADOS, MOTIVOS, TEMPERATURAS, TICKETS } from "@/components/equipo/contenido";
 import { armarLead, type Lead } from "@/components/equipo/lead";
-import { hoy, leerFichas } from "@/lib/panel";
+import { hoy, leerCompras, leerFichas } from "@/lib/panel";
 import { haySesion } from "@/lib/panel-sesion";
 
 const COLUMNAS: [string, (lead: Lead) => string | number | null][] = [
@@ -16,6 +16,8 @@ const COLUMNAS: [string, (lead: Lead) => string | number | null][] = [
   ["Motivo", (l) => (l.motivo ? MOTIVOS[l.motivo] : "")],
   ["Ticket", (l) => (l.ticket ? TICKETS[l.ticket].nombre : "")],
   ["Vendido USD", (l) => (l.estado === "compro" ? l.venta : null)],
+  ["Reservó en pesos", (l) => l.reservas.reduce((suma, r) => suma + r.pesos, 0) || null],
+  ["Ticket reservado", (l) => l.reservas.flatMap((r) => (r.ticket ? TICKETS[r.ticket].nombre : [])).join(", ")],
   ["Próximo contacto", (l) => l.proximo?.cuando ?? ""],
   ["Camino", (l) => CAMINOS[l.camino] ?? l.camino],
   ["Interés", (l) => TEMPERATURAS[l.temperatura] ?? l.temperatura],
@@ -50,10 +52,10 @@ function celda(valor: string | number | null | undefined): string {
 /** Every lead in a spreadsheet, for Excel in Spanish (semicolons) and Google Sheets. */
 export async function GET(): Promise<Response> {
   if (!(await haySesion())) return new Response("Entrá al panel para descargarla.", { status: 401 });
-  const fichas = await leerFichas();
+  const [fichas, compras] = await Promise.all([leerFichas(), leerCompras()]);
   if (!fichas) return new Response("No se pudieron leer los leads. Probá de nuevo.", { status: 502 });
   const dia = hoy();
-  const filas = [COLUMNAS.map(([nombre]) => celda(nombre)), ...fichas.map((f) => armarLead(f, dia)).map((l) => COLUMNAS.map(([, de]) => celda(de(l))))];
+  const filas = [COLUMNAS.map(([nombre]) => celda(nombre)), ...fichas.map((f) => armarLead(f, dia, compras ?? [])).map((l) => COLUMNAS.map(([, de]) => celda(de(l))))];
   // The mark at the start tells Excel the accents are UTF-8.
   return new Response(`\uFEFF${filas.map((fila) => fila.join(";")).join("\r\n")}`, {
     headers: {

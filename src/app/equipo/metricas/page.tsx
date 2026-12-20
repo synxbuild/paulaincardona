@@ -28,7 +28,7 @@ async function Contenido() {
   if (!(await haySesion())) return <Entrada configurado={panelConfigurado()} />;
   const [fichas, embudo, compras] = await Promise.all([leerFichas(), leerEmbudo(), leerCompras()]);
   const dia = hoy();
-  const leads = fichas?.map((f) => armarLead(f, dia));
+  const leads = fichas?.map((f) => armarLead(f, dia, compras ?? []));
   return (
     <div className="flex h-dvh flex-col md:flex-row">
       <Barra sinAtender={leads?.filter((l) => l.programa && l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
