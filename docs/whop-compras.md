@@ -57,5 +57,18 @@ Buscar `COMPRA_SIN_MAIL` en los logs de Vercel. Trae el código del pago (`pay_�
 
 ## El acceso al curso en Tiendup
 
-La conexión «TiendUp Sync» inscribe a quien compra **solo si el precio en Whop tiene el dato `tiendup_course_id`**.
-Cada precio nuevo lo necesita. Sin ese dato, la persona paga y no queda inscripta.
+La conexión «TiendUp Sync» (una app dentro de la cuenta de Whop) inscribe a quien compra según el **producto**. La lista está
+en su propio código, `PRODUCT_TO_COURSES` en `src/lib/sync.ts`: hoy los tres niveles y
+«Escuela MAG en 3 cuotas» inscriben en Magnética 1.0 (`555462`).
+El dato `tiendup_course_id` de los precios de Whop **no hace nada**: la conexión no lo lee.
+
+- **Producto nuevo en Whop:** además de `src/lib/whop.ts` de esta web (mail y panel), hay que sumarlo a esa lista y publicar una versión nueva de la app. Si no, la persona paga y no
+  queda inscripta.
+- **Cómo comprobar una compra:** en Tiendup, en los inscriptos del curso (tarda hasta un minuto). Los registros de la app no alcanzan:
+  `ignored … not mapped` es que falta el producto, pero `enrolled` solo dice que Tiendup contestó OK.
+- **El nombre es obligatorio:** si la persona es nueva y va sin nombre, Tiendup contesta OK y no la crea. Whop casi nunca lo trae en la
+  cuenta, así que la app usa el del pago o, si falta, el comienzo del mail.
+- **Cómo reintentar una compra:** mandar un POST al webhook de la app (`/api/whop-webhook`) con
+  `{"type":"membership.activated","data":{"id":"mem_…"}}`. Vuelve a leer la compra en Whop, así que no se puede inventar una.
+- **Contraseña:** la inscripción crea la cuenta sin contraseña. La persona la crea en <https://paulaincardona.com/login>, con
+  «Recuperar contraseña» y el mismo mail con el que pagó. Falta confirmarlo con una compra real.

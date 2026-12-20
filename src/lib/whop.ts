@@ -10,6 +10,8 @@ export type Nivel = "247" | "777" | "1997";
 /** By product and not by price: a new price in Whop (the USD 530 upgrade, a discount) needs no change here. */
 const NIVEL_POR_PRODUCTO: Record<string, Nivel> = {
   prod_O5gvg0WNfSPKN: "247",
+  // The same three months in three monthly payments: Whop sends one sale per payment, each with its own amount.
+  prod_TrnGvUwkFSOB6: "247",
   prod_2rSmdXMJqkFxW: "777",
   prod_AmTGOrOH5RlVd: "1997",
 };
