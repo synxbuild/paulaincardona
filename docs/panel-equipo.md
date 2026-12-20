@@ -112,8 +112,9 @@ pagaron con otro mail o no completaron el formulario. Se unen desde la ficha, ig
 Cada cambio queda en el historial con su fecha. Como la clave es una sola, no dice quién lo hizo.
 
 **Métricas.** Tres vistas, una pregunta cada una:
-- **Ventas:** cuánto se vendió y de qué ticket, cuántos aplicaron, agendaron y compraron, y cómo viene cada closer. Se
-  filtra por día y por closer.
+- **Ventas:** cuánto se vendió y de qué ticket, quiénes compraron (al tocar un nombre se abre su ficha), cuántos aplicaron,
+  agendaron y compraron, y cómo viene cada closer. Se filtra por día y por closer. En la lista de leads, los mismos están en
+  la pestaña **Compraron**.
 - **Las personas:** lo que más se repite en cada respuesta. Al tocar una pregunta se ven todas las opciones. Abajo, lo
   que escribieron, para usar en anuncios y guiones.
 - **De dónde vienen:** cuántos entran, abren y envían el formulario, en qué pregunta se van, y qué trajo cada link.

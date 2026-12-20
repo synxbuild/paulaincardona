@@ -19,8 +19,15 @@ type Vista = "todos" | "hoy" | "reservas" | "roadmap" | Estado;
 type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string };
 const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "" };
 
-/** In the order they are worked. */
-const VISTAS: [Vista, string][] = [["todos", "Todos"], ["hoy", "Para hoy"], ["reservas", "Reservaron"], ...(Object.entries(ESTADOS) as [Estado, string][]), ["roadmap", "Solo roadmap"]];
+/** Who bought and who reserved go first, where they are seen without sliding; the rest, in the order they are worked. */
+const VISTAS: [Vista, string][] = [
+  ["todos", "Todos"],
+  ["hoy", "Para hoy"],
+  ["compro", "Compraron"],
+  ["reservas", "Reservaron"],
+  ...(Object.entries(ESTADOS) as [Estado, string][]).filter(([id]) => id !== "compro"),
+  ["roadmap", "Solo roadmap"],
+];
 
 const paraHoy = (lead: Lead) => lead.proximo !== null && lead.proximo.urgencia !== "despues";
 /** Who only asked for the gift has a tab of her own: the others are for who applied. */

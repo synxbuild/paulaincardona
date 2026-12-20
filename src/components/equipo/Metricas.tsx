@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Check, ChevronDown, Copy, Download } from "lucide-react";
 import { PASO_ENVIADA, PREGUNTAS, PREGUNTAS_PROGRAMA, pasoDe } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
@@ -188,7 +189,8 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
   const total = leads.length;
   // People, not payments: whoever pays in two parts bought once.
   const sinFicha = new Set(sueltas.map((c) => c.email)).size;
-  const compraron = cuantos(leads, compro) + sinFicha;
+  const compradores = leads.filter(compro);
+  const compraron = compradores.length + sinFicha;
   const conMonto = cuantos(leads, (l) => compro(l) && Boolean(l.venta)) + new Set(sueltas.flatMap((c) => (c.monto === null ? [] : c.email))).size;
   const plata = vendido(leads) + sueltas.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
   const responden = demora(leads);
@@ -227,6 +229,38 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
           />
         </div>
       </section>
+
+      {compradores.length > 0 && (
+        <Tarjeta titulo="Quiénes compraron" nota="Tocá un nombre para abrir su ficha.">
+          <ul className="-my-1 divide-y divide-slate-100">
+            {compradores.map((l) => (
+              <li key={l.id}>
+                <Link href={`/equipo?lead=${l.id}`} prefetch={false} className="-mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
+                  <Avatar closer={l.asignada} />
+                  <span className="min-w-0 grow">
+                    <span className="block font-medium text-blue-700 [overflow-wrap:anywhere]">{l.nombre}</span>
+                    <span className="block text-sm text-slate-600">{l.ticket ? TICKETS[l.ticket].nombre : "Sin ticket anotado"}</span>
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap tabular-nums">{l.venta ? dolares(l.venta) : "Sin monto"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Tarjeta>
+      )}
+
+      {sueltas.length > 0 && (
+        <Tarjeta titulo="Compras sin aplicación" nota="Pagaron con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
+          <ul className="space-y-2 text-sm">
+            {sueltas.map((c) => (
+              <li key={c.pago} className="flex justify-between gap-3">
+                <span className="min-w-0 truncate">{c.email}</span>
+                <span className="shrink-0 tabular-nums">{c.monto === null ? `Nivel ${c.nivel}` : dolares(Number(c.monto))}</span>
+              </li>
+            ))}
+          </ul>
+        </Tarjeta>
+      )}
 
       {equipo.length > 0 && (
         <Tarjeta titulo="El equipo">
@@ -286,19 +320,6 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
       {motivos.length > 0 && (
         <Tarjeta titulo="Por qué no avanzan">
           <Barras filas={motivos} total={motivos.reduce((suma, m) => suma + m.valor, 0)} />
-        </Tarjeta>
-      )}
-
-      {sueltas.length > 0 && (
-        <Tarjeta titulo="Compras sin aplicación" nota="Pagaron con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
-          <ul className="space-y-2 text-sm">
-            {sueltas.map((c) => (
-              <li key={c.pago} className="flex justify-between gap-3">
-                <span className="min-w-0 truncate">{c.email}</span>
-                <span className="shrink-0 tabular-nums">{c.monto === null ? `Nivel ${c.nivel}` : dolares(Number(c.monto))}</span>
-              </li>
-            ))}
-          </ul>
         </Tarjeta>
       )}
     </>

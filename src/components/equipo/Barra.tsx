@@ -21,7 +21,7 @@ const CADA_MS = 45_000;
 
 /** One row of the menu: icon and name. */
 const OPCION =
-  "flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 md:min-h-10 md:w-full";
+  "flex min-h-11 items-center gap-2 rounded-lg px-2.5 sm:gap-3 sm:px-3.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 md:min-h-10 md:w-full";
 
 /** Phones have no notices from a web page: there it says «denied» and the button does not show. */
 const permiso = () => (typeof window !== "undefined" && "Notification" in window ? Notification.permission : "denied");
