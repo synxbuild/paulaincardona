@@ -106,8 +106,6 @@ export const ENVIADA = {
  */
 export const WHATSAPP_EQUIPO: { closer: Closer; numero: string }[] = [
   { closer: "fran", numero: "5493472498287" },
-  { closer: "fran", numero: "5493472498823" },
-  { closer: "dani", numero: "5493416083444" },
 ];
 
 /** La opción que le toca a un código, o "" si no hay ninguna: gana la de mayor peso para ese código. Reparte parejo. */
