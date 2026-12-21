@@ -69,6 +69,13 @@ const opcionesDe = (id: string) => {
   return pregunta && pregunta.tipo !== "abierta" ? pregunta.opciones.map((o) => o.texto) : [];
 };
 
+/** Investment filter option that groups every answer sent to a call instead of WhatsApp: USD 500 or more. */
+const DESDE_500 = "desde-500";
+const INVERSION = PREGUNTAS.find((p) => p.id === "inversion");
+const DE_500_O_MAS = INVERSION && INVERSION.tipo !== "abierta" ? INVERSION.opciones.filter((o) => o.camino && o.camino !== "whatsapp").map((o) => o.texto) : [];
+const OPCIONES_INVERSION: (string | [string, string])[] = [[DESDE_500, "USD 500 o más"], ...opcionesDe("inversion")];
+const invierte = (inversion: string, filtro: string) => !filtro || (filtro === DESDE_500 ? DE_500_O_MAS.includes(inversion) : inversion === filtro);
+
 /**
  * The closers' screen: the list on the left and the lead on the right; on the phone, one at a time. The
  * open lead goes in the address by its id (never the name), so «back» works and it can be shared.
@@ -98,7 +105,7 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
   const base = alcance.filter(
     (l) =>
       (soloMios || !filtros.closer || (l.asignada ?? SIN_CLOSER) === filtros.closer) &&
-      (!filtros.inversion || l.inversion === filtros.inversion) &&
+      invierte(l.inversion, filtros.inversion) &&
       (!filtros.temperatura || l.temperatura === filtros.temperatura) &&
       (!filtros.fuente || l.fuente === filtros.fuente) &&
       coincide(l, palabras),
@@ -201,7 +208,7 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
           </div>
           <div id="mas-filtros" hidden={!verFiltros} className="space-y-2 rounded-lg bg-slate-50 p-3">
             <div className="grid grid-cols-2 gap-2">
-              <Filtro nombre="Inversión" valor={filtros.inversion} opciones={opcionesDe("inversion")} onCambio={(inversion) => setFiltros({ ...filtros, inversion })} />
+              <Filtro nombre="Inversión" valor={filtros.inversion} opciones={OPCIONES_INVERSION} onCambio={(inversion) => setFiltros({ ...filtros, inversion })} />
               <Filtro
                 nombre="Interés"
                 valor={filtros.temperatura}
