@@ -15,6 +15,8 @@ export type DatosCookieAplicacion = {
   destino: Destino | "roadmap";
   /** WhatsApp link, or "" while the team's numbers are missing. */
   link: string;
+  /** The Calendly event she books in on /agenda, when it is not the usual split (CALENDLY_MENOS_500); "" otherwise. */
+  calendario: string;
   nombre: string;
   email: string;
   codigo: string;

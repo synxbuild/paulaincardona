@@ -49,7 +49,9 @@ function validar(datos: unknown): DatosCookieAplicacion | null {
   const texto = (clave: string) => (typeof d[clave] === "string" ? d[clave] : "");
   // The page opens this link by itself: only WhatsApp, whatever a tampered cookie says.
   const link = texto("link").startsWith("https://wa.me/") ? texto("link") : "";
-  return { evento: texto("evento"), destino: d.destino, link, nombre: texto("nombre"), email: texto("email"), codigo: texto("codigo") };
+  // The calendar /agenda embeds: only Calendly.
+  const calendario = texto("calendario").startsWith("https://calendly.com/") ? texto("calendario") : "";
+  return { evento: texto("evento"), destino: d.destino, link, calendario, nombre: texto("nombre"), email: texto("email"), codigo: texto("codigo") };
 }
 
 function leerCookie(): DatosCookieAplicacion | null {

@@ -11,6 +11,17 @@ export const CALENDLY: { closer: Closer; link: string }[] = [
   { closer: "aldana", link: "https://calendly.com/aldanamera1/escuelamag" },
 ];
 
+/**
+ * Quien puede invertir menos de USD 500 (las dos primeras respuestas) ya no va al WhatsApp del equipo: desde `desde`
+ * (21/12/2026, 22 h de Argentina) /aplicar la manda a /agenda con este Calendly y queda en el panel como «Llamada»,
+ * asignada a este closer. Antes de esa hora sigue yendo a WhatsApp.
+ */
+export const CALENDLY_MENOS_500: { closer: Closer; link: string; desde: string } = {
+  closer: "fran",
+  link: "https://calendly.com/franmateucci54/entrevista",
+  desde: "2026-12-21T22:00:00-03:00",
+};
+
 /** Cuánto dura la llamada. Tiene que ser la misma en todos los eventos de Calendly. */
 export const DURACION = "45 minutos";
 

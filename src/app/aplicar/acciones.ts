@@ -17,6 +17,7 @@ import { origenDe } from "@/lib/origen";
 import { guardarFicha, guardarPaso, type Ficha } from "@/lib/panel";
 import { closerDe } from "@/lib/reparto";
 import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
+import { CALENDLY_MENOS_500 } from "@/components/agenda/contenido";
 import { COOKIE_APLICACION, type DatosCookieAplicacion } from "@/components/aplicar/cookie";
 
 export type EstadoAplicacion = {
@@ -81,6 +82,10 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
   if (!calificacion) {
     return { error: "Falta responder alguna pregunta. Volvé atrás y completala.", valores, intento: Date.now() };
   }
+  // From CALENDLY_MENOS_500.desde, who would go on by WhatsApp books a call in that calendar instead: she goes to
+  // /agenda, and the panel shows a call with its closer.
+  const menos500 = !esRoadmap && calificacion.camino === "whatsapp" && Date.now() >= Date.parse(CALENDLY_MENOS_500.desde);
+  if (menos500) calificacion.camino = "llamada";
 
   const pais = buscarPais(valores.pais);
   const contacto = {
@@ -122,7 +127,7 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
     // The team pastes this link in the WhatsApp chat or opens it before the call.
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
     // The same closer whose WhatsApp or calendar she is about to see.
-    asignada: esRoadmap ? null : closerDe(destino, codigo),
+    asignada: esRoadmap ? null : menos500 ? CALENDLY_MENOS_500.closer : closerDe(destino, codigo),
     origen: { ...origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)), link: enlace || undefined },
   };
   const sesion = String(datos.get("sesion") ?? "");
@@ -131,6 +136,7 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
     evento: eventId,
     destino: esRoadmap ? "roadmap" : destino,
     link: !esRoadmap && destino === "whatsapp" ? linkDestino(destino, contacto.nombre, codigo) : "",
+    calendario: menos500 ? CALENDLY_MENOS_500.link : "",
     nombre: contacto.nombre,
     email: contacto.email,
     codigo,
