@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, useTransition, type ReactNode } fro
 import { Check, FileText, MessageCircle, Paperclip, Plus, Search, X } from "lucide-react";
 import { anularIngreso, cortarAcceso, marcarAccesoDado, reintentarEntrega } from "@/app/equipo/acciones";
 import { CampoMonto } from "./CampoMonto";
+import { useLinkChat } from "./chat";
 import { Opcion } from "./CerrarLead";
 import { CLOSERS, TICKETS, enPesos, type Closer, type Ticket } from "./contenido";
 import { LIMITE_ARCHIVO, MEDIOS, leerCorreo, montoEnCampo, type Entrega, type FilaIngreso, type Medio, type Que, type RespuestaIngreso } from "./ingreso";
@@ -635,6 +636,7 @@ function Fila({ fila: f, tiendup, onEditar }: { fila: FilaIngreso; tiendup: bool
   const deOtra = f.lead && f.nombre && plano(f.lead.nombre) !== plano(f.nombre) ? f.lead.nombre : "";
   const pesos = f.pesos !== null && !f.que.includes(enPesos(f.pesos)) && enPesos(f.pesos);
   const ICONO = "grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-slate-100 sm:h-9 sm:w-9";
+  const chat = useLinkChat(f.chat);
   return (
     <li className={`grid grid-cols-[minmax(0,1fr)_auto] gap-y-1 px-4 py-3 text-sm text-slate-600 @4xl:items-center ${COLUMNAS}`}>
       <div className={`min-w-0 ${tachado}`}>
@@ -659,8 +661,8 @@ function Fila({ fila: f, tiendup, onEditar }: { fila: FilaIngreso; tiendup: bool
       </div>
       <div className="min-w-0 @max-4xl:col-span-2 @max-4xl:row-start-4">{f.anulada ? <span className="font-medium text-red-700">Anulado</span> : f.editar && <Entregas fila={f} tiendup={tiendup} />}</div>
       <div className="flex items-center justify-end @max-4xl:col-start-2 @max-4xl:row-start-1 @4xl:grid @4xl:grid-cols-[2.25rem_2.25rem_4rem]">
-        {f.chat && (
-          <a href={f.chat} target="_blank" rel="noreferrer" title={`WhatsApp ${f.telefono}`} className={`${ICONO} text-emerald-700`}>
+        {chat && (
+          <a href={chat} target="_blank" rel="noreferrer" title={`WhatsApp ${f.telefono}`} className={`${ICONO} text-emerald-700`}>
             <MessageCircle aria-hidden className="h-4 w-4" />
             <span className="sr-only">
               Abrir el WhatsApp de {nombre}, {f.telefono}

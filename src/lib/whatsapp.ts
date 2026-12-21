@@ -15,3 +15,9 @@ export function linkChat(telefono: string): string {
   }
   return `https://wa.me/${numero}`;
 }
+
+/** The same chat, straight in WhatsApp Web: on a computer wa.me first stops on two pages of its own. */
+export function enWhatsAppWeb(link: string): string {
+  const numero = /^https:\/\/wa\.me\/(\d+)/.exec(link)?.[1];
+  return numero ? `https://web.whatsapp.com/send?phone=${numero}` : link;
+}

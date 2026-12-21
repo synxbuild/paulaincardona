@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCheck, Circle, Copy, ExternalLink, M
 import { agregarNota, guardarSeguimiento, leerPractica, marcarContacto, type Cambios, type DiaDePractica } from "@/app/equipo/acciones";
 import type { CompraGuardada } from "@/lib/panel";
 import { CampoMonto } from "./CampoMonto";
+import { useLinkChat } from "./chat";
 import { CerrarLead, Resultado, type Cierre } from "./CerrarLead";
 import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO } from "./contenido";
 import { montoEnCampo } from "./ingreso";
@@ -143,11 +144,12 @@ export function FichaLead({
 function Acciones({ lead, onCerrar }: { lead: Lead; onCerrar: () => void }) {
   const [marcando, marcar] = useTransition();
   const [falla, setFalla] = useState(false);
+  const chat = useLinkChat(lead.chat);
 
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       <a
-        href={lead.chat}
+        href={chat}
         target="_blank"
         rel="noreferrer"
         onClick={() => void marcarContacto(lead.id, "chat").catch(() => {})}
