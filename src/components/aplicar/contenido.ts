@@ -106,7 +106,7 @@ export const ENVIADA = {
  */
 export const WHATSAPP_EQUIPO: { closer: Closer; numero: string }[] = [
   { closer: "fran", numero: "5493472498287" },
-  { closer: "ismael", numero: "34653234641" },
+  { closer: "fran", numero: "5493472498823" },
   { closer: "dani", numero: "5493416945202" },
 ];
 
