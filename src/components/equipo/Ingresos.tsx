@@ -172,7 +172,7 @@ export function Ingresos({
                 <span>Quién pagó</span>
                 <span>Qué pagó</span>
                 <span>Cuándo y cómo</span>
-                <span>Mail y acceso</span>
+                <span>Curso</span>
               </div>
               <ul className="divide-y divide-slate-100">
                 {visibles.map((f) => (
@@ -192,7 +192,6 @@ export function Ingresos({
         <Formulario
           key={visita}
           hoy={hoy}
-          tiendup={tiendup}
           guardado={guardado}
           emailInicial={emailInicial}
           nombreInicial={nombreInicial}
@@ -208,7 +207,6 @@ export function Ingresos({
           <Formulario
             key={editando.pago}
             hoy={hoy}
-            tiendup={tiendup}
             guardado={guardado}
             emailInicial={editando.email}
             nombreInicial={editando.nombre}
@@ -300,22 +298,23 @@ function Ventana({
   );
 }
 
-/** What happened with the mail and the access, in plain words. */
+/**
+ * What happened with the course in Tiendup, in plain words. The purchase mail is left out on purpose: since 22/12/2026
+ * it is not reaching buyers, and the team gives the access by hand in Tiendup.
+ */
 function contarEntrega(entrega: Entrega | null): Aviso {
-  if (!entrega) return { texto: "No se pudo comprobar el mail ni el acceso: tocá «Reintentar» en la lista.", mal: true };
-  const mail = { hecho: "Mail de compra enviado.", fallo: "No se pudo mandar el mail: tocá «Reintentar» en la lista.", "sin-configurar": "El mail todavía no está configurado para esto." }[entrega.mail];
-  const acceso = {
-    hecho: "Acceso dado.",
-    fallo: "No se pudo dar el acceso: tocá «Reintentar» en la lista.",
-    "sin-configurar": "El acceso hay que darlo a mano en Tiendup.",
+  if (!entrega) return { texto: "No se pudo comprobar el curso en Tiendup: tocá «Reintentar» en la lista.", mal: true };
+  const texto = {
+    hecho: "Ya tiene el curso MAGNETICA en Tiendup.",
+    fallo: "No se pudo dar el curso en Tiendup: tocá «Reintentar» en la lista.",
+    "sin-configurar": "El curso hay que darlo a mano en Tiendup.",
   }[entrega.acceso];
-  return { texto: `${mail} ${acceso}`, mal: entrega.mail !== "hecho" || entrega.acceso !== "hecho" };
+  return { texto, mal: entrega.acceso !== "hecho" };
 }
 
 /** Loads a payment or, with «corregir», changes one that is already in the list. */
 function Formulario({
   hoy,
-  tiendup,
   guardado: [guardando, guardar],
   emailInicial,
   nombreInicial,
@@ -324,7 +323,6 @@ function Formulario({
   onListo,
 }: {
   hoy: string;
-  tiendup: boolean;
   guardado: ReturnType<typeof useTransition>;
   emailInicial: string;
   nombreInicial: string;
@@ -594,12 +592,12 @@ function Formulario({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <p className={`min-w-0 grow basis-64 text-sm ${fila && !otroMail && !otroTicket ? "text-slate-600" : "text-amber-900"}`}>
             {!fila
-              ? `Al guardar le llega el mail de compra${tiendup ? " y el acceso al curso" : ""}: revisá que el mail esté bien escrito.`
+              ? "Revisá que el mail esté bien escrito: con ese mail se le da el acceso en Tiendup."
               : otroMail
-                ? "Al guardar, el mail de compra y el acceso van al mail nuevo. Al anterior sacale el acceso a mano en Tiendup."
+                ? "Cambiaste el mail: avisá para pasar su acceso de Tiendup al mail nuevo."
                 : otroTicket
-                  ? "Al guardar se le manda el mail de compra de lo que elegiste ahora."
-                  : "Este cambio no le manda ningún mail."}
+                  ? "Cambiaste lo que pagó: avisá para ajustar su acceso en Tiendup."
+                  : ""}
           </p>
           {corregir && (
             <button type="button" disabled={guardando} onClick={corregir.onAnular} className={`${BOTON} text-red-700 hover:bg-red-50`}>
@@ -685,21 +683,21 @@ function Fila({ fila: f, tiendup, onEditar }: { fila: FilaIngreso; tiendup: bool
   );
 }
 
-/** Quiet when everything went out. If something is missing it says what, next to the way to do it. */
+/** Quiet when she has the course. If not, it says so, next to the way to do it. The mail is left out (see contarEntrega). */
 function Entregas({ fila: f, tiendup }: { fila: FilaIngreso; tiendup: boolean }) {
   const [trabajando, trabajar] = useTransition();
   const [aviso, setAviso] = useState("");
   const accion = "min-h-11 rounded-lg px-1.5 font-medium text-blue-700 disabled:opacity-50 sm:min-h-8";
-  if (f.mail && f.acceso)
+  if (f.acceso)
     return (
       <p className="flex items-center gap-1.5 text-emerald-800">
-        <Check aria-hidden className="h-4 w-4 shrink-0" /> Enviados
+        <Check aria-hidden className="h-4 w-4 shrink-0" /> Curso dado
       </p>
     );
   return (
     <div className="flex flex-wrap items-center gap-x-2">
-      <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-900">{f.mail ? "Falta el acceso" : f.acceso ? "Falta el mail" : "Faltan mail y acceso"}</span>
-      {(!f.mail || tiendup) && (
+      <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-900">Falta el curso</span>
+      {tiendup && (
         <button
           type="button"
           disabled={trabajando}
@@ -795,7 +793,7 @@ function Anular({ fila, onSalir }: { fila: FilaIngreso; onSalir: () => void }) {
         {fila.nombre || fila.email} · {fila.que}
       </p>
       <p className="mt-3 text-sm text-slate-600">
-        Deja de sumar y queda tachado en la lista, con su comprobante. El estado del lead no cambia: si hace falta, corregilo en su ficha. El mail que ya le llegó no se deshace, y el acceso que ya tenga hay que sacarlo a mano en Tiendup.
+        Deja de sumar y queda tachado en la lista, con su comprobante. El estado del lead no cambia: si hace falta, corregilo en su ficha. El acceso que ya tenga hay que sacarlo a mano en Tiendup.
       </p>
       {falla && (
         <p role="alert" className="mt-3 text-sm font-medium text-red-700">
