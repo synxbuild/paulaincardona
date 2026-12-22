@@ -16,8 +16,8 @@ import { TicketDeReserva } from "./Reservas";
 const SIN_CLOSER = "nadie";
 
 type Vista = "todos" | "hoy" | "reservas" | "roadmap" | Estado;
-type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string };
-const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "" };
+type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string; llego: string };
+const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "", llego: "" };
 
 /** The four that are looked at all day, always in sight. */
 const VISTAS: [Vista, string][] = [
@@ -74,6 +74,13 @@ const DESDE_500 = "desde-500";
 const INVERSION = PREGUNTAS.find((p) => p.id === "inversion");
 const DE_500_O_MAS = INVERSION && INVERSION.tipo !== "abierta" ? INVERSION.opciones.filter((o) => o.camino && o.camino !== "whatsapp").map((o) => o.texto) : [];
 const OPCIONES_INVERSION: (string | [string, string])[] = [[DESDE_500, "USD 500 o más"], ...opcionesDe("inversion")];
+/** How far they got after the form: opened the WhatsApp chat, booked the call, or neither. */
+const LLEGO: Record<string, [string, (lead: Lead) => boolean]> = {
+  whatsapp: ["Abrió WhatsApp", (l) => Boolean(l.pasos.whatsapp)],
+  llamada: ["Agendó la llamada", (l) => Boolean(l.pasos.agendo)],
+  ninguno: ["Ni WhatsApp ni llamada", (l) => !l.pasos.whatsapp && !l.pasos.agendo],
+};
+const OPCIONES_LLEGO: [string, string][] = Object.entries(LLEGO).map(([id, [texto]]) => [id, texto]);
 const invierte = (inversion: string, filtro: string) => !filtro || (filtro === DESDE_500 ? DE_500_O_MAS.includes(inversion) : inversion === filtro);
 
 /**
@@ -108,6 +115,7 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
       invierte(l.inversion, filtros.inversion) &&
       (!filtros.temperatura || l.temperatura === filtros.temperatura) &&
       (!filtros.fuente || l.fuente === filtros.fuente) &&
+      (!filtros.llego || Boolean(LLEGO[filtros.llego]?.[1](l))) &&
       coincide(l, palabras),
   );
   const visibles = base.filter((l) => enVista(l, vista));
@@ -224,6 +232,7 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
                 />
               )}
               <Filtro nombre="Origen" valor={filtros.fuente} opciones={fuentes} onCambio={(fuente) => setFiltros({ ...filtros, fuente })} />
+              <Filtro nombre="Después del formulario" valor={filtros.llego} opciones={OPCIONES_LLEGO} onCambio={(llego) => setFiltros({ ...filtros, llego })} />
             </div>
             <div className="flex items-center justify-between gap-3">
               <label className="flex items-center gap-2 text-sm text-slate-600">
