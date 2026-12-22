@@ -19,6 +19,17 @@ const compro = (l: Lead) => l.estado === "compro";
 const cuantos = (leads: Lead[], cumple: (lead: Lead) => boolean) => leads.filter(cumple).length;
 const vendido = (leads: Lead[]) => leads.filter(compro).reduce((suma, l) => suma + (l.venta ?? 0), 0);
 const dolares = (monto: number) => `USD ${NUMERO.format(monto)}`;
+/** Whop payments without an application that are a sale: a reservation is not a sale yet, it is counted apart. */
+const soloVentas = (pagos: CompraGuardada[]) => pagos.filter((c) => !leerReserva(c.nivel));
+/** People, not payments: whoever pays in two parts bought once. */
+const personasSinFicha = (sueltas: CompraGuardada[]) => new Set(sueltas.map((c) => c.email)).size;
+/** What the closers wrote down plus what was paid in Whop without an application. */
+const plataDe = (leads: Lead[], sueltas: CompraGuardada[]) => vendido(leads) + sueltas.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
+/**
+ * A real conversation: they wrote back, booked a call, or a closer is talking with them. A first message nobody
+ * answered does not count.
+ */
+const hablamos = (l: Lead) => Boolean(l.pasos.escribio) || agendo(l) || l.estado === "contactada" || l.estado === "pago" || compro(l);
 /** «Menos de 1 %» is not the same as nobody. */
 const parte = (n: number, total: number) => {
   const porciento = total > 0 ? (n / total) * 100 : 0;
@@ -114,6 +125,7 @@ export function Metricas({
 
   return (
     <main className="@container w-full min-w-0 space-y-6 p-4 pb-16 sm:p-6">
+      <Logro leads={todos} compras={compras} />
       {/* With room, everything in one row. */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex w-full items-center justify-between gap-3 @6xl:contents">
@@ -180,19 +192,71 @@ export function Metricas({
   );
 }
 
+/* ---------- What the team achieved ---------- */
+
+const DESDE = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/**
+ * The whole team since the first application, whatever is filtered below: from the forms to the people who said
+ * yes. It sits above the title, so it does not read as part of the filters.
+ */
+function Logro({ leads, compras }: { leads: Lead[]; compras: CompraGuardada[] }) {
+  if (leads.length === 0) return null;
+  const sueltas = soloVentas(compras);
+  const formularios = leads.length;
+  const charlas = cuantos(leads, hablamos);
+  const conFicha = cuantos(leads, compro);
+  const compraron = conFicha + personasSinFicha(sueltas);
+  const plata = plataDe(leads, sueltas);
+  const desde = leads.reduce((primero, l) => (l.dia < primero ? l.dia : primero), leads[0].dia);
+  // Whoever bought from an application also talked with the team, so the ratio stays inside those conversations.
+  const cadaCuantas = conFicha > 0 ? Math.max(1, Math.round(charlas / conFicha)) : 0;
+  const numeros = [
+    { numero: formularios, que: "formularios completos", nota: "" },
+    { numero: charlas, que: "conversaciones reales", nota: `${parte(charlas, formularios)} de los formularios` },
+    { numero: compraron, que: compraron === 1 ? "compró" : "compraron", nota: plata > 0 ? dolares(plata) : "" },
+  ];
+
+  return (
+    <section aria-label="Lo que logró el equipo" className="rounded-xl bg-gradient-to-br from-[#0b1f4d] via-[#123a8f] to-[#1d4ed8] p-5 text-white shadow-sm @2xl:p-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-200">El equipo · desde el {DESDE.format(new Date(desde))}</p>
+      <p className="mt-2 text-2xl font-semibold tracking-tight [text-wrap:balance] @2xl:text-3xl">
+        {compraron === 0
+          ? "La primera venta está cada vez más cerca"
+          : `${NUMERO.format(compraron)} ${compraron === 1 ? "persona ya dijo" : "personas ya dijeron"} que sí`}
+      </p>
+      {/* Narrow, one row each: «conversaciones» does not fit in a third of a phone. */}
+      <dl className="mt-6 grid divide-y divide-white/15 rounded-lg bg-white/10 @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0 @lg:py-4 @2xl:mt-8 @2xl:py-5">
+        {numeros.map(({ numero, que, nota }) => (
+          <div key={que} className="grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] content-start items-baseline gap-x-3 px-4 py-3 @lg:grid-cols-1 @lg:px-6 @lg:py-0">
+            <dt className="text-sm leading-tight text-blue-100 @lg:mt-1">{que}</dt>
+            <dd className="order-first row-span-2 text-3xl font-semibold tracking-tight tabular-nums @lg:row-span-1 @2xl:text-5xl">{NUMERO.format(numero)}</dd>
+            {nota && <dd className="mt-0.5 text-xs leading-tight text-white/80 @lg:mt-1 @2xl:text-sm">{nota}</dd>}
+          </div>
+        ))}
+      </dl>
+      <p className="mt-5 text-sm text-blue-50 @2xl:text-base">
+        {cadaCuantas === 1
+          ? "Cada persona con la que hablamos ya compró."
+          : cadaCuantas > 1
+            ? `1 de cada ${cadaCuantas} personas con las que hablamos ya compró. Cada conversación cuenta.`
+            : "Cada conversación cuenta."}
+      </p>
+    </section>
+  );
+}
+
 /* ---------- How much was sold, and by whom ---------- */
 
 function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuardada[] }) {
-  // A reservation is not a sale yet: it is counted apart.
-  const sueltas = pagos.filter((c) => !leerReserva(c.nivel));
+  const sueltas = soloVentas(pagos);
   const reservas = [...leads.flatMap((l) => l.reservas), ...pagos.flatMap((c) => reservaDe(c) ?? [])];
   const total = leads.length;
-  // People, not payments: whoever pays in two parts bought once.
-  const sinFicha = new Set(sueltas.map((c) => c.email)).size;
+  const sinFicha = personasSinFicha(sueltas);
   const compradores = leads.filter(compro);
   const compraron = compradores.length + sinFicha;
   const conMonto = cuantos(leads, (l) => compro(l) && Boolean(l.venta)) + new Set(sueltas.flatMap((c) => (c.monto === null ? [] : c.email))).size;
-  const plata = vendido(leads) + sueltas.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
+  const plata = plataDe(leads, sueltas);
   const responden = demora(leads);
   const motivos = contar(leads, (l) => (l.motivo ? MOTIVOS[l.motivo] : undefined));
   const equipo = ([...Object.keys(CLOSERS), null] as (Closer | null)[])
