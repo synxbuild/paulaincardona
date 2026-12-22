@@ -94,8 +94,10 @@ export function leerCorreo(texto: string): string | null {
  * Null si faltan o sobran números.
  */
 export function leerTelefono(texto: string): string | null {
-  const limpio = texto.trim().replace(/^00/, "+");
-  if (!/^\+?[\d\s().-]+$/.test(limpio)) return null;
+  // Copiado de WhatsApp, el número trae marcas invisibles de dirección (\p{Cf}) y un guion que no corta (U+2011):
+  // cualquier espacio o guion separa.
+  const limpio = texto.normalize("NFKC").replace(/\p{Cf}/gu, "").trim().replace(/^00/, "+");
+  if (!/^\+?[\d\s\p{Zs}\p{Pd}().]+$/u.test(limpio)) return null;
   const digitos = limpio.replace(/\D/g, "");
   const conPais = limpio.startsWith("+") || (digitos.startsWith("54") && digitos.length > 11) ? digitos : `54${digitos}`;
   const numero = linkChat(conPais).replace(/\D/g, "");
