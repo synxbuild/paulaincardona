@@ -28,7 +28,7 @@ export function BotonDestino({
   if (destino === "agenda") {
     return (
       <div className="flex flex-col items-center gap-3">
-        <Link href={link || "/agenda"} data-sierra-target={origen} className={BORDO}>
+        <Link href={link || "/agenda"} data-sierra-target={origen} data-medir="aplicar" className={BORDO}>
           {boton}
           <Punta />
         </Link>

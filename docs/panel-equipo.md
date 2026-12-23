@@ -152,6 +152,15 @@ lectura, práctica) y, consultado en el momento, lo que MailerLite sabe de ese m
 el roadmap, copiar el link y **Reenviar roadmap** (MailerLite lo manda como mucho una vez cada 24 horas por persona). El envío se anota
 desde que se publicó esto, como movimientos `mail` y `reenvio` del lead: no hace falta tocar Supabase.
 
+**Conversión del roadmap.** Debajo de los contadores de entrega, «Después del roadmap» cuenta, con el % de los pedidos: **Tocaron aplicar**
+(el botón «Quiero aplicar» del final del roadmap; movimiento `aplicar`, uno por día, anotado desde el 23/12/2026, así que los clics
+anteriores no figuran), **WhatsApp** (abrieron WhatsApp desde el roadmap: movimiento `whatsapp` con detalle `roadmap`), **Aplicaron** y
+**Compraron**. Aplicó = hay un lead del programa con el mismo mail, el más viejo posterior al pedido (o, si no hay, uno cuyo origen trae
+`utm_source=roadmap`); quien aplicó antes de pedir el roadmap se muestra pero no cuenta. Compró = ese lead compró (o el pedido mismo se
+cerró como venta). Quien aplicó por el link del roadmap cuenta también como «tocó aplicar». Todo se arma al leer: no hay tablas nuevas.
+Los filtros **Tocó «Quiero aplicar»**, **WhatsApp desde el roadmap**, **Aplicó al programa** y **Compró** son independientes del estado
+de la entrega. En cada pedido, el bloque **Conversión** lista esos pasos con su fecha y el link a su lead del programa.
+
 **Descargar planilla** baja todo para Excel o Google Sheets.
 
 ## Cómo se asigna cada lead

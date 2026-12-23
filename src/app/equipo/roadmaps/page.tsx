@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import { Barra } from "@/components/equipo/Barra";
 import { Entrada } from "@/components/equipo/Entrada";
 import { Roadmaps } from "@/components/equipo/Roadmaps";
+import { conversionDe } from "@/components/equipo/entrega-roadmap";
 import { armarLead } from "@/components/equipo/lead";
 import { Vacio } from "@/components/equipo/piezas";
 import { TOPE, hoy, leerCompras, leerFichas } from "@/lib/panel";
@@ -30,14 +31,13 @@ async function Contenido() {
   const dia = hoy();
   const leads = fichas?.map((f) => armarLead(f, dia, compras));
   const pedidos = leads?.filter((l) => l.delRoadmap) ?? [];
-  // The same person may also have applied to the program with that email: her lead is one click away.
-  const delPrograma = new Map((leads ?? []).filter((l) => !l.delRoadmap).map((l) => [l.email.toLowerCase(), l.id]));
-  const conPrograma = Object.fromEntries(pedidos.flatMap((l) => (delPrograma.has(l.email.toLowerCase()) ? [[l.id, delPrograma.get(l.email.toLowerCase())!]] : [])));
+  // The same person may also have applied to the program (and bought) with that email: see conversionDe.
+  const conversiones = Object.fromEntries(pedidos.map((l) => [l.id, conversionDe(l, leads ?? [])]));
   return (
     <div className="flex h-dvh flex-col md:flex-row">
       <Barra sinAtender={leads?.filter((l) => l.programa && l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
       {leads ? (
-        <Roadmaps pedidos={pedidos} conPrograma={conPrograma} completo={leads.length < TOPE} />
+        <Roadmaps pedidos={pedidos} conversiones={conversiones} completo={leads.length < TOPE} />
       ) : (
         <Vacio titulo="No se pudieron leer los pedidos" texto="Probá de nuevo en unos segundos. No se perdió nada." />
       )}

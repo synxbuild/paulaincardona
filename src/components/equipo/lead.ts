@@ -95,8 +95,14 @@ export type Lead = {
     practica: number;
     firma: string;
     pdf: string;
+    /** Tapped «Quiero aplicar» at the end of her roadmap (tracked since 23/12/2026). */
+    tocoAplicar: string;
+    /** Opened WhatsApp from her roadmap; the other WhatsApp taps (form, agenda) do not count. */
+    whatsappRoadmap: string;
     compro: string;
   };
+  /** Her application carries utm_source=roadmap: she came through the «Quiero aplicar» link. */
+  desdeRoadmap: boolean;
   /** Minutos entre la aplicación y el primer contacto del equipo. */
   respuesta: number | null;
   historial: Hecho[];
@@ -247,11 +253,20 @@ export function armarLead(fichaCruda: FichaGuardada, hoy: string, vigentes: Comp
       practica: cuantos("practica"),
       firma: primero("firma"),
       pdf: primero("pdf"),
+      tocoAplicar: primero("aplicar"),
+      whatsappRoadmap: primeroDe(ficha.movimientos, "whatsapp", "roadmap"),
       compro: comproEnWhop.length > 0 ? escribir(comproEnWhop[comproEnWhop.length - 1].fecha) : "",
     },
+    desdeRoadmap: [origen?.primera, origen?.ultima].some((u) => u?.source?.toLowerCase() === "roadmap"),
     respuesta: contacto ? Math.max(0, Math.round((Date.parse(contacto.fecha) - Date.parse(ficha.fecha)) / 60_000)) : null,
     historial: [...ficha.movimientos.flatMap((m) => hechoDe(m) ?? []), { texto: "Completó el formulario", cuando: escribir(ficha.fecha) }],
   };
+}
+
+/** Date of the first time (the oldest movement; they come newest first) of that type and detail. */
+function primeroDe(movimientos: Movimiento[], tipo: Movimiento["tipo"], detalle: string): string {
+  const hecho = movimientos.findLast((m) => m.tipo === tipo && m.detalle === detalle);
+  return hecho ? escribir(hecho.fecha) : "";
 }
 
 function accesoDe(compras: CompraGuardada[], id: string, email: string): Lead["accesoHasta"] {
@@ -318,6 +333,7 @@ const DE_LA_PERSONA: Partial<Record<Movimiento["tipo"], string>> = {
   termino: "Terminó de leer su roadmap",
   firma: "Firmó su decisión en el roadmap",
   pdf: "Guardó su roadmap en PDF",
+  aplicar: "Tocó «Quiero aplicar» en su roadmap",
   practica: "Escribió en su práctica diaria",
   reserva: "Reservó su lugar en Whop",
   compro: "Pagó en Whop",
@@ -335,6 +351,8 @@ function hechoDe({ tipo, detalle, fecha }: Movimiento): Hecho | null {
       const bien = detalle.startsWith("ok");
       return { ...base, texto: `${tipo === "mail" ? "Mail del roadmap" : "Reenvío del roadmap"}: ${bien ? "enviado" : "falló"}` };
     }
+    case "whatsapp":
+      return { ...base, texto: detalle === "roadmap" ? "Abrió WhatsApp desde su roadmap" : DE_LA_PERSONA.whatsapp! };
     case "nota":
       return { ...base, texto: "Nota", nota: detalle };
     case "chat":

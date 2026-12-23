@@ -10,7 +10,7 @@ const DETALLE = /^[\w-]{0,40}$/;
 const ENLACE = /^[\p{L}\p{N}._/-]*$/u;
 const LARGO_MAXIMO = 600;
 
-const DEL_ROADMAP: readonly string[] = ["roadmap", "capitulo", "termino", "firma", "pdf"] satisfies TipoWeb[];
+const DEL_ROADMAP: readonly string[] = ["roadmap", "capitulo", "termino", "firma", "pdf", "aplicar"] satisfies TipoWeb[];
 const TIPOS: readonly string[] = [...DEL_ROADMAP, ...(["whatsapp", "calendario", "agendo"] satisfies TipoWeb[])];
 
 /**
@@ -41,7 +41,8 @@ export async function POST(request: Request): Promise<Response> {
 
   const tipo = texto("tipo");
   if (!TIPOS.includes(tipo) || !DETALLE.test(texto("detalle"))) return listo;
-  const detalle = tipo === "roadmap" ? hoy() : texto("detalle");
+  // One line per day for the visits and the «Quiero aplicar» taps; the rest keep what the page sent.
+  const detalle = tipo === "roadmap" || tipo === "aplicar" ? hoy() : texto("detalle");
   const delRoadmap = DEL_ROADMAP.includes(tipo);
 
   if (!delRoadmap && UUID.test(texto("lead"))) {

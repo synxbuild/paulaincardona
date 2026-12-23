@@ -8,7 +8,7 @@ import { leerMailerLite, reenviarDesdePanel, type EstadoMailerLite } from "@/app
 import { Copiar, Practica } from "./FichaLead";
 import type { Lead } from "./lead";
 import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Seccion, Vacio } from "./piezas";
-import { ESTADOS_ROADMAP, FILTROS_ROADMAP, abrio, contar, enFiltro, estadoDe, fallo, motivoDelFallo, perfilDe, type EstadoRoadmap, type FiltroRoadmap } from "./entrega-roadmap";
+import { ESTADOS_ROADMAP, FILTROS_ROADMAP, abrio, contar, enFiltro, estadoDe, fallo, motivoDelFallo, perfilDe, type Conversion, type EstadoRoadmap, type FiltroRoadmap } from "./entrega-roadmap";
 
 /** Without asking the server again: the request is already here. */
 const abrirPedido = (id: string) => window.history.pushState(null, "", `/equipo/roadmaps?pedido=${id}`);
@@ -25,20 +25,22 @@ function coincide(lead: Lead, palabras: string[]) {
 
 /**
  * Who asked for the gift roadmap: the list on the left and the request on the right; on the phone, one at a time.
- * «conPrograma»: the lead of the same email in the program, by the id of the request.
+ * «conversiones»: what each request did after the roadmap (applied, bought), by the id of the request.
  */
-export function Roadmaps({ pedidos, conPrograma, completo }: { pedidos: Lead[]; conPrograma: Record<string, string>; completo: boolean }) {
+export function Roadmaps({ pedidos, conversiones, completo }: { pedidos: Lead[]; conversiones: Record<string, Conversion>; completo: boolean }) {
   const id = useSearchParams().get("pedido");
   const abierto = pedidos.find((l) => l.id === id) ?? null;
   const [filtro, setFiltro] = useState<FiltroRoadmap>("todos");
   const [texto, setTexto] = useState("");
   const palabras = plano(useDeferredValue(texto)).split(/\s+/).filter(Boolean);
-  const visibles = pedidos.filter((l) => enFiltro(l, filtro) && coincide(l, palabras));
-  const cuentas = contar(pedidos);
+  const visibles = pedidos.filter((l) => enFiltro(l, filtro, conversiones[l.id]) && coincide(l, palabras));
+  const cuentas = contar(pedidos, conversiones);
+  const porcentaje = (n: number) => (cuentas.pedidos > 0 ? `${Math.round((n / cuentas.pedidos) * 100)} %` : "");
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <dl className={`grid shrink-0 grid-cols-4 border-b border-slate-200 bg-white sm:grid-cols-8 ${abierto ? "max-lg:hidden" : ""}`}>
+      <div className={`shrink-0 border-b border-slate-200 bg-white ${abierto ? "max-lg:hidden" : ""}`}>
+      <dl className="grid grid-cols-4 sm:grid-cols-8">
         {(
           [
             // The first five add up: every request is in exactly one of the four after «Pedidos».
@@ -58,6 +60,26 @@ export function Roadmaps({ pedidos, conPrograma, completo }: { pedidos: Lead[]; 
           </div>
         ))}
       </dl>
+      {/* After the roadmap: what she did next. Not part of the sum above; each is a share of the requests. */}
+      <dl className="grid grid-cols-4 border-t border-slate-100 bg-slate-50/70 sm:grid-cols-8">
+        <dt className="col-span-4 px-3 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:self-center sm:pt-0">Después del roadmap</dt>
+        {(
+          [
+            ["Tocaron aplicar", cuentas.tocaron, "Tocaron «Quiero aplicar» al final de su roadmap. Se anota desde el 23/12; también cuenta a quien aplicó por ese link"],
+            ["WhatsApp", cuentas.whatsapp, "Abrieron WhatsApp desde su roadmap"],
+            ["Aplicaron", cuentas.aplicaron, "Aplicaron al programa después de pedir el roadmap, con el mismo mail"],
+            ["Compraron", cuentas.compraron, "Pagaron el programa (Whop o a mano), con el lead que aplicó o con este mismo pedido"],
+          ] as const
+        ).map(([nombre, cuantos, ayuda]) => (
+          <div key={nombre} title={ayuda} className="px-1 pb-2 pt-1 text-center sm:px-3">
+            <dd className="text-lg font-semibold leading-tight tabular-nums text-slate-900">
+              {cuantos} <span className="text-[11px] font-normal text-slate-500">{porcentaje(cuantos)}</span>
+            </dd>
+            <dt className="text-[11px] leading-tight text-slate-600 sm:text-xs">{nombre}</dt>
+          </div>
+        ))}
+      </dl>
+      </div>
 
       <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[24rem_minmax(0,1fr)]">
         <div className={`@container min-h-0 flex-col border-r border-slate-200 bg-white ${abierto ? "hidden lg:flex" : "flex"}`}>
@@ -98,7 +120,7 @@ export function Roadmaps({ pedidos, conPrograma, completo }: { pedidos: Lead[]; 
         </div>
 
         {abierto ? (
-          <FichaRoadmap key={abierto.id} lead={abierto} programa={conPrograma[abierto.id] ?? (abierto.programa ? abierto.id : null)} />
+          <FichaRoadmap key={abierto.id} lead={abierto} conversion={conversiones[abierto.id]} />
         ) : (
           <div className="hidden items-center justify-center lg:flex">
             <Vacio titulo="Elegí un pedido" texto="Acá vas a ver sus respuestas, si el mail salió y cuánto leyó de su roadmap." />
@@ -153,7 +175,7 @@ function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
 }
 
 /** One request: what she answered, what happened to her mail and her roadmap, and what the team can do. */
-function FichaRoadmap({ lead, programa }: { lead: Lead; programa: string | null }) {
+function FichaRoadmap({ lead, conversion }: { lead: Lead; conversion: Conversion }) {
   return (
     <article className="@container relative min-h-0 overflow-y-auto overscroll-contain">
       <header className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
@@ -177,14 +199,6 @@ function FichaRoadmap({ lead, programa }: { lead: Lead; programa: string | null 
             Lo pidió el {lead.cuando} ({lead.hace})
           </span>
         </div>
-        {programa && (
-          <p className="mt-2 text-sm text-slate-600">
-            También aplicó al programa.{" "}
-            <a href={`/equipo?lead=${programa}`} className="font-medium text-blue-700 underline-offset-2 hover:underline">
-              Ver su lead
-            </a>
-          </p>
-        )}
         <Acciones lead={lead} />
       </header>
 
@@ -195,6 +209,7 @@ function FichaRoadmap({ lead, programa }: { lead: Lead; programa: string | null 
         </div>
         <div className="space-y-4">
           <Entrega lead={lead} />
+          <ConversionDelPedido lead={lead} conversion={conversion} />
           <EnMailerLite id={lead.id} />
           <Seccion titulo="Contacto">
             <dl className="space-y-2 text-sm">
@@ -334,6 +349,45 @@ function Entrega({ lead }: { lead: Lead }) {
         </div>
       )}
       {fallo(lead) && !abrio(lead) && <p className="mt-4 border-t border-slate-100 pt-3 text-sm text-red-700">El mail no llegó a salir. Probá con «Reenviar roadmap» o mandale el link por WhatsApp.</p>}
+    </Seccion>
+  );
+}
+
+/** What she did after the roadmap: the «Quiero aplicar» tap, WhatsApp, her application and the sale, with the link to her program lead. */
+function ConversionDelPedido({ lead, conversion }: { lead: Lead; conversion: Conversion }) {
+  const { pasos } = lead;
+  // The request itself can be a lead of the program once the team contacts her: it is her lead too.
+  const programa = conversion.programa ?? (lead.programa ? lead.id : null);
+  const lista: Paso[] = [
+    { nombre: "Tocó «Quiero aplicar»", cuando: pasos.tocoAplicar || (conversion.viaLink ? "Por su link" : ""), ayuda: "Se anota desde el 23/12" },
+    { nombre: "Abrió WhatsApp desde el roadmap", cuando: pasos.whatsappRoadmap },
+    { nombre: "Aplicó al programa", cuando: conversion.aplico },
+    { nombre: "Compró", cuando: conversion.compro },
+  ];
+  return (
+    <Seccion titulo="Conversión">
+      <ol className="space-y-2.5 text-sm">
+        {lista.map(({ nombre, cuando, ayuda }) => (
+          <li key={nombre} className="flex items-start gap-2.5">
+            {cuando ? <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" strokeWidth={2.5} /> : <Circle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />}
+            <span className={cuando ? "text-slate-900" : "text-slate-500"}>
+              {nombre}
+              {!cuando && <span className="sr-only">: todavía no</span>}
+              {!cuando && ayuda && <span className="block text-xs font-normal text-slate-500">{ayuda}</span>}
+            </span>
+            <span className="ml-auto shrink-0 pl-2 text-right text-xs tabular-nums leading-5 text-slate-500">{cuando}</span>
+          </li>
+        ))}
+      </ol>
+      {conversion.antes && <p className="mt-3 text-sm text-slate-600">Ya había aplicado al programa antes de pedir el roadmap, así que no cuenta como conversión.</p>}
+      {programa && (
+        <p className="mt-3 border-t border-slate-100 pt-3 text-sm text-slate-600">
+          {programa === lead.id ? "El equipo ya la tiene como lead del programa." : "También aplicó al programa."}{" "}
+          <a href={`/equipo?lead=${programa}`} className="font-medium text-blue-700 underline-offset-2 hover:underline">
+            Ver su lead
+          </a>
+        </p>
+      )}
     </Seccion>
   );
 }

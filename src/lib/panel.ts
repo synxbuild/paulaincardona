@@ -48,7 +48,7 @@ export type Ficha = Calificacion & {
 };
 
 /** What the person does on the web. */
-export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitulo" | "termino" | "firma" | "pdf" | "practica" | "reserva" | "compro";
+export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitulo" | "termino" | "firma" | "pdf" | "aplicar" | "practica" | "reserva" | "compro";
 /** What the team does in the panel. */
 export type TipoEquipo = "chat" | "escribio" | "nota" | "estado" | "asignada" | "proximo" | "venta";
 
