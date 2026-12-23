@@ -76,13 +76,24 @@ export const nivelLindo = (nivel: string | undefined) => (nivel ? nivel[0] + niv
 /** «Dinero y vocación · Hacer», con lo que haya. */
 export const perfilDe = (lead: Lead) => [lead.r.area, nivelLindo(lead.r.nivel)].filter(Boolean).join(" · ");
 
-export type Cuentas = { pedidos: number; mail: number; abrieron: number; leyeron: number; terminaron: number; practican: number };
+export type Cuentas = {
+  pedidos: number;
+  abrieron: number;
+  enviados: number;
+  sinRegistro: number;
+  fallaron: number;
+  leyeron: number;
+  terminaron: number;
+  practican: number;
+};
 
+/** abrieron + enviados + sinRegistro + fallaron = pedidos: each request has exactly one estadoDe. */
 export const contar = (leads: Lead[]): Cuentas => ({
   pedidos: leads.length,
-  // Opening it proves the mail arrived: old requests have no delivery row.
-  mail: leads.filter((l) => salio(l) || abrio(l)).length,
   abrieron: leads.filter(abrio).length,
+  enviados: leads.filter((l) => estadoDe(l) === "enviado").length,
+  sinRegistro: leads.filter((l) => estadoDe(l) === "sin-registro").length,
+  fallaron: leads.filter((l) => estadoDe(l) === "fallo").length,
   leyeron: leads.filter((l) => l.pasos.leido >= 50).length,
   terminaron: leads.filter((l) => l.pasos.termino).length,
   practican: leads.filter((l) => l.pasos.practica > 0).length,

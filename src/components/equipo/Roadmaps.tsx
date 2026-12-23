@@ -38,18 +38,21 @@ export function Roadmaps({ pedidos, conPrograma, completo }: { pedidos: Lead[]; 
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <dl className={`grid shrink-0 grid-cols-6 border-b border-slate-200 bg-white ${abierto ? "max-lg:hidden" : ""}`}>
+      <dl className={`grid shrink-0 grid-cols-4 border-b border-slate-200 bg-white sm:grid-cols-8 ${abierto ? "max-lg:hidden" : ""}`}>
         {(
           [
-            ["Pedidos", cuentas.pedidos],
-            ["Mail enviado", cuentas.mail],
-            ["Abrieron", cuentas.abrieron],
-            ["Leyeron 50 %+", cuentas.leyeron],
-            ["Terminaron", cuentas.terminaron],
-            ["Practican", cuentas.practican],
+            // The first five add up: every request is in exactly one of the four after «Pedidos».
+            ["Pedidos", cuentas.pedidos, ""],
+            ["Lo abrieron", cuentas.abrieron, "Abrirlo prueba que el mail llegó"],
+            ["Enviado, sin abrir", cuentas.enviados, "MailerLite recibió el envío y todavía no lo abrió"],
+            ["Sin registro", cuentas.sinRegistro, "Pedidos de antes del 23/12, cuando no se anotaba el envío. Mirá «En MailerLite» en la ficha"],
+            ["Fallaron", cuentas.fallaron, "El mail no salió o no se pudo armar el link"],
+            ["Leyeron 50 %+", cuentas.leyeron, ""],
+            ["Terminaron", cuentas.terminaron, ""],
+            ["Practican", cuentas.practican, ""],
           ] as const
-        ).map(([nombre, cuantos]) => (
-          <div key={nombre} className="px-1 py-2 text-center sm:px-3">
+        ).map(([nombre, cuantos, ayuda], i) => (
+          <div key={nombre} title={ayuda || undefined} className={`px-1 py-2 text-center sm:px-3 ${i === 5 ? "sm:border-l sm:border-slate-200" : ""}`}>
             <dd className="text-lg font-semibold leading-tight tabular-nums text-slate-900">{cuantos}</dd>
             <dt className="text-[11px] leading-tight text-slate-600 sm:text-xs">{nombre}</dt>
           </div>
