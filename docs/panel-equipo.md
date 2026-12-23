@@ -144,6 +144,14 @@ y nadie lo corta solo. Esa sección, debajo de la lista de **Ingresos** (o arrib
 compró el 777 o el 1997. Los que terminan en 7 días o ya terminaron dicen «Cortar en Tiendup»: se saca el acceso allá y se toca
 **Ya lo corté** (hay **Deshacer** en «Ya cortados»). La fecha también está en la ficha.
 
+**Roadmaps.** Todos los pedidos del regalo (`/aplicar-roadmap`), del más nuevo al más viejo, con contadores arriba (pedidos, mail
+enviado, abrieron, leyeron 50 % o más, terminaron, practican). Cada uno dice en qué punto está: **Falló el envío** (con el motivo
+que dio MailerLite, o sin link), **Sin registro del envío** (pedidos de antes de que se anotara), **Enviado, sin abrir**, **Lo abrió**,
+**Lo terminó** o **Practica**; abrirlo prueba que el mail llegó. Al tocar uno se ven sus 7 respuestas, la línea de tiempo (mail, reenvíos,
+lectura, práctica) y, consultado en el momento, lo que MailerLite sabe de ese mail (estado, enviados, aperturas, clics). Se puede ver
+el roadmap, copiar el link y **Reenviar roadmap** (MailerLite lo manda como mucho una vez cada 24 horas por persona). El envío se anota
+desde que se publicó esto, como movimientos `mail` y `reenvio` del lead: no hace falta tocar Supabase.
+
 **Descargar planilla** baja todo para Excel o Google Sheets.
 
 ## Cómo se asigna cada lead

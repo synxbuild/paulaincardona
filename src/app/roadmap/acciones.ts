@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { DIAS, LARGO_NOTA, MOMENTOS, idNota } from "@/components/roadmap/diario";
 import { guardarEnDiario, type Diario } from "@/lib/aplicaciones";
 import { reenviarRoadmap } from "@/lib/mailerlite";
-import { anotarDelRoadmap, hoy } from "@/lib/panel";
+import { anotarDelRoadmap, anotarReenvioDeEmail, hoy } from "@/lib/panel";
 import { COOKIE_ROADMAP, COOKIE_ROADMAP_EQUIPO, leerToken } from "@/lib/roadmap-token";
 
 export type EstadoAcceso = { error?: string; enviado?: boolean; email?: string };
@@ -18,7 +18,7 @@ export async function pedirLink(_anterior: EstadoAcceso, datos: FormData): Promi
   const email = String(datos.get("email") ?? "").trim().toLowerCase().slice(0, 200);
   if (!EMAIL_VALIDO.test(email)) return { error: "Revisá tu email.", email };
   // After answering, so the response time does not reveal whether the email exists either.
-  after(() => reenviarRoadmap(email));
+  after(async () => anotarReenvioDeEmail(email, await reenviarRoadmap(email)));
   return { enviado: true };
 }
 

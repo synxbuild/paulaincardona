@@ -16,6 +16,9 @@ export type Reserva = { pago: string; email: string; pesos: number; ticket: Tick
 /** Un pago cargado a mano en /equipo/ingresos. «comprobante»: hay archivo para ver. */
 export type PagoAMano = { pago: string; que: string; reserva: boolean; cuando: string; comprobante: boolean };
 
+/** Una vez que el mail del roadmap salió (o falló): el primero y cada reenvío. «motivo» solo si falló. */
+export type Envio = { tipo: "mail" | "reenvio"; ok: boolean; motivo: string; cuando: string; /** Desde el panel; si no, lo pidió la persona. */ equipo: boolean };
+
 export type Lead = {
   id: string;
   codigo: string;
@@ -37,6 +40,13 @@ export type Lead = {
    * contacta o compra, pasa a ser un lead como los demás.
    */
   programa: boolean;
+  /**
+   * Pidió el roadmap de regalo. Se sabe por las respuestas, que solo ese formulario hace (nivel, área, deseo y diciembre):
+   * no cambia cuando el equipo la contacta o compra, a diferencia de «programa».
+   */
+  delRoadmap: boolean;
+  /** Mail del roadmap y reenvíos, del más viejo al más nuevo. Vacío en lo anterior a que se anotaran. */
+  envios: Envio[];
   temperatura: Temperatura;
   puntos: number;
   maximo: number;
@@ -91,6 +101,20 @@ export type Lead = {
   respuesta: number | null;
   historial: Hecho[];
 };
+
+/** Ids que solo hace el formulario del regalo: el de venta nunca los guarda. */
+const PREGUNTAS_SOLO_ROADMAP = ["nivel", "area", "deseo", "diciembre"];
+
+/** «ok» o «error: motivo», y después de «|» la hora (ver anotarEnvio en panel.ts). */
+function enviosDe(movimientos: Movimiento[]): Envio[] {
+  return movimientos
+    .filter((m) => m.tipo === "mail" || m.tipo === "reenvio")
+    .map((m) => {
+      const resultado = m.detalle.split("|")[0];
+      return { tipo: m.tipo as Envio["tipo"], ok: resultado === "ok", motivo: resultado.replace(/^error:\s*/, ""), cuando: escribir(m.fecha), equipo: m.quien === "equipo" };
+    })
+    .reverse();
+}
 
 const ZONA = "America/Argentina/Buenos_Aires";
 const CUANDO = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -173,6 +197,8 @@ export function armarLead(fichaCruda: FichaGuardada, hoy: string, vigentes: Comp
     hace: haceDe(minutos),
     camino: ficha.camino,
     programa: ficha.inversion !== "" || ficha.estado !== "nueva",
+    delRoadmap: PREGUNTAS_SOLO_ROADMAP.some((id) => id in r),
+    envios: enviosDe(ficha.movimientos),
     temperatura: ficha.temperatura,
     puntos: ficha.puntos,
     maximo: ficha.maximo,
@@ -304,6 +330,11 @@ function hechoDe({ tipo, detalle, fecha }: Movimiento): Hecho | null {
   switch (tipo) {
     case "capitulo":
       return null;
+    case "mail":
+    case "reenvio": {
+      const bien = detalle.startsWith("ok");
+      return { ...base, texto: `${tipo === "mail" ? "Mail del roadmap" : "Reenvío del roadmap"}: ${bien ? "enviado" : "falló"}` };
+    }
     case "nota":
       return { ...base, texto: "Nota", nota: detalle };
     case "chat":

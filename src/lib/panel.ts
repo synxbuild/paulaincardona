@@ -52,7 +52,13 @@ export type TipoWeb = "whatsapp" | "calendario" | "agendo" | "roadmap" | "capitu
 /** What the team does in the panel. */
 export type TipoEquipo = "chat" | "escribio" | "nota" | "estado" | "asignada" | "proximo" | "venta";
 
-export type Movimiento = { tipo: TipoWeb | TipoEquipo; detalle: string; fecha: string; /** Null: the person herself, on the web. */ quien: "equipo" | null };
+/**
+ * What the server notes about the roadmap mail: «mail» is the first send, «reenvio» each resend. The detail is
+ * «ok» or «error: <reason>», then «|» and the time, so a resend never collides with the one before (see anotarEnvio).
+ */
+export type TipoEnvio = "mail" | "reenvio";
+
+export type Movimiento = { tipo: TipoWeb | TipoEquipo | TipoEnvio; detalle: string; fecha: string; /** Null: the person herself, on the web. */ quien: "equipo" | null };
 
 export type Seguimiento = {
   estado: Estado;
@@ -177,7 +183,7 @@ export async function actualizarFicha(id: string, cambios: Partial<Seguimiento>,
 /** Adds a line to the history of a lead. «repetido»: it was already there and it only counts once. */
 export async function anotar(
   aplicacion: string,
-  tipo: TipoWeb | TipoEquipo,
+  tipo: TipoWeb | TipoEquipo | TipoEnvio,
   detalle = "",
   quien: "equipo" | null = null,
 ): Promise<"nuevo" | "repetido" | "fallo"> {
@@ -208,6 +214,31 @@ export async function anotarDelRoadmap({ codigo, nombre }: { codigo: string; nom
   const filas = await leer<{ id: string; nombre: string }>(`aplicaciones?select=id,nombre&codigo=eq.${encodeURIComponent(codigo)}&limit=5`);
   const fila = filas?.find((f) => f.nombre === nombre);
   if (fila) await anotarDeLaWeb(fila.id, tipo, detalle);
+}
+
+/** Notes that the roadmap mail went out (or failed) for an application. Never throws; no personal data in the detail. */
+export async function anotarEnvio(
+  aplicacion: string,
+  tipo: TipoEnvio,
+  resultado: { ok: true } | { ok: false; motivo: string },
+  quien: "equipo" | null = null,
+  cuando = new Date().toISOString(),
+): Promise<void> {
+  const que = resultado.ok ? "ok" : `error: ${resultado.motivo.replace(/\|/g, " ").slice(0, 130)}`;
+  await anotar(aplicacion, tipo, `${que}|${cuando}`, quien);
+}
+
+/** A resend asked from the public roadmap page: it goes to the newest roadmap request of that email, if there is one. */
+export async function anotarReenvioDeEmail(email: string, resultado: { ok: true } | { ok: false; motivo: string }): Promise<void> {
+  const [fila] = (await leer<{ id: string }>(`aplicaciones?select=id&email=eq.${encodeURIComponent(email)}&roadmap_url=not.is.null&order=fecha.desc&limit=1`)) ?? [];
+  // Public and unauthenticated: one row per day and result, so asking again and again never fills her history.
+  if (fila) await anotarEnvio(fila.id, "reenvio", resultado, null, hoy());
+}
+
+/** The email and personal roadmap link of an application. Null when it does not exist or could not be read. */
+export async function leerContactoRoadmap(id: string): Promise<{ email: string; roadmap_url: string | null } | null> {
+  const filas = await leer<{ email: string; roadmap_url: string | null }>(`aplicaciones?select=email,roadmap_url&id=eq.${encodeURIComponent(id)}&limit=1`);
+  return filas?.[0] ?? null;
 }
 
 /** Today in Argentina, «2026-12-19»: what can happen every day is counted once a day. */

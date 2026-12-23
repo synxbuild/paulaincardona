@@ -67,16 +67,45 @@ export async function sumarAlGrupo(
 }
 
 /**
+ * Resume el «detalle» de un error de MailerLite (estado HTTP y su mensaje, o el error de red) en una línea corta para
+ * anotarla en el panel y en los logs. Nunca lleva mails, teléfonos ni la clave: se tapan aunque MailerLite los repita.
+ */
+export function resumirError(detalle: string | undefined): string {
+  if (!detalle) return "sin detalle";
+  const [, estado = "", cuerpo = detalle] = detalle.match(/^(\d{3})\s*([\s\S]*)$/) ?? [];
+  let texto = cuerpo;
+  if (estado) {
+    try {
+      const { message, errors } = JSON.parse(cuerpo) as { message?: string; errors?: Record<string, unknown> };
+      const campos = Object.entries(errors ?? {}).map(([campo, mensajes]) => `${campo}: ${Array.isArray(mensajes) ? mensajes[0] : mensajes}`);
+      texto = [message, ...campos].filter(Boolean).join(" · ");
+    } catch {
+      // Not JSON: the text as it came.
+    }
+  }
+  const limpio = texto
+    .replace(/Bearer\s+\S+/gi, "")
+    .replace(/[^\s@]+@[^\s@]+/g, "[mail]")
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, "[número]")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${estado} ${limpio}`.trim().slice(0, 120) || "sin detalle";
+}
+
+/** El resultado de pedir el reenvío: el motivo es corto y sin datos personales, para anotarlo en el panel. */
+export type ResultadoReenvio = { ok: true } | { ok: false; motivo: string };
+
+/**
  * Vuelve a mandar el link del roadmap a quien ya hizo la aplicación: saca y vuelve a sumar el contacto
  * al grupo de reenvío, y eso dispara su automatización (con «Allow subscribers re-enter automation»).
  * MailerLite la dispara como mucho una vez cada 24 horas por persona. Nunca lanza.
  */
-export async function reenviarRoadmap(email: string): Promise<void> {
+export async function reenviarRoadmap(email: string): Promise<ResultadoReenvio> {
   const clave = process.env.MAILERLITE_API_KEY;
   const grupoId = process.env.MAILERLITE_GROUP_ID_ROADMAP_REENVIO;
   if (!clave || !grupoId) {
     console.warn("ROADMAP_REENVIO_SIN_CONFIGURAR");
-    return;
+    return { ok: false, motivo: "sin configurar" };
   }
   const pedir = (ruta: string, method = "GET") =>
     fetch(`https://connect.mailerlite.com/api/subscribers/${ruta}`, {
@@ -87,18 +116,48 @@ export async function reenviarRoadmap(email: string): Promise<void> {
 
   try {
     const busqueda = await pedir(encodeURIComponent(email));
-    if (busqueda.status === 404) return;
-    if (!busqueda.ok) throw new Error(`búsqueda ${busqueda.status}`);
+    if (busqueda.status === 404) return { ok: false, motivo: "no está en MailerLite" };
+    if (!busqueda.ok) throw new Error(`${busqueda.status} ${await busqueda.text()}`);
     const { data } = (await busqueda.json()) as { data: { id: string; fields?: Record<string, unknown> } };
     // Está en la lista (por ejemplo, por el webinar) pero no hizo la aplicación: no hay link que mandar.
-    if (!data.fields?.roadmap) return;
+    if (!data.fields?.roadmap) return { ok: false, motivo: "sin link en MailerLite" };
 
     const ruta = `${data.id}/groups/${grupoId}`;
     // 404 acá solo quiere decir que todavía no estaba en el grupo.
     await pedir(ruta, "DELETE");
     const alta = await pedir(ruta, "POST");
-    if (!alta.ok) throw new Error(`alta ${alta.status}`);
+    if (!alta.ok) throw new Error(`${alta.status} ${await alta.text()}`);
+    return { ok: true };
   } catch (error) {
-    console.error(`ROADMAP_REENVIO_FALLO ${error instanceof Error ? error.message : String(error)}`);
+    const motivo = resumirError(error instanceof Error ? error.message : String(error));
+    console.error(`ROADMAP_REENVIO_FALLO ${motivo}`);
+    return { ok: false, motivo };
   }
+}
+
+/** Lo que MailerLite sabe de un contacto (GET /subscribers/{email}). Cada dato queda en null si la respuesta no lo trae. */
+export type Suscriptor = {
+  /** active, unsubscribed, unconfirmed, bounced o junk. */
+  estado: string | null;
+  enviados: number | null;
+  aperturas: number | null;
+  clics: number | null;
+  baja: string | null;
+};
+
+/** Null: el contacto no está en MailerLite. Lanza si MailerLite no contesta bien: quien llama lo muestra como error. */
+export async function leerSuscriptor(email: string): Promise<Suscriptor | null> {
+  const clave = process.env.MAILERLITE_API_KEY;
+  if (!clave) throw new Error("sin configurar");
+  const respuesta = await fetch(`https://connect.mailerlite.com/api/subscribers/${encodeURIComponent(email)}`, {
+    headers: { Accept: "application/json", Authorization: `Bearer ${clave}` },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (respuesta.status === 404) return null;
+  if (!respuesta.ok) throw new Error(`error ${respuesta.status}`);
+  const { data } = (await respuesta.json()) as { data?: Record<string, unknown> };
+  const texto = (v: unknown) => (typeof v === "string" && v ? v : null);
+  const numero = (v: unknown) => (typeof v === "number" ? v : null);
+  return { estado: texto(data?.status), enviados: numero(data?.sent), aperturas: numero(data?.opens_count), clics: numero(data?.clicks_count), baja: texto(data?.unsubscribed_at) };
 }

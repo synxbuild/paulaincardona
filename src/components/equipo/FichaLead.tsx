@@ -197,7 +197,7 @@ function Acciones({ lead, onCerrar }: { lead: Lead; onCerrar: () => void }) {
   );
 }
 
-function Copiar({ texto, Icono, title, children }: { texto: () => string; Icono: typeof Copy; title?: string; children: ReactNode }) {
+export function Copiar({ texto, Icono, title, children }: { texto: () => string; Icono: typeof Copy; title?: string; children: ReactNode }) {
   const [aviso, setAviso] = useState("");
 
   async function copiar() {
@@ -255,7 +255,7 @@ function Renglon({ nombre, valor }: { nombre: string; valor: string }) {
  * What she writes in the daily practice of her roadmap. Read when the sheet opens, only for this lead. It never
  * goes in «Copiar para mi IA»: the roadmap tells her that only she and the team read it.
  */
-function Practica({ lead }: { lead: Lead }) {
+export function Practica({ lead }: { lead: Lead }) {
   // Undefined while it loads, null if it could not be read.
   const [dias, setDias] = useState<DiaDePractica[] | null>();
   const [intento, setIntento] = useState(0);

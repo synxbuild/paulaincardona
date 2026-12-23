@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { enlaceDe } from "@/lib/enlace";
 import { datosDeAtribucion } from "@/lib/ingesta";
 import { enviarRegistroAMeta } from "@/lib/meta-capi";
-import { sumarAlGrupo } from "@/lib/mailerlite";
+import { resumirError, sumarAlGrupo } from "@/lib/mailerlite";
 import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import type { Trato } from "@/lib/trato";
@@ -14,7 +14,7 @@ import { buscarPais } from "@/components/registro-webinar/paises";
 import { PASO_ENVIADA, PREGUNTAS_PROGRAMA, PREGUNTAS_ROADMAP, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
 import { guardarRespuestas, nuevaClave } from "@/lib/aplicaciones";
 import { origenDe } from "@/lib/origen";
-import { guardarFicha, guardarPaso, type Ficha } from "@/lib/panel";
+import { anotarEnvio, guardarFicha, guardarPaso, type Ficha } from "@/lib/panel";
 import { closerDe } from "@/lib/reparto";
 import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { CALENDLY_MENOS_500 } from "@/components/agenda/contenido";
@@ -162,7 +162,12 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
       camino: calificacion.camino,
       temperatura: calificacion.temperatura,
     });
-    if (!mailerlite.ok) console.warn(`APLICACION_SIN_MAILERLITE ${codigo} ${mailerlite.motivo}`);
+    if (!mailerlite.ok) console.warn(`APLICACION_SIN_MAILERLITE ${codigo} ${mailerlite.motivo} ${resumirError(mailerlite.detalle)}`);
+    // The panel (Roadmaps) shows whether the gift mail went out. Without a link the mail is useless, so that is what it says.
+    if (esRoadmap && guardada) {
+      const motivo = !token ? "sin link" : mailerlite.ok ? "" : mailerlite.motivo === "sin-configurar" ? "sin configurar" : resumirError(mailerlite.detalle);
+      await anotarEnvio(eventId, "mail", motivo ? { ok: false, motivo } : { ok: true });
+    }
   });
   if (!esRoadmap && UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA, enlace));
   after(() =>
