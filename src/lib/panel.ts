@@ -273,15 +273,27 @@ async function leadDe(email: string): Promise<{ id: string; nombre: string } | n
   return suyos ? (suyos.find((l) => l.inversion) ?? suyos[0] ?? null) : undefined;
 }
 
+/** The lead with that id: null if there is none, undefined if it could not be read. */
+async function leadPorId(id: string): Promise<{ id: string; nombre: string } | null | undefined> {
+  const filas = await leer<{ id: string; nombre: string }>(`aplicaciones?select=id,nombre&id=eq.${encodeURIComponent(id)}&limit=1`);
+  return filas ? (filas[0] ?? null) : undefined;
+}
+
 /**
  * A sale in Whop, or a payment loaded by hand: goes to the lead with that email, if there is one. The same sale
  * twice counts once. «estricto» (by hand): if the lead cannot be looked up, nothing is saved, so it is not left loose by mistake.
+ * «leadId»: the lead whose sheet the payment was loaded from; if it exists it wins over the email, since the person
+ * may have paid with another one. If it does not exist, the email lookup is used.
  */
 export async function guardarCompra(
   compra: { pago: string; email: string; nivel: string; monto: number | null; fecha?: string } & Partial<DeMano>,
   estricto = false,
+  leadId?: string,
 ): Promise<ResultadoCompra> {
-  const lead = await leadDe(compra.email);
+  const deLaFicha = leadId ? await leadPorId(leadId) : null;
+  // The sheet could not be read: do not guess by email, the closer retries.
+  if (deLaFicha === undefined && estricto) return { resultado: "fallo", lead: null };
+  const lead = deLaFicha ?? (await leadDe(compra.email));
   if (lead === undefined && estricto) return { resultado: "fallo", lead: null };
   const { respuesta: guardada, codigo } = await pedir("compras?on_conflict=pago", {
     method: "POST",

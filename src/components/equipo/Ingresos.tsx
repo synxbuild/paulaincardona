@@ -79,6 +79,8 @@ export function Ingresos({
   emailInicial,
   nombreInicial,
   telefonoInicial,
+  leadInicial,
+  leadNombre,
 }: {
   filas: FilaIngreso[] | null;
   terminan: FilaVencimiento[];
@@ -88,6 +90,9 @@ export function Ingresos({
   emailInicial: string;
   nombreInicial: string;
   telefonoInicial: string;
+  /** The lead whose sheet this came from: the payment goes to it whatever mail is typed. */
+  leadInicial: string;
+  leadNombre: string;
 }) {
   const vieneConDatos = Boolean(emailInicial || nombreInicial || telefonoInicial);
   const [agregando, setAgregando] = useState(vieneConDatos);
@@ -196,6 +201,8 @@ export function Ingresos({
           emailInicial={emailInicial}
           nombreInicial={nombreInicial}
           telefonoInicial={telefonoInicial}
+          leadInicial={leadInicial}
+          leadNombre={leadNombre}
           onListo={(nuevo) => {
             setAviso(nuevo);
             setAgregando(false);
@@ -319,6 +326,8 @@ function Formulario({
   emailInicial,
   nombreInicial,
   telefonoInicial,
+  leadInicial = "",
+  leadNombre = "",
   corregir,
   onListo,
 }: {
@@ -327,6 +336,8 @@ function Formulario({
   emailInicial: string;
   nombreInicial: string;
   telefonoInicial: string;
+  leadInicial?: string;
+  leadNombre?: string;
   corregir?: { fila: FilaIngreso; onAnular: () => void };
   /** Saved: what happened, to say it over the list. */
   onListo: (aviso: Aviso) => void;
@@ -354,6 +365,8 @@ function Formulario({
   const [vuelta, setVuelta] = useState(0);
   const [preparando, setPreparando] = useState(false);
   const [falla, setFalla] = useState("");
+  // The next payment loaded in this window is another person's until the sheet sends her again.
+  const [conLead, setConLead] = useState(Boolean(leadInicial));
   // A reservation is always in pesos.
   const moneda = que === "reserva" ? "ars" : pagoEn;
   const pideEquivalente = moneda === "ars" && que !== "";
@@ -402,6 +415,7 @@ function Formulario({
     if (pideEquivalente) datos.set("equivalente", equivalente);
     datos.set("cuando", cuando || hoy);
     datos.set("closer", closer);
+    if (conLead && !corregir) datos.set("lead", leadInicial);
     if (repetido) datos.set("confirmado", "1");
     if (corregir) datos.set("editar", "1");
     if (archivo) datos.set("comprobante", archivo, archivo.name);
@@ -432,6 +446,7 @@ function Formulario({
         setEquivalente("");
         setCuando("");
         setRepetido(false);
+        setConLead(false);
         setArchivo(null);
         setVuelta((n) => n + 1);
       } catch {
@@ -475,6 +490,7 @@ function Formulario({
               placeholder="nombre@mail.com"
               className={`${CAMPO} ${ALTO}`}
             />
+            {conLead && !corregir && leadNombre && <span className="mt-1 block text-sm text-slate-600">Se va a sumar a la ficha de {leadNombre}. Podés poner el mail con el que pagó.</span>}
           </Campo>
         </div>
 

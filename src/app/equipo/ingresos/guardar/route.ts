@@ -1,4 +1,4 @@
-import { LIMITE_ARCHIVO, aCompra, extensionDe, queCambia, validarIngreso, type RespuestaIngreso } from "@/components/equipo/ingreso";
+import { LIMITE_ARCHIVO, UUID, aCompra, extensionDe, queCambia, validarIngreso, type RespuestaIngreso } from "@/components/equipo/ingreso";
 import { entregar } from "@/lib/entrega";
 import { borrarComprobante, guardarComprobante, hayAlmacen, rutaDe } from "@/lib/comprobantes";
 import { escribirDia, diaDe } from "@/components/equipo/vencimientos";
@@ -93,10 +93,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const todo = { ...compra, comprobante: subir?.ruta ?? null, cargada_por: ingreso.closer };
-  let { resultado, lead } = await guardarCompra(todo, true);
+  // The lead whose sheet the payment came from, if the form says so: the person may have paid with another mail.
+  const deLaFicha = datos.get("lead");
+  const leadId = typeof deLaFicha === "string" && UUID.test(deLaFicha) ? deLaFicha : undefined;
+  let { resultado, lead } = await guardarCompra(todo, true, leadId);
   // «telefono» came in a later migration than the rest: until it is run, the payment is saved without it.
   const sinTelefono = resultado === "sin-migrar";
-  if (sinTelefono) ({ resultado, lead } = await guardarCompra({ ...todo, telefono: undefined }, true));
+  if (sinTelefono) ({ resultado, lead } = await guardarCompra({ ...todo, telefono: undefined }, true, leadId));
   // Saved: now the mail and the access, together. The closer gets the real result of each.
   if (resultado === "guardada") return responder({ ok: true, lead, entrega: await entregar(compra.pago), sinTelefono });
   // Not saved: the file must not stay behind, unless a first attempt of the same form did save the payment.
