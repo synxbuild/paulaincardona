@@ -18,7 +18,8 @@ import { anotarEnvio, guardarFicha, guardarPaso, type Ficha } from "@/lib/panel"
 import { calendarioDeLaCola } from "@/lib/calendly";
 import { closerDelWhatsapp } from "@/lib/reparto";
 import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
-import { CALENDLY_MENOS_500 } from "@/components/agenda/contenido";
+import { CALENDLY, CALENDLY_MENOS_500 } from "@/components/agenda/contenido";
+import { fuenteDe } from "@/lib/fuente";
 import { COOKIE_APLICACION, type DatosCookieAplicacion } from "@/components/aplicar/cookie";
 
 export type EstadoAplicacion = {
@@ -111,8 +112,11 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
   const token = esRoadmap ? crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave, trato }) : null;
   const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
   const destino = DESTINO[calificacion.camino];
-  // USD 500 or more: the first calendar of the queue that still has free times, decided now so the panel and /agenda agree.
-  const cola = !esRoadmap && !menos500 && destino === "agenda" ? await calendarioDeLaCola() : null;
+  const origen = { ...origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)), link: enlace || undefined };
+  // USD 500 or more, decided now so the panel and /agenda agree. Instagram always goes to the first calendar (Aldana),
+  // even when it is full: the team opens more times. The queue that moves on when one fills is for everyone else.
+  const cola =
+    esRoadmap || menos500 || destino !== "agenda" ? null : fuenteDe(origen) === "instagram" ? (CALENDLY[0] ?? null) : await calendarioDeLaCola();
 
   const ficha: Ficha = {
     id: eventId,
@@ -131,7 +135,7 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
     // The same closer whose WhatsApp or calendar she is about to see.
     asignada: esRoadmap ? null : menos500 ? CALENDLY_MENOS_500.closer : destino === "agenda" ? (cola?.closer ?? null) : closerDelWhatsapp(codigo),
-    origen: { ...origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)), link: enlace || undefined },
+    origen,
   };
   const sesion = String(datos.get("sesion") ?? "");
 

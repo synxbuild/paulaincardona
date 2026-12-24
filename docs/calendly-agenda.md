@@ -35,6 +35,9 @@ permisos `users:read` y `event_types:read`, y se lo pasa a quien carga las varia
   `DIAS_A_MIRAR` días (7, el máximo: con más, Calendly responde con error). Con 0, el calendario está **lleno**. La respuesta se guarda unos minutos.
 - Sin token, o si Calendly no responde, el calendario cuenta como **libre**: nunca se frena a una persona por esto.
 - Si todos están llenos, las personas nuevas van al último de la cola.
+- **Instagram no usa la cola:** quien llega por un link de Instagram (`/ir/instagram/…`) y puede invertir USD 500 o más
+  va siempre al primer calendario (Aldana), aunque esté lleno: ahí el equipo abre más horarios. La cola es para la
+  comunidad (webinar, orgánico). Se decide con `fuenteDe` (`src/lib/fuente.ts`) en `src/app/aplicar/acciones.ts`.
 - Se decide una sola vez, al enviar el formulario: queda como closer asignado en el panel y esa persona ve siempre ese
   calendario. Quien entra a `/agenda` sin haber aplicado ve el primero de la cola.
 - El estado en vivo (libres, «Llena», cuál está activo, cuántas personas le tocaron hoy y en 7 días) se ve en
