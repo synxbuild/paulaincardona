@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // El panel (/equipo) es dinámico: sin esto, cada cambio de pestaña vuelve a leer todos los leads de Supabase. Con
+    // esto, una pestaña ya vista se reusa durante 60 s. Lo que hace el propio closer se ve igual al instante (cada
+    // acción del panel llama a refresh(), que vacía esta caché); lo de otro closer puede tardar hasta un minuto.
+    staleTimes: { dynamic: 60 },
+  },
   turbopack: {
     rules: {
       "*.css": {
