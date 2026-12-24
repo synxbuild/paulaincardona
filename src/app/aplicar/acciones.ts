@@ -11,7 +11,7 @@ import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import type { Trato } from "@/lib/trato";
 import { buscarPais } from "@/components/registro-webinar/paises";
-import { PASO_ENVIADA, PREGUNTAS_PROGRAMA, PREGUNTAS_ROADMAP, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
+import { PASO_ENVIADA, PREGUNTAS_PROGRAMA, PREGUNTAS_ROADMAP, PREGUNTAS_ROADMAP_IG, calificar, temperaturaRelativa, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
 import { guardarRespuestas, nuevaClave } from "@/lib/aplicaciones";
 import { origenDe } from "@/lib/origen";
 import { anotarEnvio, guardarFicha, guardarPaso, type Ficha } from "@/lib/panel";
@@ -47,6 +47,14 @@ export async function pedirRoadmap(_anterior: EstadoAplicacion, datos: FormData)
 }
 
 /**
+ * Instagram's gift (/aplicar-roadmap/ig): the same roadmap by mail, plus the investment question, and she books her call
+ * right away: under USD 500 with CALENDLY_MENOS_500 (Fran), 500 or more with Aldana (Instagram's rule, never the queue).
+ */
+export async function pedirRoadmapInstagram(_anterior: EstadoAplicacion, datos: FormData): Promise<EstadoAplicacion> {
+  return recibir("roadmap-ig", datos);
+}
+
+/**
  * What both forms share: validates and saves the lead for the team panel (/equipo). The answers of the gift
  * are also saved apart, so the roadmap can quote them.
  *
@@ -57,9 +65,13 @@ export async function pedirRoadmap(_anterior: EstadoAplicacion, datos: FormData)
  *   ROADMAP_SECRET                   encrypts the personal roadmap link (see lib/roadmap-token.ts)
  *   BLOB_STORE_ID                    set by the connected Blob store, where the answers are saved
  */
-async function recibir(formulario: "programa" | "roadmap", datos: FormData): Promise<EstadoAplicacion> {
+async function recibir(formulario: "programa" | "roadmap" | "roadmap-ig", datos: FormData): Promise<EstadoAplicacion> {
+  const esInstagram = formulario === "roadmap-ig";
+  // Only the community's gift ends at the mail: Instagram's also books a call, like the sales form.
   const esRoadmap = formulario === "roadmap";
-  const preguntas = esRoadmap ? PREGUNTAS_ROADMAP : PREGUNTAS_PROGRAMA;
+  // Both gifts get the roadmap: its link, the answers kept for it and the MailerLite group that mails it.
+  const regalo = esRoadmap || esInstagram;
+  const preguntas = esInstagram ? PREGUNTAS_ROADMAP_IG : esRoadmap ? PREGUNTAS_ROADMAP : PREGUNTAS_PROGRAMA;
   const valores = {
     nombre: String(datos.get("nombre") ?? "").trim().slice(0, 100),
     email: String(datos.get("email") ?? "").trim().toLowerCase().slice(0, 200),
@@ -86,7 +98,10 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
   }
   // From CALENDLY_MENOS_500.desde, who would go on by WhatsApp books a call in that calendar instead: she goes to
   // /agenda, and the panel shows a call with its closer.
-  const menos500 = !esRoadmap && calificacion.camino === "whatsapp" && Date.now() >= Date.parse(CALENDLY_MENOS_500.desde);
+  // Instagram's gift scores fewer questions than the sales form: its temperature is measured against its own maximum.
+  if (esInstagram) calificacion.temperatura = temperaturaRelativa(calificacion.puntos, calificacion.maximo);
+  // Instagram's gift never goes on by WhatsApp: under USD 500 it is always Fran's calendar.
+  const menos500 = !esRoadmap && calificacion.camino === "whatsapp" && (esInstagram || Date.now() >= Date.parse(CALENDLY_MENOS_500.desde));
   if (menos500) calificacion.camino = "llamada";
 
   const pais = buscarPais(valores.pais);
@@ -109,14 +124,18 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
   const cabeceras = await headers();
   const clave = nuevaClave();
   const trato: Trato = datos.get("trato") === "m" ? "m" : "f";
-  const token = esRoadmap ? crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave, trato }) : null;
+  const token = regalo ? crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave, trato }) : null;
   const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
   const destino = DESTINO[calificacion.camino];
   const origen = { ...origenDe(atribucion, atribucionSierra, cabeceras, String(datos.get("referente") ?? "").slice(0, 500)), link: enlace || undefined };
   // USD 500 or more, decided now so the panel and /agenda agree. Instagram always goes to the first calendar (Aldana),
   // even when it is full: the team opens more times. The queue that moves on when one fills is for everyone else.
   const cola =
-    esRoadmap || menos500 || destino !== "agenda" ? null : fuenteDe(origen) === "instagram" ? (CALENDLY[0] ?? null) : await calendarioDeLaCola();
+    esRoadmap || menos500 || destino !== "agenda"
+      ? null
+      : esInstagram || fuenteDe(origen) === "instagram"
+        ? (CALENDLY[0] ?? null)
+        : await calendarioDeLaCola();
 
   const ficha: Ficha = {
     id: eventId,
@@ -126,7 +145,7 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
     ...calificacion,
     // How the person asked to be addressed, so the team writes and speaks the same way.
     trato: trato === "m" ? "masculino" : "femenino",
-    // Empty for the gift, which does not ask: the panel tells both forms apart by this (see lead.ts).
+    // Empty for the community's gift, which does not ask: the panel tells a sale lead from it by this (see lead.ts).
     inversion: respuestasEnTexto(respuestas, preguntas).inversion ?? "",
     // Ya invirtió en cursos, terapia o mentorías: le resulta más fácil volver a invertir.
     compradora: /cursos|terapia/.test(respuestas.intentos),
@@ -144,6 +163,8 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
     destino: esRoadmap ? "roadmap" : destino,
     link: !esRoadmap && destino === "whatsapp" ? linkDestino(destino, contacto.nombre, codigo) : "",
     calendario: menos500 ? CALENDLY_MENOS_500.link : (cola?.link ?? ""),
+    // /agenda tells her the roadmap is on its way by mail.
+    ...(esInstagram ? { roadmap: true } : {}),
     nombre: contacto.nombre,
     email: contacto.email,
     codigo,
@@ -154,14 +175,15 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
 
   // Everything below runs after answering: a slow or failing service never blocks the applicant.
   after(async () => {
-    const [guardada] = await Promise.all([guardarFicha(ficha), esRoadmap && guardarRespuestas(codigo, clave, respuestas)]);
+    const [guardada] = await Promise.all([guardarFicha(ficha), regalo && guardarRespuestas(codigo, clave, respuestas)]);
     // The panel is the only place that gets the contact with its score: if it fails, they stay in the
     // Vercel logs to load them by hand. Her answers are left out (they are personal): they stay in the
     // Blob store, under aplicaciones/{codigo}-….
     if (!guardada) console.error(`APLICACION_FALLBACK ${JSON.stringify({ ...ficha, respuestas: undefined })}`);
-    const grupo = esRoadmap ? process.env.MAILERLITE_GROUP_ID_APLICACION : process.env.MAILERLITE_GROUP_ID_PROGRAMA;
-    // Only the gift depends on a mail: without a group of their own, applicants are just not added to one.
-    if (!esRoadmap && !grupo) return;
+    // Instagram's gift goes to the gift group: its automation is the one that mails the roadmap.
+    const grupo = regalo ? process.env.MAILERLITE_GROUP_ID_APLICACION : process.env.MAILERLITE_GROUP_ID_PROGRAMA;
+    // Only the gifts depend on a mail: without a group of their own, applicants are just not added to one.
+    if (!regalo && !grupo) return;
     const mailerlite = await sumarAlGrupo(contacto, grupo, {
       // The email builds its link with this field: https://…/r/{$roadmap}
       ...(token ? { roadmap: token } : {}),
@@ -171,12 +193,12 @@ async function recibir(formulario: "programa" | "roadmap", datos: FormData): Pro
     });
     if (!mailerlite.ok) console.warn(`APLICACION_SIN_MAILERLITE ${codigo} ${mailerlite.motivo} ${resumirError(mailerlite.detalle)}`);
     // The panel (Roadmaps) shows whether the gift mail went out. Without a link the mail is useless, so that is what it says.
-    if (esRoadmap && guardada) {
+    if (regalo && guardada) {
       const motivo = !token ? "sin link" : mailerlite.ok ? "" : mailerlite.motivo === "sin-configurar" ? "sin configurar" : resumirError(mailerlite.detalle);
       await anotarEnvio(eventId, "mail", motivo ? { ok: false, motivo } : { ok: true });
     }
   });
-  if (!esRoadmap && UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA, enlace));
+  if (formulario === "programa" && UUID.test(sesion)) after(() => guardarPaso(sesion, PASO_ENVIADA, enlace));
   after(() =>
     registrarLead({ id: eventId, email: contacto.email, name: contacto.nombre, phone: contacto.telefono, ...atribucionSierra }),
   );

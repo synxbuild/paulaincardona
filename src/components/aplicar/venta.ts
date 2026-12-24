@@ -39,3 +39,9 @@ export const AVISO_AGENDA = {
   titulo: "¡Gracias por aplicar! Falta un paso",
   texto: "Elegí el día y el horario para hablar con mi equipo.",
 };
+
+/** The same notice for Instagram's gift: she asked for her roadmap and books her call in the same step. */
+export const AVISO_AGENDA_ROADMAP = {
+  titulo: "¡Tu roadmap está en camino! Falta un paso",
+  texto: "Te llega a tu mail en unos minutos. Mientras tanto, elegí el día y el horario para hablar con mi equipo.",
+};

@@ -181,6 +181,12 @@ export const PREGUNTAS_ROADMAP: Pregunta[] = [
   },
 ];
 
+/**
+ * El regalo para Instagram (/aplicar-roadmap/ig): las mismas preguntas del roadmap y, al final, la de inversión del
+ * formulario de venta, que define con qué closer agenda. El regalo de la comunidad (PREGUNTAS_ROADMAP) no cambia.
+ */
+export const PREGUNTAS_ROADMAP_IG: Pregunta[] = [...PREGUNTAS_ROADMAP, PREGUNTAS_PROGRAMA.find((p) => p.id === "inversion")!];
+
 /** Todas, sin repetir: para que el panel pueda leer las respuestas de los dos formularios. */
 export const PREGUNTAS: Pregunta[] = [
   ...PREGUNTAS_PROGRAMA,
@@ -199,6 +205,15 @@ export const PASO_ENVIADA = pasoDe(PREGUNTAS_PROGRAMA.length + 1);
 
 /** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 8). */
 export const UMBRAL = { caliente: 7, tibia: 4 };
+
+/**
+ * La temperatura en proporción a lo que se puede sumar, con los mismos cortes que UMBRAL sobre el máximo de la venta (8).
+ * La usa el regalo de Instagram, que puntúa menos preguntas (máximo 5): con UMBRAL tal cual, nunca sería caliente.
+ */
+export function temperaturaRelativa(puntos: number, maximo: number): Temperatura {
+  const parte = maximo > 0 ? puntos / maximo : 0;
+  return parte >= UMBRAL.caliente / 8 ? "caliente" : parte >= UMBRAL.tibia / 8 ? "tibia" : "fria";
+}
 
 /** Las varias opciones viajan en un solo campo, separadas por comas. */
 export const SEPARADOR = ",";

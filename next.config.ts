@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
       { source: "/", has: [{ type: "host", value: "panel.paulaincardona.com" }], destination: "/equipo", permanent: false },
       // Links cortos al formulario con su marca, para QR, chat y mails: /ir/webinar/qr-1. Cualquier nombre nuevo
       // funciona sin tocar nada, y en Métricas se ve cuánta gente trajo cada uno.
+      // El roadmap de regalo para Instagram (pide la inversión y manda a agendar). Va antes que la regla general, que si
+      // no lo mandaría a /aplicar. En Métricas se ve como Instagram, pieza «roadmap-<pieza>».
+      { source: "/ir/instagram-roadmap/:pieza([\\w-]+)", destination: "/aplicar-roadmap/ig?utm_source=instagram&utm_content=roadmap-:pieza", permanent: false },
+      { source: "/ir/instagram-roadmap", destination: "/aplicar-roadmap/ig?utm_source=instagram&utm_content=roadmap", permanent: false },
       { source: "/ir/:canal([\\w-]+)/:pieza([\\w-]+)", destination: "/aplicar?utm_source=:canal&utm_content=:pieza", permanent: false },
       { source: "/ir/:canal([\\w-]+)", destination: "/aplicar?utm_source=:canal", permanent: false },
       { source: "/registro-webinar", destination: "/", permanent: false },

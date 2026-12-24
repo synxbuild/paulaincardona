@@ -20,4 +20,6 @@ export type DatosCookieAplicacion = {
   nombre: string;
   email: string;
   codigo: string;
+  /** Instagram's gift (/aplicar-roadmap/ig): she books her call and her roadmap is on its way by mail. */
+  roadmap?: boolean;
 };

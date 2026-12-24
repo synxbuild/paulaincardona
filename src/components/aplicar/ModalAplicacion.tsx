@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { pedirRoadmap } from "@/app/aplicar/acciones";
+import { pedirRoadmap, pedirRoadmapInstagram } from "@/app/aplicar/acciones";
 import { MODAL } from "./contenido";
 import { FormularioAplicacion } from "./FormularioAplicacion";
-import { PREGUNTAS_ROADMAP } from "./preguntas";
+import { PREGUNTAS_ROADMAP, PREGUNTAS_ROADMAP_IG } from "./preguntas";
 
 /** Event any «apply» button sends to open the pop-up. */
 export const ABRIR_APLICACION = "abrir-aplicacion";
@@ -17,8 +17,9 @@ export function abrirAplicacion() {
 /**
  * Pop-up with the form of the roadmap, step by step. Native <dialog>: closes with Esc, the X or a tap outside,
  * and the page behind does not scroll. Closing keeps the answers: reopening resumes where it was.
+ * `instagram`: Instagram's gift, which also asks the investment and sends her to book her call.
  */
-export function ModalAplicacion() {
+export function ModalAplicacion({ instagram = false }: { instagram?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -68,7 +69,11 @@ export function ModalAplicacion() {
         </h2>
 
         <div className="mt-5">
-          <FormularioAplicacion preguntas={PREGUNTAS_ROADMAP} textos={MODAL} accion={pedirRoadmap} />
+          <FormularioAplicacion
+            preguntas={instagram ? PREGUNTAS_ROADMAP_IG : PREGUNTAS_ROADMAP}
+            textos={MODAL}
+            accion={instagram ? pedirRoadmapInstagram : pedirRoadmap}
+          />
         </div>
       </div>
     </dialog>

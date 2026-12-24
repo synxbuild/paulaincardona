@@ -51,7 +51,16 @@ function validar(datos: unknown): DatosCookieAplicacion | null {
   const link = texto("link").startsWith("https://wa.me/") ? texto("link") : "";
   // The calendar /agenda embeds: only Calendly.
   const calendario = texto("calendario").startsWith("https://calendly.com/") ? texto("calendario") : "";
-  return { evento: texto("evento"), destino: d.destino, link, calendario, nombre: texto("nombre"), email: texto("email"), codigo: texto("codigo") };
+  return {
+    evento: texto("evento"),
+    destino: d.destino,
+    link,
+    calendario,
+    nombre: texto("nombre"),
+    email: texto("email"),
+    codigo: texto("codigo"),
+    roadmap: d.roadmap === true,
+  };
 }
 
 function leerCookie(): DatosCookieAplicacion | null {
