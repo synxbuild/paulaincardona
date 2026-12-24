@@ -244,26 +244,29 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
         <>
           {compradores.length > 0 && (
             <Tarjeta titulo="Quiénes compraron" nota="Tocá un nombre para abrir su ficha.">
-              <ul className="-my-1 divide-y divide-slate-100">
-                {compradores.map((l) => (
-                  <li key={l.id}>
-                    <Link href={`/equipo?lead=${l.id}`} prefetch={false} className="-mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
-                      <Avatar closer={l.asignada} />
-                      <span className="min-w-0 grow">
-                        <span className="block font-medium text-blue-700 [overflow-wrap:anywhere]">{l.nombre}</span>
-                        <span className="block text-sm text-slate-600">{l.ticket ? TICKETS[l.ticket].nombre : "Sin ticket anotado"}</span>
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap tabular-nums">{l.venta ? dolares(l.venta) : "Sin monto"}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {/* Grows with every sale: past ~7 rows it scrolls inside the card. The padding gives back the room the rows' -mx-2 hover needs. */}
+              <div className="-mx-2 -my-1 max-h-96 overflow-y-auto overscroll-contain px-2">
+                <ul className="divide-y divide-slate-100">
+                  {compradores.map((l) => (
+                    <li key={l.id}>
+                      <Link href={`/equipo?lead=${l.id}`} prefetch={false} className="-mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
+                        <Avatar closer={l.asignada} />
+                        <span className="min-w-0 grow">
+                          <span className="block font-medium text-blue-700 [overflow-wrap:anywhere]">{l.nombre}</span>
+                          <span className="block text-sm text-slate-600">{l.ticket ? TICKETS[l.ticket].nombre : "Sin ticket anotado"}</span>
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap tabular-nums">{l.venta ? dolares(l.venta) : "Sin monto"}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </Tarjeta>
           )}
 
           {sueltas.length > 0 && (
             <Tarjeta titulo="Compras sin aplicación" nota="Pagaron con un mail que no está en ningún lead. Si sabés de quién es, abrí su ficha y tocá «Cerrar lead».">
-              <ul className="space-y-2 text-sm">
+              <ul className="max-h-72 space-y-2 overflow-y-auto overscroll-contain pr-1 text-sm">
                 {sueltas.map((c) => (
                   <li key={c.pago} className="flex justify-between gap-3">
                     <span className="min-w-0 truncate">{c.email}</span>
