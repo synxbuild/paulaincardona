@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CLOSERS, ESTADOS, TEMPERATURAS, type Closer, type Estado } from "./contenido";
 import type { Temperatura } from "@/components/aplicar/preguntas";
+import { FUENTES, type Fuente } from "@/lib/fuente";
 
 /** Controls of the panel, all at thumb size on the phone and tighter with a mouse. */
 export const CAMPO =
@@ -28,6 +29,18 @@ export function Pastilla({ estado }: { estado: Estado }) {
       {ESTADOS[estado]}
     </span>
   );
+}
+
+const COLOR_CANAL: Record<Fuente, string> = {
+  instagram: "bg-fuchsia-100 text-fuchsia-900",
+  webinar: "bg-indigo-100 text-indigo-900",
+  otro: "bg-slate-200 text-slate-800",
+  organico: "bg-emerald-100 text-emerald-900",
+};
+
+/** Where she came from: Instagram, webinar, another link or organic (lib/fuente.ts). */
+export function Canal({ canal }: { canal: Fuente }) {
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${COLOR_CANAL[canal]}`}>{FUENTES[canal]}</span>;
 }
 
 const COLOR_CLOSER: Record<Closer, string> = {

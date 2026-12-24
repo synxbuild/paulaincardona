@@ -4,20 +4,21 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BookOpen, CalendarCheck, CalendarClock, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import { PREGUNTAS } from "@/components/aplicar/preguntas";
+import { FUENTES } from "@/lib/fuente";
 import type { CompraGuardada } from "@/lib/panel";
 import { cierreDe } from "./CerrarLead";
 import { CLOSERS, ESTADOS, TEMPERATURAS, TICKETS, enPesos, type Estado } from "./contenido";
 import { FichaLead } from "./FichaLead";
 import { reservaDe, type Lead } from "./lead";
 import { closerDelPerfil, leToca, usePerfil } from "./perfil";
-import { ALTO, Avatar, BOTON, CAMPO, Interes, Pastilla, Vacio } from "./piezas";
+import { ALTO, Avatar, BOTON, CAMPO, Canal, Interes, Pastilla, Vacio } from "./piezas";
 import { TicketDeReserva } from "./Reservas";
 
 const SIN_CLOSER = "nadie";
 
 type Vista = "todos" | "hoy" | "reservas" | "roadmap" | Estado;
-type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string; llego: string };
-const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "", llego: "" };
+type Filtros = { closer: string; inversion: string; temperatura: string; fuente: string; canal: string; llego: string };
+const SIN_FILTROS: Filtros = { closer: "", inversion: "", temperatura: "", fuente: "", canal: "", llego: "" };
 
 /** The four that are looked at all day, always in sight. */
 const VISTAS: [Vista, string][] = [
@@ -115,6 +116,7 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
       invierte(l.inversion, filtros.inversion) &&
       (!filtros.temperatura || l.temperatura === filtros.temperatura) &&
       (!filtros.fuente || l.fuente === filtros.fuente) &&
+      (!filtros.canal || l.canal === filtros.canal) &&
       (!filtros.llego || Boolean(LLEGO[filtros.llego]?.[1](l))) &&
       coincide(l, palabras),
   );
@@ -231,6 +233,7 @@ export function Leads({ leads, sueltas, completo }: { leads: Lead[]; sueltas: Co
                   onCambio={(closer) => setFiltros({ ...filtros, closer })}
                 />
               )}
+              <Filtro nombre="Canal" valor={filtros.canal} opciones={Object.entries(FUENTES)} onCambio={(canal) => setFiltros({ ...filtros, canal })} />
               <Filtro nombre="Origen" valor={filtros.fuente} opciones={fuentes} onCambio={(fuente) => setFiltros({ ...filtros, fuente })} />
               <Filtro nombre="Después del formulario" valor={filtros.llego} opciones={OPCIONES_LLEGO} onCambio={(llego) => setFiltros({ ...filtros, llego })} />
             </div>
@@ -378,6 +381,7 @@ function Fila({ lead, abierto }: { lead: Lead; abierto: boolean }) {
         <span className="mt-0.5 line-clamp-1 text-sm text-slate-600">{lead.r.dolor}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600">
           <Pastilla estado={lead.estado} />
+          <Canal canal={lead.canal} />
           {/* Once closed, what she bought (or why not) matters more than what she said she would invest. */}
           {cierre ? (
             <span className="font-medium text-slate-900">{cierre}</span>

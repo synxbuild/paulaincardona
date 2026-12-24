@@ -2,14 +2,27 @@
 
 import type { Closer } from "@/components/equipo/contenido";
 
+/** Un calendario de la cola de USD 500 o más. «token»: NOMBRE de la variable de entorno (Vercel) con el token personal de Calendly de ese closer. */
+export type CalendarioCola = { closer: Closer; link: string; token: string };
+
 /**
- * Links de los eventos de Calendly, uno por closer. Las personas se reparten parejo entre todos, y cada una ve
- * siempre el mismo calendario. Para sacar a alguien, borrar su línea. Si no queda ninguno, /agenda muestra el
- * calendario de GoHighLevel. Cómo tiene que estar armado el evento: docs/calendly-agenda.md.
+ * Cola de calendarios de USD 500 o más, EN ORDEN. Cada persona va al primero que todavía tiene horarios libres en los
+ * próximos `DIAS_A_MIRAR` días; cuando se llena pasa al siguiente (si se llenan todos, al último). Se decide una vez, al
+ * enviar el formulario (`calendarioDeLaCola`, src/lib/calendly.ts), y esa persona ve siempre ese calendario.
+ * Sin token, o si Calendly no responde, el calendario cuenta como libre. Si la cola queda vacía, /agenda muestra GoHighLevel.
+ * Cómo tiene que estar armado el evento: docs/calendly-agenda.md.
  */
-export const CALENDLY: { closer: Closer; link: string }[] = [
-  { closer: "aldana", link: "https://calendly.com/aldanamera1/escuelamag" },
+export const CALENDLY: CalendarioCola[] = [
+  { closer: "aldana", link: "https://calendly.com/aldanamera1/escuelamag", token: "CALENDLY_TOKEN_ALDANA" },
+  // TODO: pegar el link del evento de Ismael y descomentar esta línea (y cargar CALENDLY_TOKEN_ISMAEL en Vercel).
+  // { closer: "ismael", link: "https://calendly.com/…", token: "CALENDLY_TOKEN_ISMAEL" },
 ];
+
+/**
+ * Cuántos días hacia adelante se mira para decir que un calendario está lleno. Como mucho 7: Calendly limita el rango de
+ * cada consulta y, si se pasa, responde con error y el calendario nunca figura como lleno (src/lib/calendly.ts lo recorta).
+ */
+export const DIAS_A_MIRAR = 7;
 
 /**
  * Quien puede invertir menos de USD 500 (las dos primeras respuestas) ya no va al WhatsApp del equipo: desde `desde`

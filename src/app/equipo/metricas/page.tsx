@@ -6,6 +6,7 @@ import { Entrada } from "@/components/equipo/Entrada";
 import { Metricas } from "@/components/equipo/Metricas";
 import { armarLead } from "@/components/equipo/lead";
 import { Vacio } from "@/components/equipo/piezas";
+import { estadoDeLaCola } from "@/lib/calendly";
 import { hoy, leerCompras, leerEmbudo, leerFichas } from "@/lib/panel";
 import { haySesion, panelConfigurado } from "@/lib/panel-sesion";
 
@@ -26,7 +27,7 @@ export default function MetricasPage() {
 async function Contenido() {
   await io();
   if (!(await haySesion())) return <Entrada configurado={panelConfigurado()} />;
-  const [fichas, embudo, compras] = await Promise.all([leerFichas(), leerEmbudo(), leerCompras()]);
+  const [fichas, embudo, compras, cola] = await Promise.all([leerFichas(), leerEmbudo(), leerCompras(), estadoDeLaCola()]);
   const dia = hoy();
   const leads = fichas?.map((f) => armarLead(f, dia, compras));
   return (
@@ -34,7 +35,7 @@ async function Contenido() {
       <Barra sinAtender={leads?.filter((l) => l.programa && l.estado === "nueva").map(({ id, nombre, inversion, asignada }) => ({ id, nombre, inversion, asignada })) ?? null} />
       {leads ? (
         <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
-          <Metricas leads={leads.filter((l) => l.programa)} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} />
+          <Metricas leads={leads.filter((l) => l.programa)} embudo={embudo} compras={(compras ?? []).filter((c) => !c.aplicacion)} cola={{ ...cola, hoy: dia }} />
         </div>
       ) : (
         <Vacio titulo="No se pudieron leer los datos" texto="Probá de nuevo en unos segundos. No se perdió nada." />

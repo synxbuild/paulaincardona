@@ -3,6 +3,7 @@
 import { useEffect, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCheck, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply, Sparkles } from "lucide-react";
 import { agregarNota, guardarSeguimiento, leerPractica, marcarContacto, type Cambios, type DiaDePractica } from "@/app/equipo/acciones";
+import { FUENTES } from "@/lib/fuente";
 import type { CompraGuardada } from "@/lib/panel";
 import { CampoMonto } from "./CampoMonto";
 import { useLinkChat } from "./chat";
@@ -12,7 +13,7 @@ import { montoEnCampo } from "./ingreso";
 import type { Lead } from "./lead";
 import { promptDe } from "./prompt";
 import { PagosAMano, Reservas } from "./Reservas";
-import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Interes, Pastilla, Seccion } from "./piezas";
+import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Canal, Interes, Pastilla, Seccion } from "./piezas";
 
 /** Everything about one lead: what to know before talking on the left, and what to do next on the right. */
 export function FichaLead({
@@ -52,6 +53,7 @@ export function FichaLead({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{lead.nombre}</h2>
           <Pastilla estado={lead.estado} />
+          <Canal canal={lead.canal} />
           {pasar("max-lg:hidden")}
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-600">
@@ -119,6 +121,7 @@ export function FichaLead({
             <Seccion titulo="De dónde vino">
               <dl className="space-y-2 text-sm">
                 <Renglon nombre="Origen" valor={lead.fuente} />
+                <Renglon nombre="Canal" valor={lead.canal === "instagram" && lead.pieza !== "sin pieza" ? `${FUENTES.instagram} · ${lead.pieza}` : FUENTES[lead.canal]} />
                 {lead.origen.map(([nombre, valor]) => (
                   <Renglon key={nombre} nombre={nombre} valor={valor} />
                 ))}

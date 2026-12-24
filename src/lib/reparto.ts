@@ -1,14 +1,12 @@
-import { CALENDLY } from "@/components/agenda/contenido";
 import { WHATSAPP_EQUIPO, repartir } from "@/components/aplicar/contenido";
-import type { Destino } from "@/components/aplicar/cookie";
 import type { Closer } from "@/components/equipo/contenido";
 
-/** The closer who gets this application: the one whose WhatsApp or calendar the web shows her. */
-export function closerDe(destino: Destino, codigo: string): Closer | null {
-  if (destino === "agenda") {
-    const link = repartir(CALENDLY.map((c) => c.link), codigo);
-    return CALENDLY.find((c) => c.link === link)?.closer ?? null;
-  }
+/**
+ * The closer whose WhatsApp the web shows this person. Calendars are not split here: the USD 500+ one follows the queue
+ * (lib/calendly.ts) and the one for less than USD 500 is fixed (CALENDLY_MENOS_500). Both are decided when the form is
+ * sent, and what she sees on /agenda comes from the same decision (the «calendario» of her cookie).
+ */
+export function closerDelWhatsapp(codigo: string): Closer | null {
   const numero = repartir(WHATSAPP_EQUIPO.map((c) => c.numero), codigo);
   return WHATSAPP_EQUIPO.find((c) => c.numero === numero)?.closer ?? null;
 }

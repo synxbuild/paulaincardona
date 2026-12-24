@@ -3,6 +3,7 @@
 
 import { PREGUNTAS, type Camino, type Temperatura } from "@/components/aplicar/preguntas";
 import type { CompraGuardada, FichaGuardada, Movimiento, Origen, Utm } from "@/lib/panel";
+import { fuenteDe as canalDe, piezaDeInstagram, type Fuente } from "@/lib/fuente";
 import { linkChat } from "@/lib/whatsapp";
 import { queDice } from "./ingreso";
 import { escribirDia, vencimientos } from "./vencimientos";
@@ -76,6 +77,12 @@ export type Lead = {
   /** Respuestas de preguntas que ya no están en el formulario. */
   otras: { pregunta: string; respuesta: string }[];
   fuente: string;
+  /** De dónde vino, en cuatro palabras (lib/fuente.ts): Instagram, webinar, otro link u orgánico. */
+  canal: Fuente;
+  /** De Instagram: la pieza (bio, historias, dm…); «sin pieza» si el link no la traía. */
+  pieza: string;
+  /** Dijo que puede invertir USD 500 o más: va a la cola de calendarios, no a la llamada de Fran. */
+  desde500: boolean;
   /** El link con marca con el que abrió el formulario: «webinar/qr-1». */
   link: string;
   origen: [string, string][];
@@ -107,6 +114,10 @@ export type Lead = {
   respuesta: number | null;
   historial: Hecho[];
 };
+
+/** Las respuestas de inversión que mandan a la agenda del equipo (500 o más), sin importar a dónde vaya hoy quien responde menos. */
+const INVERSION = PREGUNTAS.find((p) => p.id === "inversion");
+const DE_500_O_MAS = INVERSION && INVERSION.tipo !== "abierta" ? INVERSION.opciones.filter((o) => o.camino && o.camino !== "whatsapp").map((o) => o.texto) : [];
 
 /** Ids que solo hace el formulario del regalo: el de venta nunca los guarda. */
 const PREGUNTAS_SOLO_ROADMAP = ["nivel", "area", "deseo", "diciembre"];
@@ -228,6 +239,9 @@ export function armarLead(fichaCruda: FichaGuardada, hoy: string, vigentes: Comp
     preguntas: Object.fromEntries(ficha.respuestas.map((x) => [x.id ?? idDe(x.pregunta), x.pregunta])),
     otras: ficha.respuestas.filter((x) => !PREGUNTAS.some((p) => p.id === (x.id ?? idDe(x.pregunta)))),
     fuente: fuenteDe(origen),
+    canal: canalDe(origen),
+    pieza: piezaDeInstagram(origen),
+    desde500: DE_500_O_MAS.includes(ficha.inversion),
     link: origen?.link ?? "",
     origen: (
       [

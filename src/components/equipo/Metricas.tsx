@@ -4,6 +4,9 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, Copy, Download } from "lucide-react";
 import { PASO_ENVIADA, PREGUNTAS, PREGUNTAS_PROGRAMA, pasoDe } from "@/components/aplicar/preguntas";
+import { DIAS_A_MIRAR } from "@/components/agenda/contenido";
+import type { EstadoCalendario } from "@/lib/calendly";
+import { FUENTES, type Fuente } from "@/lib/fuente";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
 import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, enPesos, leerReserva, type Closer } from "./contenido";
 import { reservaDe, type Lead } from "./lead";
@@ -87,19 +90,24 @@ function porPregunta(embudo: TramoEmbudo[]) {
   });
 }
 
-const VISTAS = { ventas: "Ventas", personas: "Las personas", origen: "De dónde vienen" } as const;
+const VISTAS = { ventas: "Ventas", personas: "Las personas", origen: "De dónde vienen", agenda: "Agenda 500+" } as const;
 type Vista = keyof typeof VISTAS;
 
-/** One question at a time: how much was sold and by whom, who the people are, and where they come from. */
+/** The USD 500+ calendars as the server saw them when the page loaded (lib/calendly.ts), and today in Argentina. */
+export type EstadoCola = { estados: EstadoCalendario[]; activo: number; hoy: string };
+
+/** One question at a time: how much was sold and by whom, who the people are, where they come from and how full the agenda is. */
 export function Metricas({
   leads: todos,
   embudo,
   compras,
+  cola,
 }: {
   leads: Lead[];
   embudo: TramoEmbudo[] | null;
   /** Sales and reservations whose email did not match any application. */
   compras: CompraGuardada[];
+  cola: EstadoCola | null;
 }) {
   const [vista, setVista] = useState<Vista>("ventas");
   const [dia, setDia] = useState("");
@@ -123,7 +131,7 @@ export function Metricas({
             <Download aria-hidden className="h-4 w-4" /> Descargar planilla
           </a>
         </div>
-        <div role="group" aria-label="Qué mirar" className="grid w-full grid-cols-3 gap-1 rounded-lg bg-slate-200/70 p-1 @2xl:mr-auto @2xl:w-auto">
+        <div role="group" aria-label="Qué mirar" className="grid w-full grid-cols-2 gap-1 @md:grid-cols-4 rounded-lg bg-slate-200/70 p-1 @2xl:mr-auto @2xl:w-auto">
           {(Object.entries(VISTAS) as [Vista, string][]).map(([id, nombre]) => (
             <button
               key={id}
@@ -137,7 +145,7 @@ export function Metricas({
           ))}
         </div>
         {/* Links and visits are counted since the first day, for the whole team: there is nothing to filter there. */}
-        {vista !== "origen" && (
+        {vista !== "origen" && vista !== "agenda" && (
           <>
             <label className="min-w-0 flex-1 basis-32 @2xl:flex-none @6xl:w-44">
               <span className="sr-only">Día en que aplicaron</span>
@@ -165,7 +173,9 @@ export function Metricas({
         )}
       </div>
 
-      {vista === "origen" ? (
+      {vista === "agenda" ? (
+        <Agenda leads={todos} cola={cola} />
+      ) : vista === "origen" ? (
         <DeDonde leads={todos} embudo={embudo ?? []} />
       ) : leads.length === 0 && (vista === "personas" || sueltas.length === 0) ? (
         <div className="rounded-xl border border-slate-200 bg-white">
@@ -415,6 +425,7 @@ function DeDonde({ leads, embudo }: { leads: Lead[]; embudo: TramoEmbudo[] }) {
   return (
     <Columnas>
       <>
+        <PorOrigen leads={leads} />
         {entraron > 0 && (
           <Tarjeta titulo="De la visita a la aplicación">
             <Barras
@@ -472,6 +483,93 @@ function DeDonde({ leads, embudo }: { leads: Lead[]; embudo: TramoEmbudo[] }) {
         )}
       </>
     </Columnas>
+  );
+}
+
+/* ---------- By origin (Instagram, webinar, other link, organic) ---------- */
+
+/** The same numbers for a group of leads: how many applied, how much they could invest, who booked, who bought. */
+function filaDeOrigen(suyos: Lead[]): ReactNode[] {
+  const compraron = cuantos(suyos, compro);
+  return [suyos.length, cuantos(suyos, (l) => !l.desde500), cuantos(suyos, (l) => l.desde500), cuantos(suyos, agendo), compraron, parte(compraron, suyos.length)];
+}
+
+const COLUMNAS_ORIGEN = ["Aplicaciones", "Menos de 500", "500 o más", "Llamadas agendadas", "Ventas", "Conversión"];
+
+function PorOrigen({ leads }: { leads: Lead[] }) {
+  const canales = (Object.keys(FUENTES) as Fuente[]).map((id) => ({ id, suyos: leads.filter((l) => l.canal === id) }));
+  const piezas = contar(leads.filter((l) => l.canal === "instagram"), (l) => l.pieza).map(({ nombre }) => ({ nombre, suyos: leads.filter((l) => l.canal === "instagram" && l.pieza === nombre) }));
+  if (leads.length === 0) return null;
+  return (
+    <>
+      <Tarjeta titulo="Por origen" nota="Conversión: de cada 100 que aplicaron, cuántos compraron. «Llamadas agendadas» es quien reservó horario en Calendly.">
+        <Tabla columnas={["Origen", ...COLUMNAS_ORIGEN]}>
+          {canales.map(({ id, suyos }) => (
+            <Fila key={id} titulo={FUENTES[id]} valores={filaDeOrigen(suyos)} />
+          ))}
+        </Tabla>
+      </Tarjeta>
+      {piezas.length > 0 && (
+        <Tarjeta titulo="Instagram por pieza" nota="Bio, historias, mensajes directos… según el link que pusieron (/ir/instagram/…).">
+          <Tabla columnas={["Pieza", ...COLUMNAS_ORIGEN]}>
+            {piezas.map(({ nombre, suyos }) => (
+              <Fila key={nombre} titulo={nombre} valores={filaDeOrigen(suyos)} />
+            ))}
+          </Tabla>
+        </Tarjeta>
+      )}
+    </>
+  );
+}
+
+/* ---------- Agenda of USD 500 or more ---------- */
+
+function Agenda({ leads, cola }: { leads: Lead[]; cola: EstadoCola | null }) {
+  if (!cola || cola.estados.length === 0)
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white">
+        <Vacio titulo="No hay calendarios en la cola" texto="Cuando se carguen en la web, acá se ve cuál está lleno y cuál recibe a la gente." />
+      </div>
+    );
+  const { estados, activo, hoy } = cola;
+  const todosLlenos = estados.every((e) => e.libres === 0);
+  return (
+    <div className="space-y-6">
+      <Tarjeta
+        titulo="Calendarios de 500 o más"
+        nota={`Cada persona va al primero de la lista que todavía tiene horarios en los próximos ${DIAS_A_MIRAR} días. Cuando se llena, pasa al siguiente. Se actualiza cada unos minutos.`}
+      >
+        <ol className="-my-1 divide-y divide-slate-100">
+          {estados.map((e, i) => {
+            const suyos = leads.filter((l) => l.desde500 && l.asignada === e.closer);
+            return (
+              <li key={e.closer} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+                <span className="w-6 shrink-0 text-lg font-semibold tabular-nums text-slate-400">{i + 1}</span>
+                <span className="min-w-0 grow">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Avatar closer={e.closer} conNombre />
+                    {i === activo && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">Activo ahora</span>}
+                    {e.libres === 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-900">Llena</span>}
+                  </span>
+                  <span className="mt-1 block text-sm text-slate-600">
+                    {e.sinClave
+                      ? "Sin clave: no se puede ver si está llena"
+                      : e.libres === null
+                        ? "No se pudo consultar Calendly: se la toma como libre"
+                        : `${NUMERO.format(e.libres)} ${e.libres === 1 ? "horario libre" : "horarios libres"} en los próximos ${DIAS_A_MIRAR} días`}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right text-sm text-slate-600">
+                  <strong className="font-semibold text-slate-900 tabular-nums">{cuantos(suyos, (l) => l.dia === hoy)}</strong> aplicaciones hoy ·{" "}
+                  <strong className="font-semibold text-slate-900 tabular-nums">{cuantos(suyos, (l) => l.minutos < 7 * 1440)}</strong> en 7 días
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        {todosLlenos && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Todos están llenos: las personas nuevas van al último de la lista.</p>}
+      </Tarjeta>
+    </div>
   );
 }
 
