@@ -10,6 +10,8 @@ import { FUENTES, type Fuente } from "@/lib/fuente";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
 import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, enPesos, leerReserva, type Closer } from "./contenido";
 import { reservaDe, type Lead } from "./lead";
+import { CopiarReporte } from "./CopiarReporte";
+import { agendo, compro, vendido } from "./etapas";
 import { closerDelPerfil, usePerfil } from "./perfil";
 import { ALTO, Avatar, BOTON_CLARO, CAMPO, Vacio } from "./piezas";
 
@@ -17,10 +19,7 @@ const DIA = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", 
 const NUMERO = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 
 const sinAtender = (l: Lead) => l.estado === "nueva";
-const agendo = (l: Lead) => Boolean(l.pasos.agendo) || l.estado === "agendada" || l.estado === "ausente";
-const compro = (l: Lead) => l.estado === "compro";
 const cuantos = (leads: Lead[], cumple: (lead: Lead) => boolean) => leads.filter(cumple).length;
-const vendido = (leads: Lead[]) => leads.filter(compro).reduce((suma, l) => suma + (l.venta ?? 0), 0);
 const dolares = (monto: number) => `USD ${NUMERO.format(monto)}`;
 /** «Menos de 1 %» is not the same as nobody. */
 const parte = (n: number, total: number) => {
@@ -102,12 +101,15 @@ export function Metricas({
   embudo,
   compras,
   cola,
+  hoy,
 }: {
   leads: Lead[];
   embudo: TramoEmbudo[] | null;
   /** Sales and reservations whose email did not match any application. */
   compras: CompraGuardada[];
   cola: EstadoCola | null;
+  /** Today in Argentina, «2026-12-24». */
+  hoy: string;
 }) {
   const [vista, setVista] = useState<Vista>("ventas");
   const [dia, setDia] = useState("");
@@ -176,7 +178,7 @@ export function Metricas({
       {vista === "agenda" ? (
         <Agenda leads={todos} cola={cola} />
       ) : vista === "origen" ? (
-        <DeDonde leads={todos} embudo={embudo ?? []} />
+        <DeDonde leads={todos} embudo={embudo ?? []} hoy={hoy} />
       ) : leads.length === 0 && (vista === "personas" || sueltas.length === 0) ? (
         <div className="rounded-xl border border-slate-200 bg-white">
           <Vacio titulo="Sin leads para mostrar" texto="Cuando entren las aplicaciones, acá se arma todo solo." />
@@ -409,7 +411,7 @@ function Pregunta({ pregunta, filas, total }: { pregunta: string; filas: Renglon
 
 /* ---------- Where they come from, and where they leave ---------- */
 
-function DeDonde({ leads, embudo }: { leads: Lead[]; embudo: TramoEmbudo[] }) {
+function DeDonde({ leads, embudo, hoy }: { leads: Lead[]; embudo: TramoEmbudo[]; hoy: string }) {
   const links = [...new Set(embudo.map((e) => e.link))]
     .map((link) => ({ link, visitas: embudo.filter((e) => e.link === link), suyos: leads.filter((l) => l.link === link) }))
     .sort((a, b) => llegaron(b.visitas, 0) - llegaron(a.visitas, 0));
@@ -428,7 +430,7 @@ function DeDonde({ leads, embudo }: { leads: Lead[]; embudo: TramoEmbudo[] }) {
   return (
     <Columnas>
       <>
-        <PorOrigen leads={leads} />
+        <PorOrigen leads={leads} hoy={hoy} />
         {entraron > 0 && (
           <Tarjeta titulo="De la visita a la aplicación">
             <Barras
@@ -499,7 +501,7 @@ function filaDeOrigen(suyos: Lead[]): ReactNode[] {
 
 const COLUMNAS_ORIGEN = ["Aplicaciones", "Menos de 500", "500 o más", "Llamadas agendadas", "Ventas", "Conversión"];
 
-function PorOrigen({ leads }: { leads: Lead[] }) {
+function PorOrigen({ leads, hoy }: { leads: Lead[]; hoy: string }) {
   const canales = (Object.keys(FUENTES) as Fuente[]).map((id) => ({ id, suyos: leads.filter((l) => l.canal === id) }));
   const piezas = contar(leads.filter((l) => l.canal === "instagram"), (l) => l.pieza).map(({ nombre }) => ({ nombre, suyos: leads.filter((l) => l.canal === "instagram" && l.pieza === nombre) }));
   if (leads.length === 0) return null;
@@ -511,6 +513,9 @@ function PorOrigen({ leads }: { leads: Lead[] }) {
             <Fila key={id} titulo={FUENTES[id]} valores={filaDeOrigen(suyos)} />
           ))}
         </Tabla>
+      </Tarjeta>
+      <Tarjeta titulo="Reporte de Instagram" nota="Texto listo para pegar en WhatsApp: quiénes aplicaron, agendaron y compraron desde Instagram, por día de aplicación.">
+        <CopiarReporte leads={leads} hoy={hoy} />
       </Tarjeta>
       {piezas.length > 0 && (
         <Tarjeta titulo="Instagram por pieza" nota="Bio, historias, mensajes directos… según el link que pusieron (/ir/instagram/…).">
