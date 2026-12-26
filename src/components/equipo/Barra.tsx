@@ -17,6 +17,9 @@ const PAGINAS = [
   { href: "/equipo/roadmaps", nombre: "Roadmaps", Icono: Mapa },
 ] as const;
 
+/** «Leads» is the root of the panel; the others also cover their sub-sections. */
+const esta = (ruta: string, href: string) => ruta === href || (href !== "/equipo" && ruta.startsWith(`${href}/`));
+
 /** New leads show up by themselves while the panel is on screen, or behind other tabs if notices are on. */
 const CADA_MS = 45_000;
 
@@ -37,7 +40,7 @@ export function Barra({ sinAtender }: { sinAtender: SinAtender[] | null }) {
   const mio = closerDelPerfil(perfil);
   const [actualizando, actualizar] = useTransition();
   const cuantos = (sinAtender ?? []).filter((l) => leToca(l, mio)).length;
-  const pagina = PAGINAS.find((p) => p.href === ruta)?.nombre ?? "Panel";
+  const pagina = ruta === "/equipo/roadmaps/metricas" ? "Métricas del roadmap" : (PAGINAS.find((p) => esta(ruta, p.href))?.nombre ?? "Panel");
 
   useEffect(() => {
     const traer = () => {
@@ -70,7 +73,7 @@ export function Barra({ sinAtender }: { sinAtender: SinAtender[] | null }) {
           <Link
             key={href}
             href={href}
-            aria-current={ruta === href ? "page" : undefined}
+            aria-current={esta(ruta, href) ? "page" : undefined}
             className={`${OPCION} aria-[current=page]:bg-slate-100 aria-[current=page]:text-slate-900`}
           >
             <Icono aria-hidden className="h-4 w-4 shrink-0 max-sm:hidden" />

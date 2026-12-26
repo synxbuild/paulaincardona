@@ -7,8 +7,9 @@ import { PREGUNTAS_ROADMAP } from "@/components/aplicar/preguntas";
 import { leerMailerLite, reenviarDesdePanel, type EstadoMailerLite } from "@/app/equipo/roadmaps/acciones";
 import { Copiar, Practica } from "./FichaLead";
 import type { Lead } from "./lead";
+import { PestanasRoadmap } from "./PestanasRoadmap";
 import { ALTO, Avatar, BOTON, BOTON_CLARO, CAMPO, Seccion, Vacio } from "./piezas";
-import { ESTADOS_ROADMAP, FILTROS_ROADMAP, abrio, contar, enFiltro, estadoDe, fallo, motivoDelFallo, perfilDe, type Conversion, type EstadoRoadmap, type FiltroRoadmap } from "./entrega-roadmap";
+import { ESTADOS_ROADMAP, FILTROS_ROADMAP, abrio, enFiltro, estadoDe, fallo, motivoDelFallo, perfilDe, type Conversion, type EstadoRoadmap, type FiltroRoadmap } from "./entrega-roadmap";
 
 /** Without asking the server again: the request is already here. */
 const abrirPedido = (id: string) => window.history.pushState(null, "", `/equipo/roadmaps?pedido=${id}`);
@@ -34,51 +35,11 @@ export function Roadmaps({ pedidos, conversiones, completo }: { pedidos: Lead[];
   const [texto, setTexto] = useState("");
   const palabras = plano(useDeferredValue(texto)).split(/\s+/).filter(Boolean);
   const visibles = pedidos.filter((l) => enFiltro(l, filtro, conversiones[l.id]) && coincide(l, palabras));
-  const cuentas = contar(pedidos, conversiones);
-  const porcentaje = (n: number) => (cuentas.pedidos > 0 ? `${Math.round((n / cuentas.pedidos) * 100)} %` : "");
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className={`shrink-0 border-b border-slate-200 bg-white ${abierto ? "max-lg:hidden" : ""}`}>
-      <dl className="grid grid-cols-4 sm:grid-cols-8">
-        {(
-          [
-            // The first five add up: every request is in exactly one of the four after «Pedidos».
-            ["Pedidos", cuentas.pedidos, ""],
-            ["Lo abrieron", cuentas.abrieron, "Abrirlo prueba que el mail llegó"],
-            ["Enviado, sin abrir", cuentas.enviados, "MailerLite recibió el envío y todavía no lo abrió"],
-            ["Sin registro", cuentas.sinRegistro, "Pedidos de antes del 23/12, cuando no se anotaba el envío. Mirá «En MailerLite» en la ficha"],
-            ["Fallaron", cuentas.fallaron, "El mail no salió o no se pudo armar el link"],
-            ["Leyeron 50 %+", cuentas.leyeron, ""],
-            ["Terminaron", cuentas.terminaron, ""],
-            ["Practican", cuentas.practican, ""],
-          ] as const
-        ).map(([nombre, cuantos, ayuda], i) => (
-          <div key={nombre} title={ayuda || undefined} className={`px-1 py-2 text-center sm:px-3 ${i === 5 ? "sm:border-l sm:border-slate-200" : ""}`}>
-            <dd className="text-lg font-semibold leading-tight tabular-nums text-slate-900">{cuantos}</dd>
-            <dt className="text-[11px] leading-tight text-slate-600 sm:text-xs">{nombre}</dt>
-          </div>
-        ))}
-      </dl>
-      {/* After the roadmap: what she did next. Not part of the sum above; each is a share of the requests. */}
-      <dl className="grid grid-cols-4 border-t border-slate-100 bg-slate-50/70 sm:grid-cols-8">
-        <dt className="col-span-4 px-3 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:self-center sm:pt-0">Después del roadmap</dt>
-        {(
-          [
-            ["Tocaron aplicar", cuentas.tocaron, "Tocaron «Quiero aplicar» al final de su roadmap. Se anota desde el 23/12; también cuenta a quien aplicó por ese link"],
-            ["WhatsApp", cuentas.whatsapp, "Abrieron WhatsApp desde su roadmap"],
-            ["Aplicaron", cuentas.aplicaron, "Aplicaron al programa después de pedir el roadmap, con el mismo mail"],
-            ["Compraron", cuentas.compraron, "Pagaron el programa (Whop o a mano), con el lead que aplicó o con este mismo pedido"],
-          ] as const
-        ).map(([nombre, cuantos, ayuda]) => (
-          <div key={nombre} title={ayuda} className="px-1 pb-2 pt-1 text-center sm:px-3">
-            <dd className="text-lg font-semibold leading-tight tabular-nums text-slate-900">
-              {cuantos} <span className="text-[11px] font-normal text-slate-500">{porcentaje(cuantos)}</span>
-            </dd>
-            <dt className="text-[11px] leading-tight text-slate-600 sm:text-xs">{nombre}</dt>
-          </div>
-        ))}
-      </dl>
+      <div className={`shrink-0 border-b border-slate-200 bg-white p-3 ${abierto ? "max-lg:hidden" : ""}`}>
+        <PestanasRoadmap activa="pedidos" />
       </div>
 
       <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[24rem_minmax(0,1fr)]">

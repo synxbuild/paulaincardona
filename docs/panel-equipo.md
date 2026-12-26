@@ -160,15 +160,21 @@ y nadie lo corta solo. Esa sección, debajo de la lista de **Ingresos** (o arrib
 compró el 777 o el 1997. Los que terminan en 7 días o ya terminaron dicen «Cortar en Tiendup»: se saca el acceso allá y se toca
 **Ya lo corté** (hay **Deshacer** en «Ya cortados»). La fecha también está en la ficha.
 
-**Roadmaps.** Todos los pedidos del regalo (`/aplicar-roadmap`), del más nuevo al más viejo, con contadores arriba (pedidos, mail
-enviado, abrieron, leyeron 50 % o más, terminaron, practican). Cada uno dice en qué punto está: **Falló el envío** (con el motivo
+**Roadmaps.** Tiene dos pestañas: **Pedidos** y **Métricas** (`/equipo/roadmaps/metricas`). **Pedidos** son todos los del regalo
+(`/aplicar-roadmap`), del más nuevo al más viejo. Cada uno dice en qué punto está: **Falló el envío** (con el motivo
 que dio MailerLite, o sin link), **Sin registro del envío** (pedidos de antes de que se anotara), **Enviado, sin abrir**, **Lo abrió**,
 **Lo terminó** o **Practica**; abrirlo prueba que el mail llegó. Al tocar uno se ven sus 7 respuestas, la línea de tiempo (mail, reenvíos,
 lectura, práctica) y, consultado en el momento, lo que MailerLite sabe de ese mail (estado, enviados, aperturas, clics). Se puede ver
 el roadmap, copiar el link y **Reenviar roadmap** (MailerLite lo manda como mucho una vez cada 24 horas por persona). El envío se anota
 desde que se publicó esto, como movimientos `mail` y `reenvio` del lead: no hace falta tocar Supabase.
 
-**Conversión del roadmap.** Debajo de los contadores de entrega, «Después del roadmap» cuenta, con el % de los pedidos: **Tocaron aplicar**
+**Métricas del roadmap.** Cinco cifras (pedidos, mail enviado (confirmado), abiertos, aplicaron, compraron), los pedidos por día (últimos 30
+días, o todo agrupado por semana), la entrega del mail (lo abrieron + enviado sin abrir + sin registro + fallaron = pedidos), el
+embudo de lectura (lo abrieron, leyeron 50 % o más, terminaron, practican) y el perfil (área y nivel) de quienes lo piden. «Mail enviado
+(confirmado)» son los abiertos más los enviados sin abrir; los pedidos sin registro del envío (de antes del 23/12) no entran y se
+anotan aparte debajo de la cifra. «Practican» puede superar a «Terminaron»: se puede practicar sin terminar de leer.
+
+**Conversión del roadmap.** En Métricas, «Después del roadmap» cuenta, con el % de los pedidos: **Tocaron aplicar**
 (el botón «Quiero aplicar» del final del roadmap; movimiento `aplicar`, uno por día, anotado desde el 23/12/2026, así que los clics
 anteriores no figuran), **WhatsApp** (abrieron WhatsApp desde el roadmap: movimiento `whatsapp` con detalle `roadmap`), **Aplicaron** y
 **Compraron**. Aplicó = hay un lead del programa con el mismo mail, el más viejo posterior al pedido (o, si no hay, uno cuyo origen trae
