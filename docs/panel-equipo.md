@@ -94,7 +94,8 @@ el equipo de Paula: no pegarlo en una IA ni reenviarlo. Por eso no va en **Copia
 | No avanza | Con **Cerrar lead** se elige el motivo: así se ve por qué se pierden |
 
 **Cerrar lead.** Cuando la conversación termina, el closer toca **Cerrar lead** y elige:
-- **Vendido:** qué ticket compró y cuánto pagó. El monto viene puesto y se puede cambiar, por un descuento o un upgrade.
+- **Vendido:** qué ticket compró y a qué precio. El precio viene puesto y se puede cambiar, por un descuento o un upgrade. Si no hay
+  un pago del ticket, también pregunta **cuánto pagó**: eso es lo que cuenta como cobrado.
 - **No avanza:** por qué.
 
 Arriba de la ficha queda el resultado y si Whop confirmó el pago. Si la persona pagó con otro mail, en esa misma ventana
@@ -104,16 +105,31 @@ dos veces. Quien sube de ticket cuenta como una sola venta: el último ticket, c
 **Reservas.** Quien paga una de las dos reservas de Whop (50.000 o 100.000 pesos) con el mail de su aplicación pasa sola a
 «Falta que pague», y su ficha muestra cuánto reservó. Whop no sabe para qué ticket es: lo elige el closer en
 **Para qué ticket es**, que se guarda solo y se puede cambiar. Cuando después paga el ticket en Whop, el lead pasa a «Compró»
-y el monto suma la reserva, en dólares. Si el resto se paga por fuera de Whop, se anota con **Cerrar lead**.
+y el monto suma la reserva, en dólares. Si el resto se paga por fuera de Whop, se carga en **Ingresos**: así cuenta como cobrado.
 
 Todas están en la pestaña **Reservaron**. Al final de esa lista aparecen las que no coinciden con ningún lead, porque
 pagaron con otro mail o no completaron el formulario. Se unen desde la ficha, igual que una venta: **Cerrar lead** y
-**¿Pagó en Whop con otro mail?**. En **Métricas** las reservas van aparte, en pesos, y no se suman a lo vendido.
+**¿Pagó en Whop con otro mail?**. En **Métricas** las reservas van aparte y no se suman a la facturación.
+
+**Plata.** Métricas muestra tres cifras, en dólares:
+
+| Cifra | Qué suma |
+|---|---|
+| Facturación | El precio de cada venta, esté o no pagada entera. Los pagos de ticket sin ficha cuentan una vez por mail, al precio de lista |
+| Cash collect | Todo lo que entró: cada pago vigente (cuotas y reservas incluidas). Una venta cerrada a mano sin ningún pago cargado cuenta por lo que se anotó en **Cuánto pagó** |
+| Reservas | Lo que entró de reservas de quien todavía no compró |
+
+El **precio de la venta** se cambia en la ficha (o con **Cerrar lead**). Vacío, vale el de lista del ticket. Un «Compró» sin monto,
+precio ni pago de ticket (por ejemplo, con su único pago anulado) no suma hasta completarlo. Los pagos nunca lo
+pisan. La ficha muestra al lado lo **cobrado** y lo que **falta**. **Falta completar**, debajo de las cifras, lista a quienes
+todavía deben: reservas abiertas y ventas cobradas a medias (cuotas, pago parcial o un descuento sin anotar como precio).
+Para que el precio se guarde hay que volver a correr `supabase/aplicaciones.sql`: hasta entonces **Cerrar lead** guarda todo lo
+demás y la ficha avisa que falta.
 
 Cada cambio queda en el historial con su fecha. Como la clave es una sola, no dice quién lo hizo.
 
 **Métricas.** Tres vistas, una pregunta cada una:
-- **Ventas:** cuánto se vendió y de qué ticket, quiénes compraron (al tocar un nombre se abre su ficha), cuántos aplicaron,
+- **Ventas:** facturación, cash collect y reservas, quién falta completar, qué ticket se vendió, quiénes compraron (al tocar un nombre se abre su ficha), cuántos aplicaron,
   agendaron y compraron, y cómo viene cada closer. Se filtra por día y por closer. En la lista de leads, los mismos están en
   la pestaña **Compraron**.
 - **Las personas:** lo que más se repite en cada respuesta. Al tocar una pregunta se ven todas las opciones. Abajo, lo

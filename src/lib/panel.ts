@@ -66,6 +66,8 @@ export type Seguimiento = {
   proximo: string | null;
   motivo: Motivo | null;
   venta: number | null;
+  /** Agreed sale price in USD. Null: the list price of her ticket. Missing until the column is added. */
+  precio?: number | null;
 };
 
 export type FichaGuardada = Ficha & Seguimiento & { movimientos: Movimiento[] };
@@ -100,8 +102,8 @@ export type IngresoGuardado = CompraGuardada & { anulada: string | null };
 export const TOPE = 1000;
 
 const ESPERA_MS = 6000;
-const COLUMNAS =
-  "id,fecha,codigo,nombre,email,telefono,pais,trato,camino,temperatura,puntos,maximo,perfil,inversion,compradora,respuestas,roadmap_url,asignada,origen,estado,proximo,motivo,venta,movimientos(tipo,detalle,fecha,quien)";
+/** «*» keeps working before the migration, when «precio» is not there yet. */
+const COLUMNAS = "*,movimientos(tipo,detalle,fecha,quien)";
 
 /** Postgres code of a row that was already saved: not a failure. */
 const YA_ESTABA = "23505";
@@ -168,14 +170,36 @@ export async function leerLinkRoadmap(id: string): Promise<string | null> {
  * True only if that lead exists and was updated.
  */
 export async function actualizarFicha(id: string, cambios: Partial<Seguimiento>, si?: Estado[]): Promise<boolean> {
+  return (await parchearFicha(id, cambios, si)) === "bien";
+}
+
+/** «sin-migrar»: the table has no «precio» column yet. «sin-precio»: saved, all but the price, for that reason. */
+export type ResultadoFicha = "bien" | "sin-precio" | "sin-migrar" | "fallo";
+
+async function parchearFicha(id: string, cambios: Partial<Seguimiento>, si?: Estado[]): Promise<ResultadoFicha> {
   const filtro = si ? `&estado=in.(${si.join(",")})` : "";
-  const { respuesta } = await pedir(`aplicaciones?id=eq.${encodeURIComponent(id)}${filtro}&select=id`, {
+  const { respuesta, codigo } = await pedir(`aplicaciones?id=eq.${encodeURIComponent(id)}${filtro}&select=id`, {
     method: "PATCH",
     headers: { Prefer: "return=representation" },
     body: JSON.stringify({ ...cambios, actualizada: new Date().toISOString() }),
   });
+  if (codigo && SIN_COLUMNA.includes(codigo)) return "sin-migrar";
   const filas: unknown = await respuesta?.json().catch(() => null);
-  return Array.isArray(filas) && filas.length === 1;
+  return Array.isArray(filas) && filas.length === 1 ? "bien" : "fallo";
+}
+
+/**
+ * The same, for what the team changes by hand. Before the migration the price is left out and the rest is saved,
+ * so closing a lead keeps working, and «sin-precio» says so if there was one. «sin-migrar»: it was all there was.
+ */
+export async function guardarCambios(id: string, cambios: Partial<Seguimiento>): Promise<ResultadoFicha> {
+  const resultado = await parchearFicha(id, cambios);
+  if (resultado !== "sin-migrar") return resultado;
+  const resto = { ...cambios };
+  delete resto.precio;
+  if (Object.keys(resto).length === 0) return "sin-migrar";
+  const sinEl = await parchearFicha(id, resto);
+  return sinEl === "bien" && cambios.precio != null ? "sin-precio" : sinEl;
 }
 
 // ---------- History ----------

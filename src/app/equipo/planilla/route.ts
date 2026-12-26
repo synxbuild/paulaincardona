@@ -1,7 +1,11 @@
 import { CAMINOS, CLOSERS, ESTADOS, MOTIVOS, TEMPERATURAS, TICKETS } from "@/components/equipo/contenido";
+import { cobradoDe, faltaDe, precioDe } from "@/components/equipo/dinero";
 import { armarLead, type Lead } from "@/components/equipo/lead";
 import { hoy, leerCompras, leerFichas } from "@/lib/panel";
 import { haySesion } from "@/lib/panel-sesion";
+
+/** The money columns only say something for who bought, reserved or paid. */
+const conPlata = (l: Lead) => l.estado === "compro" || l.estado === "pago" || l.pagado !== null;
 
 const COLUMNAS: [string, (lead: Lead) => string | number | null][] = [
   ["Fecha", (l) => l.cuando],
@@ -40,6 +44,9 @@ const COLUMNAS: [string, (lead: Lead) => string | number | null][] = [
   ["Abrió su roadmap", (l) => l.pasos.roadmap],
   ["Leyó %", (l) => l.pasos.leido],
   ["Terminó el roadmap", (l) => l.pasos.termino],
+  ["Precio USD", (l) => (conPlata(l) ? precioDe(l) : null)],
+  ["Cobrado USD", (l) => (conPlata(l) ? cobradoDe(l) : null)],
+  ["Falta USD", (l) => (conPlata(l) ? faltaDe(l) : null)],
 ];
 
 /** One cell. People write these texts: a leading «=» would run as a formula in Excel. Phones keep their «+». */

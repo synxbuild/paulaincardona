@@ -9,7 +9,8 @@ import type { EstadoCalendario } from "@/lib/calendly";
 import { FUENTES, type Fuente } from "@/lib/fuente";
 import type { CompraGuardada, TramoEmbudo } from "@/lib/panel";
 import { CLOSERS, MOTIVOS, TEMPERATURAS, TICKETS, enPesos, leerReserva, type Closer } from "./contenido";
-import { reservaDe, type Lead } from "./lead";
+import { cuentas, type Deuda } from "./dinero";
+import type { Lead } from "./lead";
 import { CopiarReporte } from "./CopiarReporte";
 import { agendo, compro, vendido } from "./etapas";
 import { closerDelPerfil, usePerfil } from "./perfil";
@@ -197,14 +198,12 @@ export function Metricas({
 function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuardada[] }) {
   // A reservation is not a sale yet: it is counted apart.
   const sueltas = pagos.filter((c) => !leerReserva(c.nivel));
-  const reservas = [...leads.flatMap((l) => l.reservas), ...pagos.flatMap((c) => reservaDe(c) ?? [])];
   const total = leads.length;
   // People, not payments: whoever pays in two parts bought once.
   const sinFicha = new Set(sueltas.map((c) => c.email)).size;
   const compradores = leads.filter(compro);
   const compraron = compradores.length + sinFicha;
-  const conMonto = cuantos(leads, (l) => compro(l) && Boolean(l.venta)) + new Set(sueltas.flatMap((c) => (c.monto === null ? [] : c.email))).size;
-  const plata = vendido(leads) + sueltas.reduce((suma, c) => suma + Number(c.monto ?? 0), 0);
+  const { facturacion, ventas, cobrado, reservas, deben } = cuentas(leads, pagos);
   const responden = demora(leads);
   const motivos = contar(leads, (l) => (l.motivo ? MOTIVOS[l.motivo] : undefined));
   const equipo = ([...Object.keys(CLOSERS), null] as (Closer | null)[])
@@ -213,22 +212,27 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
 
   return (
     <>
-      <section className="grid rounded-xl border border-slate-200 bg-white @2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="border-b border-slate-200 p-5 @2xl:border-b-0 @2xl:border-r @2xl:p-6">
-          <h2 className="text-sm text-slate-600">Vendido</h2>
-          <p className="mt-1 text-4xl font-semibold tracking-tight">{dolares(plata)}</p>
-          <p className="mt-2 text-sm text-slate-600">
+      <section className="rounded-xl border border-slate-200 bg-white">
+        <div className="grid divide-y divide-slate-200 @2xl:grid-cols-3 @2xl:divide-x @2xl:divide-y-0">
+          <Cifra titulo="Facturación" monto={facturacion}>
             {compraron === 0 ? "Todavía sin ventas" : `${compraron} ${compraron === 1 ? "persona compró" : "personas compraron"}`}
             {sinFicha > 0 && `, ${sinFicha} sin haber aplicado`}
-            {conMonto > 0 && ` · ${dolares(plata / conMonto)} en promedio`}
-          </p>
-          {responden && (
-            <p className="mt-6 text-sm text-slate-600">
-              El equipo tarda <strong className="font-semibold text-slate-900">{responden}</strong> en responder
-            </p>
-          )}
+            {ventas > 0 && facturacion > 0 && ` · ${dolares(facturacion / ventas)} en promedio`}
+          </Cifra>
+          <Cifra titulo="Cash collect" monto={cobrado}>
+            Lo que ya entró, con cuotas y reservas
+          </Cifra>
+          <Cifra titulo="Reservas" monto={reservas.monto}>
+            {reservas.personas === 0
+              ? "Ninguna por completar"
+              : `${reservas.personas} ${reservas.personas === 1 ? "persona reservó" : "personas reservaron"} · ${enPesos(reservas.pesos)}`}
+          </Cifra>
         </div>
-        <div className="p-5 @2xl:p-6">
+        {deben.length > 0 && <FaltaCompletar deben={deben} />}
+      </section>
+
+      <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 @2xl:p-6">
+        <div>
           <h2 className="sr-only">De la aplicación a la venta</h2>
           <Barras
             total={total}
@@ -240,12 +244,17 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
             ]}
           />
         </div>
+        {responden && (
+          <p className="text-sm text-slate-600">
+            El equipo tarda <strong className="font-semibold text-slate-900">{responden}</strong> en responder
+          </p>
+        )}
       </section>
 
       <Columnas>
         <>
           {compradores.length > 0 && (
-            <Tarjeta titulo="Quiénes compraron" nota="Tocá un nombre para abrir su ficha.">
+            <Tarjeta titulo="Quiénes compraron" nota="Con lo cobrado a cada persona. Tocá un nombre para abrir su ficha.">
               {/* Grows with every sale: past ~7 rows it scrolls inside the card. The padding gives back the room the rows' -mx-2 hover needs. */}
               <div className="-mx-2 -my-1 max-h-96 overflow-y-auto overscroll-contain px-2">
                 <ul className="divide-y divide-slate-100">
@@ -282,9 +291,10 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
         <>
           {equipo.length > 0 && (
             <Tarjeta titulo="El equipo">
-              <Tabla columnas={["Closer", "Leads", "Sin atender", "Agendaron", "Compraron", "Vendido"]}>
+              <Tabla columnas={["Closer", "Leads", "Sin atender", "Agendaron", "Compraron", "Facturación", "Cash collect"]}>
                 {equipo.map(({ id, suyos }) => {
                   const faltan = cuantos(suyos, sinAtender);
+                  const suyas = cuentas(suyos, []);
                   return (
                     <Fila
                       key={id ?? "nadie"}
@@ -300,7 +310,8 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
                         ),
                         cuantos(suyos, agendo),
                         cuantos(suyos, compro),
-                        dolares(vendido(suyos)),
+                        dolares(suyas.facturacion),
+                        dolares(suyas.cobrado),
                       ]}
                     />
                   );
@@ -311,7 +322,7 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
 
           {compraron > 0 && (
             <Tarjeta titulo="Qué se vendió">
-              <Tabla columnas={["Ticket", "Ventas", "Total"]}>
+              <Tabla columnas={["Ticket", "Ventas", "Cobrado"]}>
                 {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin ticket anotado"]].map(([id, nombre]) => {
                   const suyos = leads.filter((l) => compro(l) && l.ticket === id);
                   const deWhop = sueltas.filter((c) => c.nivel === id);
@@ -319,17 +330,6 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
                   // «Without a ticket» only shows up when there is something to fix.
                   if (ventas === 0 && id === null) return null;
                   return <Fila key={nombre} titulo={nombre} valores={[ventas, dolares(vendido(suyos) + deWhop.reduce((suma, c) => suma + Number(c.monto ?? 0), 0))]} />;
-                })}
-              </Tabla>
-            </Tarjeta>
-          )}
-
-          {reservas.length > 0 && (
-            <Tarjeta titulo="Reservas" nota="Lo que pagaron para guardar su lugar, en pesos argentinos. No se suma a «Vendido» hasta que la compra se completa.">
-              <Tabla columnas={["Para qué ticket", "Reservas", "Pagaron"]}>
-                {[...Object.entries(TICKETS).map(([id, { nombre }]) => [id, nombre]), [null, "Sin definir"]].map(([id, nombre]) => {
-                  const suyas = reservas.filter((r) => r.ticket === id);
-                  return suyas.length > 0 && <Fila key={nombre} titulo={nombre} valores={[suyas.length, enPesos(suyas.reduce((suma, r) => suma + r.pesos, 0))]} />;
                 })}
               </Tabla>
             </Tarjeta>
@@ -343,6 +343,75 @@ function Ventas({ leads, sueltas: pagos }: { leads: Lead[]; sueltas: CompraGuard
         </>
       </Columnas>
     </>
+  );
+}
+
+function Cifra({ titulo, monto, children }: { titulo: string; monto: number; children: ReactNode }) {
+  return (
+    <div className="min-w-0 p-5 @2xl:p-6">
+      <h2 className="text-sm text-slate-600">{titulo}</h2>
+      <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums @5xl:text-4xl">{dolares(monto)}</p>
+      <p className="mt-2 text-sm text-slate-600">{children}</p>
+    </div>
+  );
+}
+
+/** Columns of «Falta completar» where there is room; below that each person takes two lines. */
+const COLUMNAS_DEUDA = "@3xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_6rem_6rem_6rem]";
+
+/** Closed until tapped: everyone who still owes, the biggest debt first. */
+function FaltaCompletar({ deben }: { deben: Deuda[] }) {
+  const fila = `grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-5 py-2.5 @2xl:px-6 ${COLUMNAS_DEUDA}`;
+  return (
+    <details className="group border-t border-slate-200">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-5 text-sm font-medium text-blue-700 hover:bg-slate-50 @2xl:px-6 [&::-webkit-details-marker]:hidden">
+        Falta completar: {deben.length} {deben.length === 1 ? "persona" : "personas"}
+        <ChevronDown aria-hidden className="h-4 w-4 transition-transform group-open:rotate-180" />
+      </summary>
+      <div aria-hidden className={`hidden gap-x-4 border-t border-slate-100 px-6 py-2 text-sm text-slate-600 @3xl:grid ${COLUMNAS_DEUDA}`}>
+        <span>Nombre</span>
+        <span>Closer</span>
+        <span>Ticket</span>
+        <span className="text-right">Precio</span>
+        <span className="text-right">Cobrado</span>
+        <span className="text-right">Falta</span>
+      </div>
+      <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto overscroll-contain border-t border-slate-100 text-sm">
+        {deben.map(({ clave, lead, nombre, ticket, precio, cobrado, falta }) => {
+          const closer = lead?.asignada ? CLOSERS[lead.asignada] : lead ? "Sin asignar" : "Sin ficha";
+          const que = ticket ? TICKETS[ticket].nombre : "Sin ticket";
+          const debe = falta === null ? "Sin ticket" : dolares(falta);
+          const contenido = (
+            <>
+              <span className={`min-w-0 font-medium [overflow-wrap:anywhere] ${lead ? "text-blue-700" : "text-slate-900"}`}>{nombre}</span>
+              <span className="hidden @3xl:block">{closer}</span>
+              <span className="hidden @3xl:block">{que}</span>
+              <span className="hidden text-right tabular-nums @3xl:block">{precio === null ? "–" : dolares(precio)}</span>
+              <span className="hidden text-right tabular-nums @3xl:block">{dolares(cobrado)}</span>
+              <span className="text-right font-semibold tabular-nums">
+                <span className="sr-only">Falta </span>
+                {debe}
+              </span>
+              <span className="col-span-2 text-slate-600 @3xl:hidden">
+                {closer} · {que} · cobrado {dolares(cobrado)}
+                {precio !== null && ` de ${dolares(precio)}`}
+              </span>
+            </>
+          );
+          return (
+            <li key={clave}>
+              {lead ? (
+                <Link href={`/equipo?lead=${lead.id}`} prefetch={false} className={`${fila} transition-colors hover:bg-slate-50`}>
+                  {contenido}
+                </Link>
+              ) : (
+                <div className={fila}>{contenido}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
 

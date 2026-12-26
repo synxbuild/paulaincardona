@@ -32,7 +32,8 @@ alter table public.aplicaciones
   add column if not exists origen jsonb, -- where the person came from: see Origen in src/lib/panel.ts
   add column if not exists proximo timestamptz, -- next contact: the call, or when to write again
   add column if not exists motivo text, -- why it did not go ahead
-  add column if not exists venta numeric(10, 2); -- USD sold
+  add column if not exists venta numeric(10, 2), -- USD sold
+  add column if not exists precio numeric(10, 2); -- agreed sale price in USD. Null: list price of her ticket. Payments never touch it
 
 -- Same values as ESTADOS in src/components/equipo/contenido.ts.
 alter table public.aplicaciones drop constraint if exists aplicaciones_estado_check;

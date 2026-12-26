@@ -57,6 +57,13 @@ export type Lead = {
   asignada: Closer | null;
   motivo: Motivo | null;
   venta: number | null;
+  /** Precio de venta acordado, en USD. Null: vale el de lista de su ticket (ver dinero.ts). */
+  precio: number | null;
+  /** Suma en USD de sus pagos vigentes, reservas incluidas, y la parte que son reservas. Null: no tiene ningún pago. */
+  pagado: number | null;
+  senado: number;
+  /** Alguno de esos pagos es de un ticket. */
+  pagoTicket: boolean;
   /** Qué compró. Null si todavía no se anotó. */
   ticket: Ticket | null;
   reservas: Reserva[];
@@ -198,6 +205,8 @@ export function armarLead(fichaCruda: FichaGuardada, hoy: string, vigentes: Comp
   const contacto = ficha.movimientos.findLast((m) => m.quien && (m.tipo === "chat" || m.tipo === "escribio" || m.tipo === "estado" || m.tipo === "venta"));
   const { origen } = ficha;
   const minutos = Math.max(0, Math.floor((Date.now() - Date.parse(ficha.fecha)) / 60_000));
+  const suyas = compras.filter((c) => c.aplicacion === ficha.id);
+  const sumar = (cuales: CompraGuardada[]) => Math.round(cuales.reduce((suma, c) => suma + Number(c.monto ?? 0), 0) * 100) / 100;
 
   return {
     id: ficha.id,
@@ -225,6 +234,10 @@ export function armarLead(fichaCruda: FichaGuardada, hoy: string, vigentes: Comp
     asignada: ficha.asignada,
     motivo: ficha.motivo,
     venta: ficha.venta === null ? null : Number(ficha.venta),
+    precio: ficha.precio == null ? null : Number(ficha.precio),
+    pagado: suyas.length > 0 ? sumar(suyas) : null,
+    senado: sumar(suyas.filter((c) => leerReserva(c.nivel))),
+    pagoTicket: suyas.some((c) => esTicket(c.nivel)),
     ticket: ficha.estado === "compro" ? ticketDe(ficha) : null,
     reservas: compras.flatMap((c) => (c.aplicacion === ficha.id ? (reservaDe(c) ?? []) : [])),
     accesoHasta: accesoDe(compras, ficha.id, ficha.email),

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { BadgeCheck, CircleSlash, X } from "lucide-react";
 import { guardarSeguimiento, unirPago } from "@/app/equipo/acciones";
-import type { CompraGuardada } from "@/lib/panel";
+import type { CompraGuardada, ResultadoFicha } from "@/lib/panel";
 import { CampoMonto } from "./CampoMonto";
 import { MOTIVOS, TICKETS, enPesos, leerReserva, type Motivo, type Ticket } from "./contenido";
-import { montoEnCampo } from "./ingreso";
+import { precioDe } from "./dinero";
+import { aNumero, montoEnCampo } from "./ingreso";
 import type { Lead } from "./lead";
 import { ALTO, BOTON, BOTON_CLARO, CAMPO } from "./piezas";
 
@@ -78,17 +79,24 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
   // What was reserved comes already chosen.
   const reservado = lead.reservas.find((r) => r.ticket)?.ticket ?? null;
   const [ticket, setTicket] = useState<Ticket | "">(lead.ticket ?? reservado ?? "");
-  const [monto, setMonto] = useState(montoEnCampo(lead.estado === "compro" && lead.venta !== null ? lead.venta : reservado ? TICKETS[reservado].precio : null));
+  // The agreed price, as the sheet shows it.
+  const [monto, setMonto] = useState(montoEnCampo(precioDe(lead) ?? (ticket ? TICKETS[ticket].precio : null)));
+  // What she paid, asked only while no ticket payment says it. It follows the price until it is typed.
+  const [pagoEscrito, setPago] = useState(lead.estado === "compro" && lead.venta !== null ? montoEnCampo(lead.venta) : null);
+  const pago = pagoEscrito ?? monto;
+  const [sinPrecio, setSinPrecio] = useState(false);
   const [motivo, setMotivo] = useState<Motivo | "">(lead.motivo ?? "");
   const [guardando, guardar] = useTransition();
   const [falla, setFalla] = useState("");
   const nombre = lead.nombre.trim().split(/\s+/)[0];
-  const listo = como === "vendido" ? ticket !== "" && monto.trim() !== "" : motivo !== "";
+  const listo = como === "vendido" ? ticket !== "" && monto.trim() !== "" && (lead.pagoTicket || pago.trim() !== "") : motivo !== "";
 
-  function enviar(accion: () => Promise<boolean>, siFalla: string) {
+  function enviar(accion: () => Promise<boolean | ResultadoFicha>, siFalla: string) {
     setFalla("");
     guardar(async () => {
-      if (await accion().catch(() => false)) onSalir();
+      const resultado = await accion().catch(() => false);
+      if (resultado === true || resultado === "bien") onSalir();
+      else if (resultado === "sin-precio") setSinPrecio(true);
       else setFalla(siFalla);
     });
   }
@@ -97,8 +105,12 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!listo || guardando) return;
-        if (como === "vendido") enviar(() => guardarSeguimiento(lead.id, { estado: "compro", ticket, venta: monto }), "No se guardó. Revisá el monto y probá de nuevo.");
+        if (!listo || guardando || sinPrecio) return;
+        // With a ticket already paid, what was sold stays as her payments say: a price never counts as money in.
+        const venta = !lead.pagoTicket ? pago : lead.venta !== null ? montoEnCampo(lead.venta) : monto;
+        // The list price is not stored, so an upgrade paid later moves the price with the ticket.
+        const precio = ticket && aNumero(monto) === TICKETS[ticket].precio ? "" : monto;
+        if (como === "vendido") enviar(() => guardarSeguimiento(lead.id, { estado: "compro", ticket, venta, precio }), "No se guardó. Revisá el monto y probá de nuevo.");
         else enviar(() => guardarSeguimiento(lead.id, { estado: "descartada", motivo }), "No se guardó. Probá de nuevo.");
       }}
     >
@@ -156,9 +168,18 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
             </div>
           </fieldset>
           <label className="mt-4 block">
-            <span className="text-sm text-slate-600">Cuánto pagó, en USD</span>
+            <span className="text-sm text-slate-600">Precio de la venta, en USD</span>
             <CampoMonto valor={monto} onCambio={setMonto} placeholder="Por ejemplo: 777" className={`${CAMPO} ${ALTO} mt-1`} />
           </label>
+          {!lead.pagoTicket && (
+            <label className="mt-4 block">
+              <span className="text-sm text-slate-600">Cuánto pagó, en USD</span>
+              <CampoMonto valor={pago} onCambio={setPago} placeholder="Por ejemplo: 259" className={`${CAMPO} ${ALTO} mt-1`} />
+            </label>
+          )}
+          {lead.pagado !== null && (
+            <p className="mt-2 text-sm text-slate-600">Cobrado hasta ahora: USD {NUMERO.format(lead.pagado)}. Lo que pague por fuera de Whop se carga en Ingresos.</p>
+          )}
           {!lead.pasos.compro && sueltas.length > 0 && (
             <details className="mt-4 rounded-lg bg-slate-50 text-sm">
               <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium text-slate-800">¿Pagó con otro mail?</summary>
@@ -203,9 +224,20 @@ function Formulario({ lead, sueltas, inicial, onSalir }: { lead: Lead; sueltas: 
           {falla}
         </p>
       )}
-      <button type="submit" disabled={!listo || guardando} className={`${BOTON} mt-5 w-full bg-blue-600 text-white hover:bg-blue-700`}>
-        {guardando ? "Guardando…" : como === "vendido" ? "Guardar la venta" : "Cerrar el lead"}
-      </button>
+      {sinPrecio ? (
+        <>
+          <p role="alert" className="mt-4 text-sm font-medium text-red-700">
+            Se guardó la venta, pero no el precio: falta correr supabase/aplicaciones.sql en Supabase. Avisale a quien administra el panel.
+          </p>
+          <button type="button" onClick={onSalir} className={`${BOTON_CLARO} mt-3 w-full`}>
+            Entendido
+          </button>
+        </>
+      ) : (
+        <button type="submit" disabled={!listo || guardando} className={`${BOTON} mt-5 w-full bg-blue-600 text-white hover:bg-blue-700`}>
+          {guardando ? "Guardando…" : como === "vendido" ? "Guardar la venta" : "Cerrar el lead"}
+        </button>
+      )}
     </form>
   );
 }

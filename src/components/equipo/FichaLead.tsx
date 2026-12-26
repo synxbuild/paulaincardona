@@ -2,13 +2,14 @@
 
 import { useEffect, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCheck, Circle, Copy, ExternalLink, Mail, MessageCircle, MessageSquareReply, Sparkles } from "lucide-react";
-import { agregarNota, guardarSeguimiento, leerPractica, marcarContacto, type Cambios, type DiaDePractica } from "@/app/equipo/acciones";
+import { agregarNota, guardarPrecio, guardarSeguimiento, leerPractica, marcarContacto, type Cambios, type DiaDePractica } from "@/app/equipo/acciones";
 import { FUENTES } from "@/lib/fuente";
 import type { CompraGuardada } from "@/lib/panel";
 import { CampoMonto } from "./CampoMonto";
 import { useLinkChat } from "./chat";
 import { CerrarLead, Resultado, type Cierre } from "./CerrarLead";
 import { CAMINOS, CLOSERS, ESTADOS, LARGO_NOTA_EQUIPO } from "./contenido";
+import { cobradoDe, faltaDe, precioDe } from "./dinero";
 import { montoEnCampo } from "./ingreso";
 import type { Lead } from "./lead";
 import { promptDe } from "./prompt";
@@ -333,7 +334,7 @@ export function Practica({ lead }: { lead: Lead }) {
 /** What the team decides about the lead. Every field saves by itself. */
 function Seguimiento({ lead, onCerrar }: { lead: Lead; onCerrar: (como: Cierre) => void }) {
   const [actual, adelantar] = useOptimistic(
-    { estado: lead.estado as string, asignada: lead.asignada ?? "", proximo: lead.proximo?.campo ?? "", venta: montoEnCampo(lead.venta) },
+    { estado: lead.estado as string, asignada: lead.asignada ?? "", proximo: lead.proximo?.campo ?? "" },
     (previo, cambios: Cambios) => ({ ...previo, ...cambios }),
   );
   const [guardando, guardar] = useTransition();
@@ -343,7 +344,7 @@ function Seguimiento({ lead, onCerrar }: { lead: Lead; onCerrar: (como: Cierre) 
     setAviso("");
     guardar(async () => {
       adelantar(cambios);
-      const bien = await guardarSeguimiento(lead.id, cambios).catch(() => false);
+      const bien = (await guardarSeguimiento(lead.id, cambios).catch(() => "fallo" as const)) === "bien";
       setAviso(bien ? "guardado" : "error");
     });
   }
@@ -366,11 +367,7 @@ function Seguimiento({ lead, onCerrar }: { lead: Lead; onCerrar: (como: Cierre) 
             onCambio={(estado) => (estado === "compro" ? onCerrar("vendido") : estado === "descartada" ? onCerrar("no-avanza") : cambiar({ estado }))}
           />
         </Campo>
-        {actual.estado === "pago" && (
-          <Campo nombre="Monto acordado, en USD">
-            <Confirmable key={actual.venta} tipo="monto" valor={actual.venta} onGuardar={(venta) => cambiar({ venta })} placeholder="Por ejemplo: 777" />
-          </Campo>
-        )}
+        {(actual.estado === "pago" || actual.estado === "compro" || lead.pagado !== null) && <Plata lead={lead} />}
         <Campo nombre="Closer">
           <Opciones valor={actual.asignada} opciones={CLOSERS} vacia="Sin asignar" onCambio={(asignada) => cambiar({ asignada })} />
         </Campo>
@@ -382,6 +379,50 @@ function Seguimiento({ lead, onCerrar }: { lead: Lead; onCerrar: (como: Cierre) 
         )}
       </div>
     </Seccion>
+  );
+}
+
+const USD = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
+
+/** The agreed price, which is typed, next to what came in and what is missing, which come from her payments. */
+function Plata({ lead }: { lead: Lead }) {
+  // Only what is saved rebuilds the field: after a failure, what was typed stays there.
+  const precio = montoEnCampo(lead.precio);
+  const [guardando, guardar] = useTransition();
+  const [falla, setFalla] = useState("");
+  const sinAcordar = precioDe({ ...lead, precio: null });
+  const falta = faltaDe(lead);
+
+  function cambiar(nuevo: string) {
+    setFalla("");
+    guardar(async () => {
+      const resultado = await guardarPrecio(lead.id, nuevo).catch(() => "fallo" as const);
+      if (resultado === "sin-migrar") setFalla("No se guardó: falta correr supabase/aplicaciones.sql en Supabase. Avisale a quien administra el panel.");
+      else if (resultado === "fallo") setFalla("No se guardó. Revisá el monto y probá de nuevo.");
+    });
+  }
+
+  return (
+    <div>
+      <Campo nombre="Precio de la venta, en USD">
+        <Confirmable key={precio} tipo="monto" valor={precio} onGuardar={cambiar} placeholder={sinAcordar === null ? "Por ejemplo: 777" : USD.format(sinAcordar)} />
+      </Campo>
+      <p role="status" className={`text-sm ${falla ? "mt-1 font-medium text-red-700" : guardando ? "mt-1 text-slate-600" : "sr-only"}`}>
+        {guardando ? "Guardando…" : falla}
+      </p>
+      <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <div className="flex gap-1.5">
+          <dt className="text-slate-600">Cobrado</dt>
+          <dd className="font-semibold tabular-nums">USD {USD.format(cobradoDe(lead))}</dd>
+        </div>
+        {falta !== null && falta > 0 && (
+          <div className="flex gap-1.5">
+            <dt className="text-slate-600">Falta</dt>
+            <dd className="font-semibold tabular-nums text-amber-800">USD {USD.format(falta)}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
   );
 }
 
