@@ -1,0 +1,157 @@
+/* The personal hypnosis page: touch, the form and the player. Outside @layer, so it wins over utilities. */
+
+.hipnosis {
+  -webkit-tap-highlight-color: transparent;
+}
+.hipnosis :is(button, a, label, input) {
+  touch-action: manipulation;
+}
+.hipnosis button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Player ---------- */
+
+.aura {
+  position: relative;
+  width: min(15rem, 62vw);
+  aspect-ratio: 1;
+}
+.aura > span {
+  position: absolute;
+  border-radius: 50%;
+}
+.aura-anillo {
+  border: 1px solid rgb(183 204 227 / 0.28);
+  background: radial-gradient(circle, rgb(141 161 185 / 0.2) 0%, rgb(141 161 185 / 0.08) 60%, transparent 72%);
+}
+.aura-3 {
+  inset: 0;
+}
+.aura-2 {
+  inset: 11%;
+}
+.aura-1 {
+  inset: 22%;
+}
+.aura-luna {
+  inset: 32%;
+  background: radial-gradient(circle at 36% 32%, #f4f6f3 0%, #b7cce3 52%, #8da1b9 100%);
+  box-shadow: 0 0 48px 6px rgb(183 204 227 / 0.35);
+}
+
+.boton-play {
+  display: flex;
+  width: 5.25rem;
+  height: 5.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-crema);
+  color: var(--color-acento);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+.boton-descarga {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(183 204 227 / 0.45);
+  border-radius: 99px;
+  padding-inline: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.boton-play:active,
+.boton-descarga:active {
+  transform: scale(0.97);
+}
+.reproductor :is(button, a):focus-visible {
+  outline: 2px solid var(--color-cielo);
+  outline-offset: 3px;
+}
+
+/* The bar: the filled part is painted with --avance. 44 px tall for the finger, a thin line to the eye. */
+.barra-audio {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.barra-audio::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(to right, var(--color-cielo) var(--avance), rgb(183 204 227 / 0.22) var(--avance));
+}
+.barra-audio::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(183 204 227 / 0.22);
+}
+.barra-audio::-moz-range-progress {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--color-cielo);
+}
+.barra-audio::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: calc(3px - 0.625rem);
+  border-radius: 50%;
+  background: var(--color-papel);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+.barra-audio::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-papel);
+}
+.barra-audio:focus-visible {
+  outline: 2px solid var(--color-cielo);
+  border-radius: 99px;
+}
+
+/* ---------- Motion. None of it runs if she asked for less. ---------- */
+
+/* One slow breath: four seconds in, six out. Paused, it rests wherever it was. */
+@keyframes respiro {
+  0%, 100% { transform: scale(0.86); }
+  40% { transform: scale(1.04); }
+}
+@keyframes entra-suave {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entra-suave {
+    animation: entra-suave 0.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .boton-play,
+  .boton-descarga {
+    transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .aura > span {
+    animation: respiro 10s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  .aura-1 { animation-delay: 0.25s; }
+  .aura-2 { animation-delay: 0.5s; }
+  .aura-3 { animation-delay: 0.75s; }
+  .aura {
+    opacity: 0.75;
+    transition: opacity 1.2s ease;
+  }
+  .reproductor[data-sonando] .aura {
+    opacity: 1;
+  }
+  .reproductor[data-sonando] .aura > span {
+    animation-play-state: running;
+  }
+}

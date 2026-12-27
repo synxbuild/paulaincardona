@@ -135,6 +135,30 @@ export async function reenviarRoadmap(email: string): Promise<ResultadoReenvio> 
   }
 }
 
+/**
+ * Saca a la persona de un grupo, para que al volver a sumarla su automatización arranque de nuevo. Nunca lanza: si no
+ * estaba, o MailerLite no contesta, el alta que sigue avisa lo que haya que avisar.
+ */
+export async function quitarDelGrupo(email: string, grupoId: string): Promise<void> {
+  const clave = process.env.MAILERLITE_API_KEY;
+  if (!clave) return;
+  const pedir = (ruta: string, method = "GET") =>
+    fetch(`https://connect.mailerlite.com/api/subscribers/${ruta}`, {
+      method,
+      headers: { Accept: "application/json", Authorization: `Bearer ${clave}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+  try {
+    const busqueda = await pedir(encodeURIComponent(email));
+    if (!busqueda.ok) return;
+    const { data } = (await busqueda.json()) as { data: { id: string } };
+    await pedir(`${data.id}/groups/${grupoId}`, "DELETE");
+  } catch (error) {
+    console.error(`MAILERLITE_QUITAR_FALLO ${resumirError(error instanceof Error ? error.message : String(error))}`);
+  }
+}
+
 /** Lo que MailerLite sabe de un contacto (GET /subscribers/{email}). Cada dato queda en null si la respuesta no lo trae. */
 export type Suscriptor = {
   /** active, unsubscribed, unconfirmed, bounced o junk. */

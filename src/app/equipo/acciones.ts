@@ -1,5 +1,7 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { COOKIE_HIPNOSIS, COOKIE_HIPNOSIS_EQUIPO } from "@/lib/hipnosis-token";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { ENTRADA, LARGO_NOTA_EQUIPO, esCloser, esEstado, esMotivo, esTicket } from "@/components/equipo/contenido";
@@ -38,6 +40,12 @@ export async function entrar(_anterior: EstadoEntrada, datos: FormData): Promise
 
 export async function salir() {
   await cerrarSesion();
+  // A student's page opened as the team must not stay on this device, or its plays would count as hers.
+  const jar = await cookies();
+  if (jar.has(COOKIE_HIPNOSIS_EQUIPO)) {
+    jar.delete(COOKIE_HIPNOSIS_EQUIPO);
+    jar.delete(COOKIE_HIPNOSIS);
+  }
   redirect("/equipo");
 }
 

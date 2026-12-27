@@ -110,7 +110,7 @@ const YA_ESTABA = "23505";
 const REINTENTO_MS = 3000;
 
 /** No answer when the panel is not configured or Supabase fails; «codigo» is the Postgres one, when there is one. */
-async function pedir(ruta: string, opciones: RequestInit = {}): Promise<{ respuesta: Response | null; codigo?: string }> {
+export async function pedir(ruta: string, opciones: RequestInit = {}): Promise<{ respuesta: Response | null; codigo?: string }> {
   const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const clave = process.env.SUPABASE_SECRET_KEY;
   if (!url || !clave) {
@@ -135,7 +135,7 @@ async function pedir(ruta: string, opciones: RequestInit = {}): Promise<{ respue
   }
 }
 
-async function leer<T>(ruta: string): Promise<T[] | null> {
+export async function leer<T>(ruta: string): Promise<T[] | null> {
   const { respuesta } = await pedir(ruta);
   const filas: unknown = await respuesta?.json().catch(() => null);
   return Array.isArray(filas) ? (filas as T[]) : null;
@@ -157,6 +157,11 @@ export async function guardarFicha(ficha: Ficha): Promise<boolean> {
 /** The newest first, each with its history. Null when they could not be read. */
 export function leerFichas(): Promise<FichaGuardada[] | null> {
   return leer<FichaGuardada>(`aplicaciones?select=${COLUMNAS}&order=fecha.desc&movimientos.order=fecha.desc&limit=${TOPE}`);
+}
+
+/** Some leads only, each with its history. «filtro» is a PostgREST filter: «id=eq.…», «email=eq.…», «estado=eq.compro». */
+export function leerFichasDe(filtro: string): Promise<FichaGuardada[] | null> {
+  return leer<FichaGuardada>(`aplicaciones?select=${COLUMNAS}&${filtro}&order=fecha.desc&movimientos.order=fecha.desc&limit=${TOPE}`);
 }
 
 /** The personal roadmap link of a lead. Null when there is none or it could not be read. */
@@ -449,6 +454,17 @@ export async function leerCompras(): Promise<CompraGuardada[] | null> {
 }
 
 export const leerIngresos = leerTodas;
+
+/** The same as leerCompras, page by page: every payment, past the 1.000 rows of one read. */
+export async function leerComprasSinTope(): Promise<CompraGuardada[] | null> {
+  const todas: CompraCruda[] = [];
+  for (let desde = 0; ; desde += TOPE) {
+    const pagina = await leer<CompraCruda>(`compras?select=*&order=fecha.desc,pago.desc&limit=${TOPE}&offset=${desde}`);
+    if (!pagina) return null;
+    todas.push(...pagina);
+    if (pagina.length < TOPE) return todas.map(aIngreso).filter((c) => !c.anulada);
+  }
+}
 
 /** Where the receipt of a payment is saved. Null if there is none or it could not be read. */
 export async function leerRutaComprobante(pago: string): Promise<string | null> {

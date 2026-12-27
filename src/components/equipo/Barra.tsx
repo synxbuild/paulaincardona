@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Banknote, BarChart3, Bell, LogOut, Map as Mapa, RefreshCw, Users } from "lucide-react";
+import { Banknote, BarChart3, Bell, Headphones, LogOut, Map as Mapa, RefreshCw, Users } from "lucide-react";
 import { salir } from "@/app/equipo/acciones";
 import { CLOSERS, PERFIL, type Closer } from "./contenido";
 import type { Lead } from "./lead";
@@ -15,6 +15,7 @@ const PAGINAS = [
   { href: "/equipo/metricas", nombre: "Métricas", Icono: BarChart3 },
   { href: "/equipo/ingresos", nombre: "Ingresos", Icono: Banknote },
   { href: "/equipo/roadmaps", nombre: "Roadmaps", Icono: Mapa },
+  { href: "/equipo/hipnosis", nombre: "Hipnosis", Icono: Headphones },
 ] as const;
 
 /** «Leads» is the root of the panel; the others also cover their sub-sections. */
@@ -68,7 +69,7 @@ export function Barra({ sinAtender }: { sinAtender: SinAtender[] | null }) {
         <p className="text-sm font-semibold text-slate-900">Paula Incardona</p>
         <p className="text-xs text-slate-600">Panel del equipo</p>
       </div>
-      <nav aria-label="Panel" className="flex gap-1 md:flex-col">
+      <nav aria-label="Panel" className="flex min-w-0 gap-1 max-md:overflow-x-auto max-md:[scrollbar-width:none] md:flex-col">
         {PAGINAS.map(({ href, nombre, Icono }) => (
           <Link
             key={href}
